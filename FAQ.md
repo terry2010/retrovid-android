@@ -7,11 +7,17 @@
 ### What is RetroVid Android?
 RetroVid Android (`com.terry2010.retrovid`) is an open-source Android app that converts videos to retro handheld formats, serves LAN HLS streams for Nintendo 3DS/2DS, PSP and PS Vita, and relays YouTube/Bilibili links to those devices without requiring a PC.
 
+### Is RetroVid Android the same as RetroVid Desktop?
+They are sibling projects in the same RetroVid family. RetroVid Android is an independent Kotlin/Jetpack Compose implementation for Android phones (Apache-2.0). [RetroVid Desktop](https://github.com/terry2010/retrovid) is the Rust/egui app for macOS, Windows and Linux (BSL-1.1, converting to Apache-2.0 four years after each release). They share presets, device profiles and streaming behavior. Choose Android for a no-PC workflow; choose Desktop for a PC-based batch/desktop workflow.
+
+### Which version should I use?
+Use **RetroVid Android** if you want to convert and stream entirely from an Android 8+ arm64 phone or use the phone as a portable hotspot/server. Use **[RetroVid Desktop](https://github.com/terry2010/retrovid)** if you prefer macOS/Windows/Linux, a larger screen, and desktop batch conversion.
+
 ### Is RetroVid Android free and open source?
 Yes. The Android source code is licensed under Apache-2.0. Bundled FFmpeg/x264 native binaries are GPL-family and distributed with corresponding source archives and build scripts under `native/ffmpeg/`.
 
 ### Does it need root or homebrew?
-No. New 3DS/2DS and PS Vita can play HLS streams in their browsers. Old 3DS and PSP can play converted files copied to their SD cards. Android itself does not need root.
+No root is needed on Android. New 3DS/2DS and PS Vita can play HLS streams in their built-in browsers without homebrew. Old 3DS cannot stream in its stock browser (no HTML5 video) and needs a homebrew player for converted files; PSP streaming uses the homebrew Tilefinch browser, and PSP file playback needs a compatible player. Converted files can be copied to SD cards.
 
 ### Which Android versions and CPUs are supported?
 Android 8.0 (API 26) and newer on arm64-v8a devices. Release APKs are arm64-only and target/compile Android API 36.
@@ -58,4 +64,4 @@ On Android 10+ they are published through MediaStore to `Movies/RetroVid/<preset
 ## License
 
 ### What license applies to the app vs FFmpeg?
-App Kotlin/Java source: Apache-2.0. Bundled FFmpeg/x264 and other native libraries: their own licenses (GPL/LGPL/BSD/MIT-family). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for source archives, versions and build scripts.
+RetroVid Android Kotlin/Java source: Apache-2.0. Bundled FFmpeg/x264 and other native libraries: their own licenses (GPL/LGPL/BSD/MIT-family). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for source archives, versions and build scripts. RetroVid Desktop uses BSL-1.1 and converts each release to Apache-2.0 after four years.

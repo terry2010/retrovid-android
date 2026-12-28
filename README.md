@@ -2,23 +2,43 @@
 
 [![Android CI](https://github.com/terry2010/retrovid-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/terry2010/retrovid-android/actions/workflows/android-ci.yml)
 [![Release](https://img.shields.io/github/v/release/terry2010/retrovid-android?display_name=tag)](https://github.com/terry2010/retrovid-android/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/terry2010/retrovid-android/blob/main/LICENSE)
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20arm64-3ddc84.svg)](#requirements)
 [![Website](https://img.shields.io/badge/website-terry2010.github.io%2Fretrovid--android-0f766e.svg)](https://terry2010.github.io/retrovid-android/)
 
-**RetroVid Android turns an Android phone into a media converter, LAN HLS streaming server and online-video relay for retro handhelds — Nintendo 3DS / 2DS, PSP and PS Vita.** Convert local videos to battery-friendly 3DS/PSP/Vita formats, stream HLS over Wi‑Fi with automatic stereoscopic 3D detection (SBS / HSBS / OU / HOU), relay YouTube and Bilibili links to handheld browsers, burn or mux subtitles, and pair with a QR code. No root, no homebrew required on New 3DS/2DS or PS Vita.
+**RetroVid Android turns an Android phone into a media converter, LAN HLS streaming server and online-video relay for retro handhelds — Nintendo 3DS / 2DS, PSP and PS Vita.** Convert local videos to 3DS/PSP/Vita formats, stream HLS over Wi‑Fi with automatic stereoscopic 3D detection (SBS / HSBS / OU / HOU), relay YouTube and Bilibili links to handheld browsers, burn or mux subtitles, and pair with a QR code. No root on the phone and no homebrew required for browser streaming on New 3DS/2DS or PS Vita.
 
-English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Website](https://terry2010.github.io/retrovid-android/) · [FAQ](FAQ.md) · [Download latest APK](https://github.com/terry2010/retrovid-android/releases/latest)
+English · [简体中文](https://github.com/terry2010/retrovid-android/blob/main/README.zh-CN.md) · [日本語](https://github.com/terry2010/retrovid-android/blob/main/README.ja.md) · [Website](https://terry2010.github.io/retrovid-android/) · [FAQ](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) · [Download latest APK](https://github.com/terry2010/retrovid-android/releases/latest)
 
----
+> **Prefer a desktop app?** Use **[RetroVid Desktop](https://github.com/terry2010/retrovid)** for macOS, Windows and Linux — the sibling project with the same conversion, LAN streaming and YouTube/Bilibili relay workflow on a PC. Choose Desktop for a large-screen batch workflow; choose RetroVid Android when you want no PC at all.
+
+## RetroVid Android vs RetroVid Desktop
+
+| | **RetroVid Android** (this repository) | **[RetroVid Desktop](https://github.com/terry2010/retrovid)** |
+|---|---|---|
+| Runs on | Android 8.0+ phone/tablet (arm64-v8a) | macOS, Windows, Linux |
+| Best for | Portable/no-PC use, phone hotspot, on-device conversion | Large-screen batch conversion and desktop workflow |
+| Conversion engine | Bundled FFmpeg 9.1 on-device (arm64) | Bundled static FFmpeg on PC |
+| Shared behavior | Same 3DS/PSP/Vita presets, 3D detection, HLS streaming, subtitle and online-relay model | Same feature set, behavior baseline for Android |
+| License | Apache-2.0 | BSL-1.1 (converts to Apache-2.0 four years after each release) |
+| Download | [Android APK releases](https://github.com/terry2010/retrovid-android/releases/latest) | [Desktop releases](https://github.com/terry2010/retrovid/releases/latest) |
+| Source | [terry2010/retrovid-android](https://github.com/terry2010/retrovid-android) | [terry2010/retrovid](https://github.com/terry2010/retrovid) |
+
+## Quick answers
+
+- **What is RetroVid Android?** An open-source Android app (`com.terry2010.retrovid`) that converts videos and streams HLS to Nintendo 3DS/2DS, PSP and PS Vita, and relays YouTube/Bilibili links to their browsers.
+- **Does it need a PC or homebrew?** No PC is required. New 3DS/2DS and PS Vita browser streaming needs no homebrew; old 3DS file playback needs a homebrew 3DS player; PSP streaming uses the homebrew Tilefinch browser.
+- **Does it force 2D into 3D?** No — 2D sources always remain 2D (`Mono2D`). Stereo sources follow the selected output format.
+- **Are online videos downloaded?** No — online sessions are ephemeral and expire after the idle TTL. Use it only for content you may legally access.
+- **License?** App source is Apache-2.0; bundled FFmpeg/x264 native binaries are GPL-family with corresponding source archives and build scripts under `native/ffmpeg/`.
 
 ## Why RetroVid Android?
 
 | Use case | What RetroVid does |
 |---|---|
-| **Watch on Nintendo 3DS / 2DS** | Stream local or online video from your phone browser-style: Enter the LAN URL on New 3DS/2DS, or convert files for the 3DS Camera / Home Menu player. Automatic stereoscopic 3D (SBS/HSBS/OU/HOU) detection and 3DS-compatible 400×240 / 800×240 HLS output. |
+| **Watch on Nintendo 3DS / 2DS** | Stream local or online video from your phone to the New 3DS/2DS browser, or convert files for homebrew 3DS players such as topos / Video player for 3DS. Automatic stereoscopic 3D (SBS/HSBS/OU/HOU) detection and 3DS-compatible 400×240 / 800×240 output. |
 | **PS Vita / PSP playback** | Device-aware pages and HLS/faststart MP4 outputs for PS Vita and PSP browsers or media players. 2D sources stay 2D — never forced into 3D. |
-| **Local conversion queue** | Presets compatible with the desktop RetroVid project: 3DS SBS 3D / 3DS 2D / Old 3DS 2D / Old 3DS SBS / PS Vita / PSP / 3D Format Converter. Queue, retry, cancel, preview, and publish to `Movies/RetroVid/`. |
+| **Local conversion queue** | Presets compatible with RetroVid Desktop: 3DS SBS 3D / 3DS 2D / Old 3DS 2D / Old 3DS SBS / PS Vita / PSP / 3D Format Converter. Queue, retry, cancel, preview, and publish to `Movies/RetroVid/`. |
 | **Online relay** | Paste a YouTube or Bilibili URL. RetroVid resolves the title, formats and subtitles, bridges media through a loopback HTTP range bridge and streams HLS to the handheld without downloading the full video first. |
 | **Subtitles** | Embedded or external SRT/ASS subtitles: convert to WebVTT for streaming, burn into video with libass, or soft-mux into MKV. |
 | **No PC required** | The phone is the converter and server. Bundled FFmpeg 9.1 (arm64) runs entirely on-device. |
@@ -32,7 +52,7 @@ English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Webs
 - **Modern Android storage:** SAF import, MediaStore publish, Media3 ExoPlayer preview, Room queue, DataStore settings.
 - **Foreground services & recovery:** conversion and streaming services with notifications, queue interruption recovery, optional self-update for sideload builds (system installer confirmation).
 - **Trilingual UI:** English, 简体中文, 日本語.
-- **No telemetry:** settings, queue, logs and settings stay on device. Online requests go to the selected site / configured proxy.
+- **No telemetry:** settings, queue and logs stay on device. Online requests go to the selected site or configured proxy.
 
 ## Download & install
 
@@ -67,7 +87,7 @@ cd retrovid-android
 ./gradlew :app:assembleSideloadRelease
 ```
 
-Release signing reads `keystore.properties` (ignored by git; never commit keystores or passwords). CI injects the keystore via repository secrets. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/10-testing.md](docs/10-testing.md).
+Release signing reads `keystore.properties` (ignored by git; never commit keystores or passwords). CI injects the keystore via repository secrets. See [CONTRIBUTING.md](https://github.com/terry2010/retrovid-android/blob/main/CONTRIBUTING.md) and [docs/10-testing.md](https://github.com/terry2010/retrovid-android/blob/main/docs/10-testing.md).
 
 ## Architecture
 
@@ -79,7 +99,7 @@ core/data     Room queue, DataStore settings, presets, subtitle pipeline, local/
 core/platform process supervisor, MediaStore publisher, APK installer, network/power helpers
 core/relay    Kotlin resolver for Bilibili/YouTube, upstream range bridge, proxy policy
 core/server   Ktor HLS/streaming server, session manager, 3DS/Vita/PSP pages
-core/update   update protocol and downloader/downloader
+core/update   update protocol and downloader
 native/ffmpeg FFmpeg build script, manifest, pinned source archives and license notices
 docs/         Full design and verification documentation
 site/         Static SEO/GEO/AEO landing page (GitHub Pages)
@@ -94,65 +114,54 @@ site/         Static SEO/GEO/AEO landing page (GitHub Pages)
 
 ## FAQ
 
-<details>
-<summary><strong>Does RetroVid Android need root or homebrew?</strong></summary>
+### Does RetroVid Android need root or homebrew?
 
-No. New 3DS/2DS and PS Vita use the built-in browser to play HLS/faststart streams; old 3DS and PSP can play converted files copied to their SD card. Root/homebrew is not required on the phone or handheld.
-</details>
+No root is needed on the Android phone. New 3DS/2DS and PS Vita stream in their built-in browsers without homebrew. Old 3DS cannot stream in its stock browser (no HTML5 video) and PSP streaming uses the homebrew Tilefinch browser; converted files on 3DS require a homebrew player such as topos / Video player for 3DS, and PSP file playback requires a compatible player.
 
-<details>
-<summary><strong>Which Android devices are supported?</strong></summary>
+### Which Android devices are supported?
 
 Android 8.0+ (API 26+) on arm64-v8a phones/tablets. Release APKs currently ship only the arm64-v8a native FFmpeg binaries.
-</details>
 
-<details>
-<summary><strong>Why is the APK large (~30 MB)?</strong></summary>
+### Why is the APK large (~30 MB)?
 
 It bundles static FFmpeg + ffprobe 9.1 binaries with libx264, libass, fontconfig, HarfBuzz, FriBidi, zimg, libvorbis and zlib so conversion and streaming work offline on-device without downloading binaries.
-</details>
 
-<details>
-<summary><strong>Can RetroVid force 2D videos into 3D?</strong></summary>
+### Can RetroVid force 2D videos into 3D?
 
 No. 2D sources always resolve to 2D output (`Mono2D`), even when an SBS 3D preset is selected. Stereo inputs can be converted to SBS/OU/anaglyph formats using the 3D Format Converter preset.
-</details>
 
-<details>
-<summary><strong>Are YouTube/Bilibili videos downloaded permanently?</strong></summary>
+### Are YouTube/Bilibili videos downloaded permanently?
 
 No. Online relay uses ephemeral cache directories and loopback range bridging; session artifacts evaporate after the configured idle TTL and are swept at startup. Use it only for content you may legally access.
-</details>
 
-<details>
-<summary><strong>Does the app collect analytics?</strong></summary>
+### Does the app collect analytics?
 
 No telemetry or device identifiers. The optional update check sends only app version, OS, ABI, language and a random install ID, signed with the update protocol key.
-</details>
 
-<details>
-<summary><strong>How do I update the app?</strong></summary>
+### How do I update the app?
 
 Download the latest APK from Releases and install it over the old version (same signing key). Sideload builds can also check for updates in Settings.
-</details>
 
-<details>
-<summary><strong>What license applies?</strong></summary>
+### Is RetroVid Android the same as RetroVid Desktop?
 
-The RetroVid Android source code is **Apache-2.0**. Bundled FFmpeg/x264 native binaries are GPL-family and distributed with their corresponding source archives and build scripts in `native/ffmpeg/` — see [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-</details>
+They are sibling apps in the same RetroVid family: Android is a separate Kotlin/Jetpack Compose implementation for phones (Apache-2.0), while [RetroVid Desktop](https://github.com/terry2010/retrovid) is the Rust/egui macOS/Windows/Linux app (BSL-1.1, becoming Apache-2.0 four years after each release). They share presets, device profiles and streaming behavior; choose Android for a no-PC workflow and Desktop for a PC workflow.
+
+### What license applies?
+
+The RetroVid Android source code is **Apache-2.0** ([LICENSE](https://github.com/terry2010/retrovid-android/blob/main/LICENSE)). Bundled FFmpeg/x264 native binaries are GPL-family and distributed with their corresponding source archives and build scripts in `native/ffmpeg/` — see [NOTICE](https://github.com/terry2010/retrovid-android/blob/main/NOTICE) and [THIRD_PARTY_NOTICES.md](https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md).
 
 ## SEO / GEO / AEO resources
 
 - [Website / landing page](https://terry2010.github.io/retrovid-android/) — with structured data, FAQ and sitemap.
-- [llms.txt](llms.txt) — concise machine-readable project overview for AI answer engines.
-- [FAQ.md](FAQ.md) — detailed question/answer reference.
-- [CITATION.cff](CITATION.cff) — citation metadata.
-- [docs/](docs/) — architecture, streaming, online relay, testing and roadmap documents.
-- [Desktop companion](https://github.com/terry2010/retrovid) — macOS/Windows/Linux version.
+- [llms.txt](https://github.com/terry2010/retrovid-android/blob/main/llms.txt) — concise machine-readable project overview for AI answer engines.
+- [FAQ.md](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) — detailed question/answer reference.
+- [CITATION.cff](https://github.com/terry2010/retrovid-android/blob/main/CITATION.cff) — citation metadata.
+- [docs/](https://github.com/terry2010/retrovid-android/tree/main/docs) — architecture, streaming, online relay, testing and roadmap documents.
+- [RetroVid Desktop companion project](https://github.com/terry2010/retrovid) — macOS/Windows/Linux version.
+- [RetroVid Desktop llms.txt](https://github.com/terry2010/retrovid/blob/main/llms.txt) — machine-readable desktop overview.
 
 ## License
 
-- Application source: **[Apache License 2.0](LICENSE)**.
-- Bundled native FFmpeg/x264 and other libraries: their respective licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Corresponding native sources are in `native/ffmpeg/src/` with `native/ffmpeg/build_all.sh` and `native/ffmpeg/manifest.json`.
+- Application source: **[Apache License 2.0](https://github.com/terry2010/retrovid-android/blob/main/LICENSE)**.
+- Bundled native FFmpeg/x264 and other libraries: their respective licenses; see [THIRD_PARTY_NOTICES.md](https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md). Corresponding native sources are in `native/ffmpeg/src/` with `native/ffmpeg/build_all.sh` and `native/ffmpeg/manifest.json`.
 - RetroVid Android is an independent project and is not affiliated with Nintendo, Sony, YouTube or Bilibili. All trademarks belong to their owners.

@@ -40,6 +40,7 @@
         "url": "https://terry2010.github.io/retrovid-android/",
         "downloadUrl": "https://github.com/terry2010/retrovid-android/releases/latest",
         "codeRepository": "https://github.com/terry2010/retrovid-android",
+        "sameAs": ["https://github.com/terry2010/retrovid", "https://github.com/terry2010/retrovid-android"],
         "programmingLanguage": ["Kotlin", "Java"],
         "author": {"@type": "Person", "name": "terry2010", "url": "https://github.com/terry2010"},
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -55,6 +56,11 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is RetroVid Android the same as RetroVid Desktop?",
+            "acceptedAnswer": {"@type": "Answer", "text": "They are sibling apps: RetroVid Android is a Kotlin/Jetpack Compose phone app under Apache-2.0; RetroVid Desktop is the Rust/egui macOS/Windows/Linux app under BSL-1.1 (Apache-2.0 after four years). They share presets, device profiles and streaming behavior."}
+          },
           {
             "@type": "Question",
             "name": "Does RetroVid Android need root or homebrew?",
@@ -100,6 +106,7 @@
     <p class="tagline">Turn your Android phone into a <strong>Nintendo 3DS / 2DS, PSP &amp; PS Vita</strong> video converter, LAN HLS streamer and YouTube/Bilibili relay.</p>
     <p class="badges"><a class="btn primary" href="https://github.com/terry2010/retrovid-android/releases/latest">Download latest APK</a> <a class="btn" href="https://github.com/terry2010/retrovid-android">View source on GitHub</a></p>
     <p class="meta">Android 8.0+ · arm64-v8a · Apache-2.0 · Bundled FFmpeg 9.1 · No root/homebrew required</p>
+    <p class="meta">Need a desktop app? <a href="https://github.com/terry2010/retrovid">RetroVid Desktop</a> brings the same conversion, LAN streaming and YouTube/Bilibili relay to macOS, Windows and Linux.</p>
   </div>
 </header>
 <main class="wrap">
@@ -127,8 +134,18 @@
     </ol>
   </section>
   <section>
+    <h2>RetroVid Android vs RetroVid Desktop</h2>
+    <table><thead><tr><th></th><th>RetroVid Android (this page)</th><th><a href="https://github.com/terry2010/retrovid">RetroVid Desktop</a></th></tr></thead><tbody>
+<tr><td>Runs on</td><td>Android 8.0+ phone/tablet (arm64-v8a)</td><td>macOS, Windows, Linux</td></tr>
+<tr><td>Best for</td><td>No-PC, portable, hotspot workflow</td><td>Desktop batch conversion and large screen</td></tr>
+<tr><td>License</td><td>Apache-2.0</td><td>BSL-1.1 (Apache-2.0 after 4 years)</td></tr>
+<tr><td>Download</td><td><a href="https://github.com/terry2010/retrovid-android/releases/latest">Android APK</a></td><td><a href="https://github.com/terry2010/retrovid/releases/latest">Desktop packages</a></td></tr>
+</tbody></table>
+  </section>
+  <section>
     <h2>Frequently asked questions</h2>
-    <details open><summary>Does RetroVid Android need root or homebrew?</summary><p>No. New 3DS/2DS and PS Vita can play HLS streams directly in their browsers; old 3DS and PSP can play converted files from SD cards. The Android phone does not need root.</p></details>
+    <details open><summary>Is RetroVid Android the same as RetroVid Desktop?</summary><p>No. They are sibling apps: RetroVid Android is a Kotlin/Jetpack Compose phone app (Apache-2.0); RetroVid Desktop is the Rust/egui macOS/Windows/Linux app (BSL-1.1, Apache-2.0 after four years). They share presets, device profiles and streaming behavior.</p></details>
+    <details><summary>Does RetroVid Android need root or homebrew?</summary><p>No. New 3DS/2DS and PS Vita can play HLS streams directly in their browsers; old 3DS and PSP can play converted files from SD cards. The Android phone does not need root.</p></details>
     <details><summary>Which Android devices are supported?</summary><p>Android 8.0 (API 26) or newer, arm64-v8a only. Release APKs include arm64 FFmpeg/ffprobe binaries.</p></details>
     <details><summary>Why is the APK about 30 MB?</summary><p>It bundles static FFmpeg and ffprobe 9.1 with x264, libass, fontconfig, HarfBuzz, FriBidi, zimg, libvorbis and zlib so conversions and streaming work entirely on-device.</p></details>
     <details><summary>Can it force 2D videos into 3D?</summary><p>No. 2D sources always resolve to 2D output (<code>Mono2D</code>); only stereo inputs can be converted to SBS/OU/anaglyph formats.</p></details>

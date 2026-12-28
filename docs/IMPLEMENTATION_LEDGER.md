@@ -6,7 +6,7 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-28（开源发布：GitHub 仓库 `terry2010/retrovid-android`、Apache-2.0、SEO/GEO/AEO 站点与 llms/FAQ、CI/Release/Pages 工作流；版本升至 1.0.0.23；`core:*` 行覆盖 91.67%；JVM 门禁 279 次全绿、仪器 11/11）
+- **最后更新**：2026-12-28（开源发布 + GEO/AEO 修复：与 RetroVid Desktop 双向推荐/对比表/FAQ/llms/site 互链，站点 JSON-LD `sameAs`+本地化 FAQPage；版本保持 1.0.0.23；`core:*` 行覆盖 91.67%；JVM 门禁 279 次全绿、仪器 11/11）
 - **当前阶段**：v1.0.0 交付完成（代码/测试/签名 APK）；剩余仅为用户真机/掌机/外部服务手工验收项
 - **最终交付物**：
   - `dist/RetroVid-1.0.0.23-android.apk`（sideload release，30,460,758 bytes，sha256 `5d28826cd0060097e9ea61b85907a2cb893205ee8953b7f9f37dd3c7cb669109`；GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.0.0.23` 资产已同步）
@@ -15,6 +15,12 @@
   - 包名 `com.terry2010.retrovid`，versionName 1.0.0.23 / versionCode 10023，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：`zipalign -c -P 16 -v 4` 通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
+- **2026-12-28 README GEO/AEO 修复与 PC/Android 互链（docs-only，版本保持不变）**：
+  - **Android README（en/zh-CN/ja）**：修正 3DS 播放路径事实（删除“3DS Camera / Home Menu player”，改为 homebrew 播放器 topos / Video player for 3DS）；明确老 3DS/PSP 需要 homebrew 播放器/Tilefinch；新增“RetroVid Android vs RetroVid Desktop”对比表、顶部 Desktop 推荐与绝对链接、核心事实速答；FAQ 改为可抓取 `###` 问答并新增“两者关系/怎么选”问题；修复 `core/update` 重复文案。
+  - **Desktop README（en/zh-CN/ja）**：H1/正文明确“RetroVid Desktop”实体；新增 Android 徽章、顶部互推、Desktop vs Android 对比表、速览事实、Android FAQ 与 Related project；弱化“唯一途径/唯一方法”为“少数实用方式之一/可靠方式”；`../../releases` 等相对链接改绝对 URL。
+  - **llms/站点/FAQ**：两端 `llms.txt` 增加家族关系与选择建议；Android `FAQ.md` 增加与 Desktop 对比、修复 root/homebrew 回答；Android 站点 en/zh/ja 增加 Desktop 顶部推荐、对比表、FAQ 及 JSON-LD `sameAs`/中文日文 FAQPage；根 `llms.txt` 与 `site/llms.txt` 同步；GitHub 两仓 description/topics 更新（Desktop description 加 Android 链接与 `android` topic；Android description 加 Desktop 链接）。
+  - **验证**：JSON-LD 解析通过；仅 docs/site 改动，无生产代码/APK 版本变化（仍 1.0.0.23）；推送后 Actions 验证见流水。
+
 - **2026-12-28 开源发布准备（Apache-2.0 + GitHub CI/Release/Pages，1.0.0.23）**：
   - **许可与品牌**：新增根 `LICENSE`（Apache License 2.0）、`NOTICE`、`THIRD_PARTY_NOTICES.md`（FFmpeg 9.1 + x264 GPL 等原生组件及对应源码归档说明）、`native/ffmpeg/SOURCES.sha256`/`README.md`；About 三语许可文案与 GitHub 链接更新为 Apache-2.0 + `terry2010/retrovid-android`；docs 中 BSL 描述统一更新；版本升至 `1.0.0.23`/`10023`（下次 `1.0.0.24`/`10024`）。
   - **SEO/GEO/AEO**：三语 README（en/zh-CN/ja）、`FAQ.md`、`llms.txt`、`CITATION.cff`、`CONTRIBUTING.md`、`SECURITY.md`；`site/` 三语静态落地页（meta/OG/canonical/hreflang、SoftwareApplication + FAQPage JSON-LD）、`robots.txt`、`sitemap.xml`、`site/llms.txt`、`assets/`；GitHub Pages 工作流部署（`https://terry2010.github.io/retrovid-android/`）。
@@ -269,6 +275,7 @@
 | 2026-12-28 | 补全回归测试（test-only） | 新增 AppLogic 断言、StreamLifecycleTest 4 项、QueueControllerTest 2 项、UiRegressionTest Compose 仪器 5 项（首页/左滑/长按/详情联动/串流布局）；docs/10 更新 | JVM 门禁全绿 195 次；仪器 11/11 PASSED；未改生产代码/未重建 APK（最新交付 1.0.0.22） | 下次发版按 1.0.0.23 递增并重跑全量门禁 |
 | 2026-12-28 | 核心覆盖率≥90%（test-only） | 新增 KotlinResolverTest、SubtitlePipelineTest、DataSupportTest、PlatformProcessAndMiscTest、MediaStoreModernTest、ApkInstallerTest、ModelCoverageTest；扩展 QueueController/Server/Maintenance 测试；docs/10 记实测基线 | `core:*` 行覆盖 91.67% 各模块 ≥90%（model 98.86/engine 90.89/data 90.78/platform 90.50/relay 94.72/server 90.08/update 91.88）；门禁 279 次 0 失败；仪器 11/11；未改生产代码/未重建 APK（仍 1.0.0.22） | 下次发版按 1.0.0.23 递增并重跑全量门禁 |
 | 2026-12-28 | 开源仓库/许可/SEO/CI 发布 1.0.0.23 | Apache-2.0 LICENSE/NOTICE/THIRD_PARTY；三语 README+FAQ+llms+site（JSON-LD/robots/sitemap）；CI/Release/Pages 工作流；About 许可与链接；版本 1.0.0.23/10023；公共仓库 terry2010/retrovid-android | 本地门禁+构建成功；CI run 52229983768 绿（7m18s）；Release v1.0.0.23 run 52231001310 绿（5m2s），资产 SHA256SUMS/签名/zipalign/versionName 核验通过（sideload sha 5d28826cd006…）；Pages en/zh/ja/robots/sitemap/llms 200 | 下次发布递增 1.0.0.24/10024 并推送 v1.0.0.24 标签 |
+| 2026-12-28 | README GEO/AEO 修复 + PC/Android 互链（docs） | Android/Desktop 三语 README 互推与对比表、实体消歧、绝对链接、事实修正、FAQ 速答；llms.txt/FAQ/site（en/zh/ja + JSON-LD sameAs/FAQPage）；两仓 GitHub description/topics | README/site 链接与 JSON-LD 校验通过；无生产代码/APK 变更（版本保持 1.0.0.23）；推送主分支 | 观察 Actions CI/Pages 部署与页面 200 可达 |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
