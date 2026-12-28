@@ -6,10 +6,11 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-28（1.0.1 发布完成并实测验证：GitHub Release v1.0.1/CI/Pages 全成功，下载资产 shasum/签名/zipalign/versionName 全通过；涵盖 1.0.0.24 B 站 3DS 画质、1.0.0.25 UI/YouTube 修复；随后转向 PC 端同类问题排查修复）
-- **当前阶段**：v1.0.1 已发布（GitHub Release 由 tag CI 构建 sideload+play 两 flavor；本地按用户裁决只构建 sideload）；剩余用户真机/掌机验收
-- **最终交付物（发布 1.0.1）**：
-  - 本地 sideload：`dist/RetroVid-1.0.1-android.apk`（30,476,150 bytes，sha256 `31ac53657e4636ae84496dd0934669592009976c80250023bcdc0afe57c387ed`）
+- **最后更新**：2026-12-28（1.0.1.1：修复视频卡片排版——FlowRow 箭头错行/芯片松散改为固定两行等宽 chips + 紧凑 OptionChip；本地 sideload APK 已构建校验；GitHub Release 仍为 v1.0.1）
+- **当前阶段**：v1.0.1 已发布；本地修复版 1.0.1.1 待用户真机验收（本地只构建 sideload）
+- **最终交付物（本地修复 1.0.1.1）**：
+  - `dist/RetroVid-1.0.1.1-android.apk`（sideload release，30,466,778 bytes，sha256 `645baec896a75fbe871528055fe8f6e5e424503b4447591f848ed38e43ed9be6`）
+  - 已发布 v1.0.1：`https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1`（sideload 30,476,150 bytes sha256 `c49acbc94a77e3c6480bfc7320dee361060d28698929ef2d816e842ffb0f8f52`；play 30,473,594 bytes sha256 `3d97ee54eff66af7f2037aeb308878bc666042ff04b6d6d70d94fc34e365efc9`）；本地 1.0.1 sideload `dist/RetroVid-1.0.1-android.apk`（sha256 `31ac5365…`）保留历史核对
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1`（run 52285139232 success 8m59s）：`RetroVid-1.0.1-android.apk`（30,476,150 bytes，sha256 `c49acbc94a77e3c6480bfc7320dee361060d28698929ef2d816e842ffb0f8f52`）、`RetroVid-1.0.1-play-android.apk`（30,473,594 bytes，sha256 `3d97ee54eff66af7f2037aeb308878bc666042ff04b6d6d70d94fc34e365efc9`）、`SHA256SUMS.txt`；下载资产校验 `shasum -a 256 -c` 通过、sideload zipalign -P16/apksigner 证书 `f989f7da…`、aapt2 1.0.1/10026 通过；CI run 52285134683 success、Pages run 52285134617 success，线上站点 `softwareVersion="1.0.1"`
   - 历史本地交付（保留核对）：1.0.0.25 `30,476,182 bytes` sha256 `6c19a4aa…`；1.0.0.24 `30,461,266 bytes` sha256 `8092e368…`（本地无 play APK）
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
@@ -294,6 +295,7 @@
 | 2026-12-28 | 粘贴弹窗+卡片选项+YouTube误报修复 1.0.0.25 | 粘贴仅填平台视频链接/清空按钮/重开为空/粘贴左下同行；卡片格式+音频+字幕 chips 底部选择器+右下测试转换按钮；YouTube 改 VISIONOS+visitorData 重试 + VERIFICATION_REQUIRED 专用错误（不再把 bot check 报成地区/年龄）；升 1.0.0.25/10025；release notes/docs/site/CITATION 更新 | 全量 JVM 门禁绿；仪器 13/13（含 2 新 UI 用例）；live hjWq65eqlFg 解析+桥1024B Ok、B站仍1080p/30fps；APK 仅 sideload，zipalign -P16/签名/版本通过 sha256 6c19a4aa… | 交付用户手机实测；如需发布再推送 v1.0.0.25 标签 |
 | 2026-12-28 | 提交推送并发布 1.0.1 | 版本 1.0.1 / 10026；新增 release-notes/v1.0.1.md（三语汇总 1.0.0.24 B站1080p/3DS veryfast CRF19、1.0.0.25 粘贴弹窗/卡片选项/测试转换按钮/YouTube VISIONOS+visitorData）；site/CITATION 同步；本地仅构建 sideload APK 校验通过 | 本地 JVM/静态/构建门禁 SUCCESSFUL；APK 30,476,150 bytes sha256 31ac5365…，zipalign/签名/aapt2 1.0.1 通过 | git commit/push main + tag v1.0.1，等待并验证 GitHub Actions CI/Release/Pages 与发布资产 |
 | 2026-12-28 | v1.0.1 发布验证 | GitHub Release v1.0.1 run 52285139232 success（8m59s）；Android CI 52285134683 / Pages 52285134617 均 success；下载 release 资产校验 SHA256SUMS/签名/zipalign/aapt2（1.0.1/10026）全通过；线上站 version=1.0.1 | release 资产 sha256：sideload `c49acbc9…`、play `3d97ee54…`；本地 sideload sha `31ac5365…` | 交付用户使用最终 GitHub Release 资产 |
+| 2026-12-28 | 视频卡片排版修复 1.0.1.1 | 删 FlowRow 改固定两行等宽：格式行（原片 chip weight1 + 箭头 + 目标 chip weight1）+ 音频/字幕行（各 weight1）；OptionChip 改 Surface+clickable 紧凑 padding 10×6、文本 weight1 ellipsis；UiRegressionTest 加同行/不重叠/箭头居中/次行下方几何断言；升 1.0.1.1/10027 | 仪器 13/13 PASSED（新增几何锁）；全量 JVM+detekt+ktlint+lint BUILD SUCCESSFUL；APK zipalign -P16/签名/aapt2 1.0.1.1/10027 通过 | 交付用户手机验收 |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 

@@ -406,6 +406,17 @@ class UiRegressionTest {
         )
         waitForText("pick.mp4")
         waitForText("Auto (3D SBS)")
+        // Card layout regression: source -> target stay on one row; audio/subtitle on next row.
+        val inBounds = rule.onAllNodesWithText("Auto (3D SBS)").onFirst().fetchSemanticsNode().boundsInRoot
+        val arrowBounds = rule.onAllNodesWithText("->").onFirst().fetchSemanticsNode().boundsInRoot
+        val outBounds = rule.onAllNodesWithText("3DS SBS").onFirst().fetchSemanticsNode().boundsInRoot
+        assertTrue("source/target chips must share one row", abs(inBounds.center.y - outBounds.center.y) < 8f)
+        assertTrue("source/target chips must not overlap", inBounds.right <= outBounds.left + 1f)
+        assertTrue("arrow must sit between chips", arrowBounds.left >= inBounds.right - 1f && arrowBounds.right <= outBounds.left + 1f)
+        val audioBounds = rule.onAllNodesWithText("Audio: Auto").onFirst().fetchSemanticsNode().boundsInRoot
+        val subBounds = rule.onAllNodesWithText("Subtitles: None").onFirst().fetchSemanticsNode().boundsInRoot
+        assertTrue("audio/subtitle chips must share one row", abs(audioBounds.center.y - subBounds.center.y) < 8f)
+        assertTrue("audio/subtitle row must sit below format row", audioBounds.top >= maxOf(inBounds.bottom, outBounds.bottom) - 1f)
 
         // Input format picker
         rule.onAllNodesWithText("Auto (3D SBS)").onFirst().performClick()

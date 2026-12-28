@@ -12,8 +12,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -374,7 +372,6 @@ fun HomeScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun JobCard(
     container: AppContainer,
@@ -686,16 +683,17 @@ private fun JobCard(
                         Text(statusLabel, color = statusColor, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
-                FlowRow(
-                    modifier = Modifier.padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     OptionChip(
                         text = inputFormatLabel,
                         title = tr("detail_3d_input"),
                         selectedKey = job.input3d,
                         options = inputOptions,
+                        modifier = Modifier.weight(1f),
                         onSelect = { key ->
                             container.scope.launch {
                                 container.queueController.updateJob(job.id) { it.copy(input3d = key) }
@@ -712,17 +710,25 @@ private fun JobCard(
                         title = tr("detail_3d_output"),
                         selectedKey = selectedOutputKey,
                         options = outputOptions,
+                        modifier = Modifier.weight(1f),
                         onSelect = { key ->
                             container.scope.launch {
                                 container.queueController.updateJob(job.id) { it.copy(output3d = key) }
                             }
                         },
                     )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     OptionChip(
                         text = tr("card_audio", audioValue),
                         title = tr("detail_audio"),
                         selectedKey = job.audioTrackIndex?.toString() ?: "",
                         options = audioOptions,
+                        modifier = Modifier.weight(1f),
                         onSelect = { key ->
                             container.scope.launch {
                                 container.queueController.updateJob(job.id) {
@@ -736,6 +742,7 @@ private fun JobCard(
                         title = tr("sub_source"),
                         selectedKey = subtitleKey,
                         options = subtitleOptions,
+                        modifier = Modifier.weight(1f),
                         onSelect = { key ->
                             when {
                                 key == "none" -> {
