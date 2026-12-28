@@ -1,0 +1,265 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "6b1155a81b9bf7d541d5805a86cbae43",
+    "entities": [
+      {
+        "tableName": "jobs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `display_name` TEXT NOT NULL, `source_key` TEXT NOT NULL, `staged_path` TEXT, `original_uri` TEXT, `size_bytes` INTEGER NOT NULL, `remote_site` TEXT, `remote_vid` TEXT, `remote_page_url` TEXT, `remote_uploader` TEXT, `remote_duration_secs` INTEGER, `preset_id` TEXT NOT NULL, `subtitle_source` TEXT NOT NULL, `subtitle_mode` TEXT NOT NULL, `subtitle_style_json` TEXT, `audio_track_index` INTEGER, `input3d` TEXT NOT NULL, `output3d` TEXT NOT NULL, `status` TEXT NOT NULL, `interrupted` INTEGER NOT NULL, `progress` REAL NOT NULL, `output_uri` TEXT, `output_display_name` TEXT, `output_rel_path` TEXT, `error_code` TEXT, `error_message` TEXT, `log_tail` TEXT, `probe_json` TEXT, `detected3d` TEXT, `detect_source` TEXT, `remote_rv_json` TEXT, `remote_headers_json` TEXT, `created_at` INTEGER NOT NULL, `finished_at` INTEGER, `order_key` INTEGER NOT NULL, `demo` INTEGER NOT NULL, `seek_secs` REAL, `duration_secs` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceKey",
+            "columnName": "source_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stagedPath",
+            "columnName": "staged_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "originalUri",
+            "columnName": "original_uri",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sizeBytes",
+            "columnName": "size_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteSite",
+            "columnName": "remote_site",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "remoteVid",
+            "columnName": "remote_vid",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "remotePageUrl",
+            "columnName": "remote_page_url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "remoteUploader",
+            "columnName": "remote_uploader",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "remoteDurationSecs",
+            "columnName": "remote_duration_secs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "presetId",
+            "columnName": "preset_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "subtitleSource",
+            "columnName": "subtitle_source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "subtitleMode",
+            "columnName": "subtitle_mode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "subtitleStyleJson",
+            "columnName": "subtitle_style_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "audioTrackIndex",
+            "columnName": "audio_track_index",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "input3d",
+            "columnName": "input3d",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "output3d",
+            "columnName": "output3d",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "interrupted",
+            "columnName": "interrupted",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "progress",
+            "columnName": "progress",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "outputUri",
+            "columnName": "output_uri",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "outputDisplayName",
+            "columnName": "output_display_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "outputRelPath",
+            "columnName": "output_rel_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "errorCode",
+            "columnName": "error_code",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "errorMessage",
+            "columnName": "error_message",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "logTail",
+            "columnName": "log_tail",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "probeJson",
+            "columnName": "probe_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "detected3d",
+            "columnName": "detected3d",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "detectSource",
+            "columnName": "detect_source",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "remoteRvJson",
+            "columnName": "remote_rv_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "remoteHeadersJson",
+            "columnName": "remote_headers_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finishedAt",
+            "columnName": "finished_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "orderKey",
+            "columnName": "order_key",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "demo",
+            "columnName": "demo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seekSecs",
+            "columnName": "seek_secs",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "durationSecs",
+            "columnName": "duration_secs",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_jobs_status",
+            "unique": false,
+            "columnNames": [
+              "status"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_jobs_status` ON `${TABLE_NAME}` (`status`)"
+          },
+          {
+            "name": "index_jobs_order_key",
+            "unique": false,
+            "columnNames": [
+              "order_key"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_jobs_order_key` ON `${TABLE_NAME}` (`order_key`)"
+          },
+          {
+            "name": "index_jobs_source_key",
+            "unique": false,
+            "columnNames": [
+              "source_key"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_jobs_source_key` ON `${TABLE_NAME}` (`source_key`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6b1155a81b9bf7d541d5805a86cbae43')"
+    ]
+  }
+}

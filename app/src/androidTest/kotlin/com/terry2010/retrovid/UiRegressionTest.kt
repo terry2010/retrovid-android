@@ -1,0 +1,340 @@
+package com.terry2010.retrovid
+
+import android.Manifest
+import android.os.Build
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.terry2010.retrovid.UpdateUiState
+import com.terry2010.retrovid.model.Job
+import com.terry2010.retrovid.model.JobKind
+import com.terry2010.retrovid.model.JobStatus
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.BeforeClass
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import kotlin.math.abs
+
+@RunWith(AndroidJUnit4::class)
+class UiRegressionTest {
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun grantNotificationPermissionBeforeLaunch() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                val inst = InstrumentationRegistry.getInstrumentation()
+                try {
+                    inst.uiAutomation.grantRuntimePermission(
+                        inst.targetContext.packageName,
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    )
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    private lateinit var container: AppContainer
+    private var nextOrder = 10L
+
+    @Before
+    fun setUp() {
+        val app = ApplicationProvider.getApplicationContext<RetroVidApp>()
+        container = app.container
+        runBlocking {
+            withTimeout(15_000) { container.ready.first { it } }
+            if (container.serverStatus.value.running) container.stopServerInternal()
+            container.jobStore.list().forEach { container.jobStore.delete(it.id) }
+            container.settingsRepo.update {
+                it.copy(language = "en", defaultPreset = "3ds-sbs", updateAutoCheck = false)
+            }
+            container.queueController.reload()
+        }
+        // The real update check launched during bootstrap may resolve to an AlertDialog
+        // mid-test; wait briefly and dismiss it once so Compose has a single root.
+        val deadline = System.currentTimeMillis() + 5_000
+        Thread.sleep(150)
+        while (System.currentTimeMillis() < deadline) {
+            val st = container.updateController.state.value
+            if (st is UpdateUiState.Available) {
+                container.updateController.dismiss()
+                break
+            }
+            if (st !is UpdateUiState.Checking) break
+            Thread.sleep(50)
+        }
+        waitForText("RetroVid")
+    }
+
+    @After
+    fun tearDown() {
+        try {
+            runBlocking {
+                if (container.serverStatus.value.running) container.stopServerInternal()
+                container.jobStore.list().forEach { container.jobStore.delete(it.id) }
+                container.queueController.reload()
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun waitForText(text: String, timeout: Long = 8_000) {
+        rule.waitUntil(timeout) {
+            rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForNoText(text: String, timeout: Long = 8_000) {
+        rule.waitUntil(timeout) {
+            rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    private fun insertJob(
+        name: String,
+        status: JobStatus = JobStatus.QUEUED,
+        kind: JobKind = JobKind.LOCAL,
+        input3d: String = "auto",
+        detected3d: String? = "flat2d",
+        output3d: String = "auto",
+        errorMessage: String? = null,
+        remoteSite: String? = null,
+        remotePageUrl: String? = null,
+    ): Long {
+        val id =
+            runBlocking {
+                container.jobStore.insert(
+                    Job(
+                        kind = kind,
+                        displayName = name,
+                        sourceKey = "ui:${System.nanoTime()}:$name",
+                        stagedPath = null,
+                        sizeBytes = 1024,
+                        remoteSite = remoteSite,
+                        remoteVid = if (remoteSite != null) "BVui" else null,
+                        remotePageUrl = remotePageUrl,
+                        presetId = "3ds-sbs",
+                        input3d = input3d,
+                        detected3d = detected3d,
+                        detectSource = if (detected3d != null) "pixel" else null,
+                        output3d = output3d,
+                        status = status,
+                        errorMessage = errorMessage,
+                        orderKey = nextOrder++,
+                    ),
+                )
+            }
+        runBlocking { container.queueController.reload() }
+        return id
+    }
+
+    private fun rowBounds(text: String) = rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+
+    @Test
+    fun homeCardsShowLinkedFormatsConvertAndNoLegacyChrome() {
+        insertJob("alpha.mp4", detected3d = "sbs_half")
+        insertJob(
+            "broken.mp4",
+            status = JobStatus.FAILED,
+            detected3d = "flat2d",
+            errorMessage = "Conversion failed: boom",
+        )
+        waitForText("alpha.mp4")
+        waitForText("broken.mp4")
+
+        rule.onNodeWithText("Auto (3D HSBS) -> 3DS SBS").assertExists()
+        rule.onNodeWithText("Auto (2D) -> 3DS 2D").assertExists()
+        rule.onNodeWithText("Conversion failed: boom").assertExists()
+        rule.onAllNodesWithText("Convert").fetchSemanticsNodes().let { assertTrue("queued/failed cards need Convert", it.size >= 2) }
+        rule.onAllNodesWithText("Queued").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        rule.onAllNodesWithText("Retry").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        rule.onAllNodesWithText("Start all").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        rule.onAllNodesWithText("Clear finished").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        rule.onAllNodesWithText("Default preset").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        rule.onAllNodesWithText("Default output").fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
+        // Preset·size subtitle line was removed: the only dotted node would be that old subtitle.
+        rule.onAllNodesWithText(" · ", substring = true).fetchSemanticsNodes().let {
+            assertTrue("card preset/size subtitle should be gone", it.isEmpty())
+        }
+
+        // Top-right compact default-output selector opens the phone bottom sheet and updates
+        // the default for newly added items without mutating existing jobs' linked preset.
+        rule.onNode(hasText("Default output") and hasClickAction()).performClick()
+        waitForText("3DS (2D)")
+        rule.onAllNodes(hasText("3DS (2D)") and hasClickAction()).onFirst().performClick()
+        rule.waitUntil(4_000) { container.settingsRepo.state.value.defaultPreset == "3ds-2d" }
+        rule.onNodeWithText("Auto (3D HSBS) -> 3DS SBS").assertExists()
+    }
+
+    @Test
+    fun swipeRevealRestoresOnBlankTapAndOtherCardTap() {
+        insertJob("one.mp4")
+        insertJob("two.mp4")
+        waitForText("one.mp4")
+        waitForText("two.mp4")
+
+        val before = rowBounds("one.mp4")
+        rule.onNodeWithText("one.mp4").performTouchInput { swipeLeft() }
+        rule.waitUntil(4_000) { rowBounds("one.mp4").left < before.left - 30f }
+        val openLeft = rowBounds("one.mp4").left
+        assertTrue("card should shift left on swipe", openLeft < before.left - 30f)
+
+        // Tapping blank list area closes the revealed card.
+        rule.onRoot().performTouchInput {
+            click(Offset(center.x, height * 0.70f))
+        }
+        rule.waitUntil(4_000) { abs(rowBounds("one.mp4").left - before.left) < 4f }
+
+        // Reopen and tap another card: close first card without navigating to detail.
+        rule.onNodeWithText("one.mp4").performTouchInput { swipeLeft() }
+        rule.waitUntil(4_000) { rowBounds("one.mp4").left < before.left - 30f }
+        rule.onNodeWithText("two.mp4").performClick()
+        rule.waitUntil(4_000) { abs(rowBounds("one.mp4").left - before.left) < 4f }
+        rule.onAllNodesWithText("Default output").fetchSemanticsNodes().let {
+            assertTrue("tapping another card while revealed must only close it", it.isNotEmpty())
+        }
+        rule.onAllNodesWithText("Original video format").fetchSemanticsNodes().let {
+            assertTrue("tap on other card must not navigate to detail", it.isEmpty())
+        }
+    }
+
+    @Test
+    fun longPressRevealsWhileHeldAndRestoresOnRelease() {
+        insertJob("hold.mp4")
+        waitForText("hold.mp4")
+        val before = rowBounds("hold.mp4")
+
+        rule.onNodeWithText("hold.mp4").performTouchInput { down(center) }
+        Thread.sleep(700)
+        rule.waitUntil(3_000) { rowBounds("hold.mp4").left < before.left - 30f }
+        val heldLeft = rowBounds("hold.mp4").left
+        assertTrue("long press must slide card left while finger is held", heldLeft < before.left - 30f)
+
+        rule.onNodeWithText("hold.mp4").performTouchInput { up() }
+        rule.waitUntil(4_000) { abs(rowBounds("hold.mp4").left - before.left) < 4f }
+    }
+
+    @Test
+    fun detailSettingsManualInputLinkedOutputAndSourceButtons() {
+        insertJob(
+            "online.mp4",
+            kind = JobKind.REMOTE,
+            detected3d = "sbs_half",
+            remoteSite = "bilibili",
+            remotePageUrl = "https://www.bilibili.com/video/BVui",
+        )
+        waitForText("online.mp4")
+        rule.onNodeWithText("online.mp4").performClick()
+        waitForText("Original video format")
+
+        rule.onNodeWithText("Auto-detected: 3D HSBS (pixel analysis)").assertExists()
+        rule.onNodeWithText("Effective output: 3DS SBS").assertExists()
+        rule.onAllNodesWithText("Output preset").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        rule.onNodeWithText("Open Bilibili").assertExists()
+        rule.onNodeWithText("Copy URL").assertExists()
+
+        // Output dropdown is linked/deduplicated: only 3DS SBS and 3DS 2D, selected shows effective output.
+        rule.onNode(hasText("Output 3D format") and hasClickAction()).performScrollTo().performClick()
+        waitForText("3DS 2D")
+        rule.onNode(hasText("3DS 2D") and hasClickAction()).performClick()
+        waitForText("Effective output: 3DS 2D")
+        rule.onNodeWithText("Manual override").assertExists()
+        rule.onNodeWithText("2D output keeps the left eye only.").assertExists()
+        rule.onNodeWithText("Restore preset default").performScrollTo().performClick()
+        waitForText("Effective output: 3DS SBS")
+        rule.onNodeWithText("Follows the output preset").assertExists()
+
+        // Manual input override for a wrong auto-detection result.
+        rule.onNode(hasText("3D input format") and hasClickAction()).performScrollTo().performClick()
+        waitForText("3D HSBS")
+        rule.onAllNodes(hasText("3D HSBS") and hasClickAction()).onFirst().performClick()
+        waitForText("Manual: 3D HSBS")
+        rule.onNodeWithText("Manual: 3D HSBS").assertExists()
+    }
+
+    @Test
+    fun streamPageCompactLayoutVerticalAddressesAndStructuredInstructions() {
+        rule.onNodeWithText("Stream").performClick()
+        waitForText("Start server")
+
+        rule.onNodeWithText("Start the server to show the QR code and address").assertExists()
+        rule.onNodeWithText("How to connect").assertExists()
+        rule.onNodeWithText("1. Connect to the same network").assertExists()
+        rule.onNodeWithText("2. Scan the QR code or enter the address").assertExists()
+        rule.onNodeWithText("Supported handhelds").assertExists()
+        rule.onNodeWithText("Nintendo 3DS: camera QR scan or Internet Browser").assertExists()
+        rule.onNodeWithText("PS Vita: Browser / NetStream").assertExists()
+        rule.onNodeWithText("PSP: Tilefinch browser").assertExists()
+        rule.onAllNodesWithText("Tap an address above to switch the QR code").fetchSemanticsNodes().let {
+            assertTrue("legacy QR switch hint must be gone", it.isEmpty())
+        }
+        rule.onAllNodesWithText("Connect your handheld").fetchSemanticsNodes().let {
+            assertTrue("legacy mixed instruction heading must be gone", it.isEmpty())
+        }
+
+        val started = runBlocking { container.startServerInternal() }
+        assertTrue("server should start on emulator test port", started)
+        rule.waitUntil(5_000) { container.serverStatus.value.running }
+        waitForText("Stop server")
+        rule.waitUntil(5_000) {
+            rule.onAllNodes(hasContentDescription("QR content:", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("QR address").assertExists()
+
+        val addrMatcher =
+            SemanticsMatcher("address chip") { node ->
+                val texts = node.config.getOrNull(SemanticsProperties.Text)?.map { it.text } ?: emptyList()
+                texts.any { it.contains("IP ·") && it.contains("(") && it.contains(")") }
+            }
+        val addrNodes = rule.onAllNodes(addrMatcher, useUnmergedTree = true).fetchSemanticsNodes()
+        if (addrNodes.size >= 2) {
+            val sorted = addrNodes.sortedBy { it.boundsInRoot.top }
+            for (i in 1 until sorted.size) {
+                assertTrue(
+                    "address list must stack vertically, not horizontally",
+                    sorted[i].boundsInRoot.top >= sorted[i - 1].boundsInRoot.bottom,
+                )
+                assertTrue(
+                    "address chips should be aligned in one column",
+                    abs(sorted[i].boundsInRoot.left - sorted[0].boundsInRoot.left) <= 2f,
+                )
+            }
+        }
+        assertTrue(
+            "Copy address control should exist while running",
+            rule.onAllNodes(hasContentDescription("Copy address")).fetchSemanticsNodes().isNotEmpty(),
+        )
+
+        runBlocking { container.stopServerInternal() }
+        rule.waitUntil(5_000) { !container.serverStatus.value.running }
+        waitForText("Start server")
+        assertFalse(container.settingsRepo.state.value.lanServer)
+    }
+}

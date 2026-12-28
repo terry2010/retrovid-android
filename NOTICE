@@ -1,0 +1,12 @@
+RetroVid Android
+Copyright 2026 terry2010
+
+This product includes software developed by the RetroVid project
+(https://github.com/terry2010/retrovid-android).
+
+The RetroVid Android application source code is licensed under the
+Apache License, Version 2.0. See LICENSE.
+
+Bundled third-party components, including FFmpeg and x264, are distributed
+under their own licenses. See THIRD_PARTY_NOTICES.md and the corresponding
+source archives under native/ffmpeg/src/.

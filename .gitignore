@@ -1,0 +1,35 @@
+# Android / Gradle
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.cxx/
+
+# Build artifacts & signing (never commit keys or built APKs)
+*.apk
+*.aab
+*.apk.idsig
+*.jks
+*.keystore
+keystore.properties
+dist/
+
+# Native build intermediates (keep pinned source archives, scripts and manifest)
+native/build/
+native/prefix/
+native/shim/
+native/ffmpeg/build/
+native/ffmpeg/extracted/
+native/ffmpeg/prefix/
+native/ffmpeg/out/
+native/ffmpeg/shim/
+native/ffmpeg/build_all.log
+
+# Local/test tooling
+*.log
+.DS_Store
+AGENTS.md

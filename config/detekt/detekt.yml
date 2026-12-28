@@ -1,0 +1,87 @@
+build:
+  maxIssues: 0
+complexity:
+  LongMethod:
+    active: false
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    active: false
+  LargeClass:
+    active: false
+  CyclomaticComplexMethod:
+    active: false
+  ComplexCondition:
+    active: false
+  NestedBlockDepth:
+    active: false
+naming:
+  FunctionNaming:
+    active: false
+  TopLevelPropertyNaming:
+    active: false
+  MatchingDeclarationName:
+    active: false
+  ConstructorParameterNaming:
+    active: false
+  VariableNaming:
+    active: false
+  ClassNaming:
+    active: false
+  ObjectPropertyNaming:
+    active: false
+  FunctionParameterNaming:
+    active: false
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  WildcardImport:
+    active: false
+  UnusedPrivateMember:
+    active: false
+  ForbiddenComment:
+    active: false
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  UnusedParameter:
+    active: false
+  DataClassContainsFunctions:
+    active: false
+  UnnecessaryAbstractClass:
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  UnusedPrivateProperty:
+    active: false
+  UseCheckOrError:
+    active: false
+  UnusedImports:
+    active: false
+  LoopWithTooManyJumpStatements:
+    active: false
+empty-blocks:
+  EmptyFunctionBlock:
+    active: false
+  EmptyFinallyBlock:
+    active: false
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false
+  TooGenericExceptionThrown:
+    active: false
+  ThrowingExceptionsWithoutMessageOrCause:
+    active: false
+  RethrowCaughtException:
+    active: false
+coroutines:
+  GlobalCoroutineUsage:
+    active: false
+performance:
+  SpreadOperator:
+    active: false

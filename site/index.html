@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RetroVid Android — 3DS, PSP &amp; PS Vita Video Converter, HLS Streamer &amp; Online Relay</title>
+  <meta name="description" content="Turn an Android phone into a Nintendo 3DS/2DS, PSP and PS Vita video converter, LAN HLS streaming server and YouTube/Bilibili relay. Open-source Apache-2.0 app with built-in FFmpeg, stereoscopic 3D detection, subtitles and QR pairing.">
+  <meta name="keywords" content="RetroVid Android, Nintendo 3DS video converter, 3DS HLS streaming, PS Vita video, PSP converter, stereoscopic 3D SBS, YouTube on 3DS, Bilibili on 3DS, Android FFmpeg converter, LAN media server, open source Android app">
+  <meta name="author" content="terry2010">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://terry2010.github.io/retrovid-android/">
+  <link rel="alternate" hreflang="en" href="https://terry2010.github.io/retrovid-android/">
+  <link rel="alternate" hreflang="zh-CN" href="https://terry2010.github.io/retrovid-android/zh/">
+  <link rel="alternate" hreflang="ja" href="https://terry2010.github.io/retrovid-android/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://terry2010.github.io/retrovid-android/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RetroVid Android">
+  <meta property="og:title" content="RetroVid Android — 3DS, PSP &amp; PS Vita Video Converter &amp; Streamer">
+  <meta property="og:description" content="Convert videos for 3DS/PSP/PS Vita, stream HLS over LAN with automatic 3D detection, and relay YouTube/Bilibili links — all from an Android phone.">
+  <meta property="og:url" content="https://terry2010.github.io/retrovid-android/">
+  <meta property="og:image" content="https://terry2010.github.io/retrovid-android/assets/icon.svg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="RetroVid Android — 3DS, PSP &amp; PS Vita Video Converter &amp; Streamer">
+  <meta name="twitter:description" content="Open-source Android app for retro handheld video conversion, LAN HLS streaming, 3D detection, subtitles and YouTube/Bilibili relay.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "RetroVid Android",
+        "alternateName": ["RetroVid", "com.terry2010.retrovid"],
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Android 8.0+ (arm64-v8a)",
+        "description": "Android app that converts videos for Nintendo 3DS/2DS, PSP and PS Vita, streams HLS over LAN, and relays YouTube/Bilibili videos to retro handheld browsers.",
+        "softwareVersion": "1.0.0.23",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://terry2010.github.io/retrovid-android/",
+        "downloadUrl": "https://github.com/terry2010/retrovid-android/releases/latest",
+        "codeRepository": "https://github.com/terry2010/retrovid-android",
+        "programmingLanguage": ["Kotlin", "Java"],
+        "author": {"@type": "Person", "name": "terry2010", "url": "https://github.com/terry2010"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "featureList": [
+          "Local video conversion queue for 3DS, PSP and PS Vita presets",
+          "LAN HLS streaming server with 3DS/Vita/PSP pages and QR pairing",
+          "Automatic stereoscopic 3D detection (SBS/HSBS/OU/HOU)",
+          "YouTube and Bilibili relay via loopback range bridge",
+          "Subtitle burn-in, soft mux and WebVTT streaming",
+          "Bundled FFmpeg 9.1 arm64 binaries"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does RetroVid Android need root or homebrew?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. New 3DS/2DS and PS Vita use their built-in browsers to play streams; old 3DS and PSP can play converted files copied to SD cards. The Android phone does not need root."}
+          },
+          {
+            "@type": "Question",
+            "name": "What Android versions and CPUs are supported?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Android 8.0 (API 26) and newer on arm64-v8a devices. Release APKs are arm64-only and target API 36."}
+          },
+          {
+            "@type": "Question",
+            "name": "Does RetroVid force 2D videos into 3D?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. 2D sources always resolve to 2D (Mono2D) output, even with an SBS 3D preset selected. Stereo sources can be converted with the 3D Format Converter preset."}
+          },
+          {
+            "@type": "Question",
+            "name": "Are YouTube or Bilibili videos downloaded permanently?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. Online relay uses ephemeral session directories that expire after the idle TTL and are swept at startup. Use it only for content you are legally entitled to access."}
+          },
+          {
+            "@type": "Question",
+            "name": "Is there telemetry in RetroVid Android?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No analytics or device identifiers. The optional update check sends only app version, OS, ABI, UI language and a random install ID under the signed update protocol."}
+          },
+          {
+            "@type": "Question",
+            "name": "What license applies to RetroVid Android?",
+            "acceptedAnswer": {"@type": "Answer", "text": "The app source code is Apache-2.0. Bundled FFmpeg/x264 native binaries are GPL-family; corresponding source archives and build scripts are provided under native/ffmpeg/ with notices in THIRD_PARTY_NOTICES.md."}
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav class="lang" aria-label="Languages"><a href="./" aria-current="page">English</a> · <a href="zh/">简体中文</a> · <a href="ja/">日本語</a></nav>
+    <img class="logo" src="assets/icon.svg" width="88" height="88" alt="RetroVid Android app icon">
+    <h1>RetroVid Android</h1>
+    <p class="tagline">Turn your Android phone into a <strong>Nintendo 3DS / 2DS, PSP &amp; PS Vita</strong> video converter, LAN HLS streamer and YouTube/Bilibili relay.</p>
+    <p class="badges"><a class="btn primary" href="https://github.com/terry2010/retrovid-android/releases/latest">Download latest APK</a> <a class="btn" href="https://github.com/terry2010/retrovid-android">View source on GitHub</a></p>
+    <p class="meta">Android 8.0+ · arm64-v8a · Apache-2.0 · Bundled FFmpeg 9.1 · No root/homebrew required</p>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <h2>What is RetroVid Android?</h2>
+    <p><strong>RetroVid Android</strong> is a free, open-source Android app (<code>com.terry2010.retrovid</code>) that turns a phone into a media hub for retro handhelds. It combines three workflows in one offline-capable app: a local conversion queue, a watch-gated LAN HLS streaming server, and an ephemeral online video relay for YouTube and Bilibili.</p>
+  </section>
+  <section>
+    <h2>Key features</h2>
+    <ul class="features">
+      <li><strong>Local conversion:</strong> 3DS SBS 3D, 3DS 2D, Old 3DS, PS Vita, PSP and 3D Format Converter presets, with progress, cancel, retry and preview.</li>
+      <li><strong>LAN HLS streaming:</strong> Device-specific pages for 3DS/Vita/PSP, QR pairing, seek-driven transcoding, idle freeze and persistent cache.</li>
+      <li><strong>Automatic 3D detection:</strong> Metadata, filename and pixel voting for SBS/HSBS/OU/HOU; 2D sources always stay 2D.</li>
+      <li><strong>Online relay:</strong> Paste a YouTube/Bilibili URL or share text; resolve title, formats and subtitles, then stream via a loopback range bridge.</li>
+      <li><strong>Subtitles:</strong> SRT/ASS to WebVTT streaming, libass burn-in or MKV soft mux.</li>
+      <li><strong>Modern Android:</strong> SAF import, MediaStore publishing, Media3 preview, Room queue, DataStore settings, foreground services, recovery and optional self-update.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Install in 3 steps</h2>
+    <ol>
+      <li>Download <code>RetroVid-&lt;version&gt;-android.apk</code> from <a href="https://github.com/terry2010/retrovid-android/releases/latest">GitHub Releases</a>.</li>
+      <li>Allow installing unknown apps for your browser/file manager on Android.</li>
+      <li>Open the APK and start converting or streaming. Verify downloads with the published <code>SHA256SUMS.txt</code>.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Frequently asked questions</h2>
+    <details open><summary>Does RetroVid Android need root or homebrew?</summary><p>No. New 3DS/2DS and PS Vita can play HLS streams directly in their browsers; old 3DS and PSP can play converted files from SD cards. The Android phone does not need root.</p></details>
+    <details><summary>Which Android devices are supported?</summary><p>Android 8.0 (API 26) or newer, arm64-v8a only. Release APKs include arm64 FFmpeg/ffprobe binaries.</p></details>
+    <details><summary>Why is the APK about 30 MB?</summary><p>It bundles static FFmpeg and ffprobe 9.1 with x264, libass, fontconfig, HarfBuzz, FriBidi, zimg, libvorbis and zlib so conversions and streaming work entirely on-device.</p></details>
+    <details><summary>Can it force 2D videos into 3D?</summary><p>No. 2D sources always resolve to 2D output (<code>Mono2D</code>); only stereo inputs can be converted to SBS/OU/anaglyph formats.</p></details>
+    <details><summary>Are online videos saved permanently?</summary><p>No. Online relay sessions are ephemeral and expire automatically; use the feature only for content you may legally access.</p></details>
+    <details><summary>What license applies?</summary><p>The app source is <a href="https://github.com/terry2010/retrovid-android/blob/main/LICENSE">Apache-2.0</a>. Bundled FFmpeg/x264 binaries are GPL-family with sources and build scripts in <code>native/ffmpeg/</code>; see <a href="https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</p></details>
+  </section>
+  <section>
+    <h2>Documentation &amp; links</h2>
+    <ul class="links">
+      <li><a href="https://github.com/terry2010/retrovid-android/blob/main/README.md">README</a> — full feature and build guide</li>
+      <li><a href="https://github.com/terry2010/retrovid-android/blob/main/FAQ.md">FAQ</a> — detailed answers</li>
+      <li><a href="https://github.com/terry2010/retrovid-android/blob/main/llms.txt">llms.txt</a> — machine-readable project summary</li>
+      <li><a href="https://github.com/terry2010/retrovid-android/tree/main/docs">Technical docs</a> — architecture, HLS streaming, online relay, testing</li>
+      <li><a href="https://github.com/terry2010/retrovid">Desktop RetroVid</a> — macOS/Windows/Linux companion</li>
+    </ul>
+  </section>
+</main>
+<footer><div class="wrap"><p>RetroVid Android is an independent open-source project, not affiliated with Nintendo, Sony, YouTube or Bilibili. Third-party trademarks belong to their owners.</p></div></footer>
+</body>
+</html>

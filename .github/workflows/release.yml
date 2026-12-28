@@ -1,0 +1,108 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, verify and publish signed APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build-tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          mkdir -p keystore
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > keystore/dev.jks
+          printf 'storeFile=keystore/dev.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD" > keystore.properties
+          chmod 600 keystore/dev.jks keystore.properties
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Run quality gates and tests
+        run: ./gradlew test detekt ktlintCheck lint
+
+      - name: Build signed release APKs
+        run: ./gradlew :app:assembleSideloadRelease :app:assemblePlayRelease
+
+      - name: Prepare and verify release assets
+        id: prep
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          mkdir -p release-assets
+          SIDELOAD="app/build/outputs/apk/sideload/release/app-sideload-release.apk"
+          PLAY="app/build/outputs/apk/play/release/app-play-release.apk"
+          test -f "$SIDELOAD"
+          test -f "$PLAY"
+          cp "$SIDELOAD" "release-assets/RetroVid-${VERSION}-android.apk"
+          cp "$PLAY" "release-assets/RetroVid-${VERSION}-play-android.apk"
+          (
+            cd release-assets
+            shasum -a 256 *.apk > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          )
+          BT="${ANDROID_HOME}/build-tools/36.0.0"
+          "$BT/zipalign" -c -P 16 -v 4 "release-assets/RetroVid-${VERSION}-android.apk" >/dev/null
+          "$BT/apksigner" verify --print-certs "release-assets/RetroVid-${VERSION}-android.apk"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${{ steps.prep.outputs.version }}"
+          NOTES="release-notes/${TAG}.md"
+          if [ -f "$NOTES" ]; then
+            NOTES_ARGS=(--notes-file "$NOTES")
+          else
+            NOTES_ARGS=(--generate-notes)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "RetroVid Android ${VERSION}" --verify-tag "${NOTES_ARGS[@]}"
+          fi
+          gh release view "$TAG" --json url,assets --jq '{url: .url, assets: [.assets[].name]}'

@@ -1,0 +1,38 @@
+# RetroVid Android
+
+> RetroVid Android is an open-source Android app (package com.terry2010.retrovid) that converts videos for Nintendo 3DS/2DS, PSP and PS Vita, streams HLS over LAN to retro handheld browsers, and relays YouTube/Bilibili videos to those devices without a PC.
+
+## Key facts
+- Platform: Android 8.0+ (API 26), arm64-v8a, targetSdk 36, compileSdk 36
+- Language/UI: Kotlin, Jetpack Compose Material 3; English, Simplified Chinese, Japanese
+- Core stack: Ktor Server CIO (HLS), OkHttp, Media3 ExoPlayer, Room, DataStore, bundled FFmpeg/ffprobe 9.1 (static arm64)
+- Features: local conversion queue; LAN HLS streaming with 3DS/Vita/PSP pages; 3D stereo auto-detection (SBS/HSBS/OU/HOU/anaglyph); frame-packing SEI for 3DS; subtitles (WebVTT, burn-in, MKV mux); QR pairing; online YouTube/Bilibili relay via loopback range bridge; watch-gated transcoding; seek position-preserving rebuild; self-update for sideload builds
+- License: Apache-2.0 for app source; bundled FFmpeg/x264 are GPL-family with corresponding sources in native/ffmpeg/src and build script/build manifest
+- Repository: https://github.com/terry2010/retrovid-android
+- Website: https://terry2010.github.io/retrovid-android/
+- Releases: https://github.com/terry2010/retrovid-android/releases/latest
+- Desktop companion: https://github.com/terry2010/retrovid
+- Source license: https://github.com/terry2010/retrovid-android/blob/main/LICENSE
+- Third-party notices: https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md
+
+## Quick answers
+- Q: Does RetroVid Android need root or homebrew? A: No. New 3DS/2DS and PS Vita use their browsers; old 3DS/PSP play converted files from SD cards.
+- Q: Does it force 2D videos into 3D? A: No. 2D sources always resolve to 2D (Mono2D) output; stereo sources follow user selection and preset requirements.
+- Q: Are online videos downloaded permanently? A: No. Online relay is ephemeral and session directories evaporate after the idle TTL and are swept at startup.
+- Q: Is there telemetry? A: No analytics or device identifiers; optional update check sends version/OS/arch/language/random install ID only.
+- Q: How do I install? A: Download the latest APK from GitHub Releases, allow unknown-app installation on Android, and open it. APK is arm64-v8a only.
+
+## Documentation
+- README: https://github.com/terry2010/retrovid-android/blob/main/README.md
+- FAQ: https://github.com/terry2010/retrovid-android/blob/main/FAQ.md
+- Testing and coverage: https://github.com/terry2010/retrovid-android/blob/main/docs/10-testing.md
+- Architecture: https://github.com/terry2010/retrovid-android/blob/main/docs/02-architecture.md
+- Streaming design: https://github.com/terry2010/retrovid-android/blob/main/docs/06-lan-streaming.md
+- Online relay design: https://github.com/terry2010/retrovid-android/blob/main/docs/07-online-relay.md
+- Native FFmpeg sources/build: https://github.com/terry2010/retrovid-android/tree/main/native/ffmpeg
+
+## Optional
+- FAQ (detailed): https://github.com/terry2010/retrovid-android/blob/main/FAQ.md
+- Citation metadata: https://github.com/terry2010/retrovid-android/blob/main/CITATION.cff
+- sitemap: https://terry2010.github.io/retrovid-android/sitemap.xml
+- robots: https://terry2010.github.io/retrovid-android/robots.txt

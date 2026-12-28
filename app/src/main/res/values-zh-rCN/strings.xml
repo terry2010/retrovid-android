@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RetroVid</string>
+    <string name="channel_conversion_progress">转换进度</string>
+    <string name="channel_conversion_result">转换结果</string>
+    <string name="channel_stream_server">串流服务</string>
+    <string name="channel_updates">更新</string>
+    <string name="channel_permission_help">权限提示</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RetroVid</string>
+    <string name="channel_conversion_progress">Conversion progress</string>
+    <string name="channel_conversion_result">Conversion results</string>
+    <string name="channel_stream_server">Streaming server</string>
+    <string name="channel_updates">Updates</string>
+    <string name="channel_permission_help">Permission help</string>
+</resources>

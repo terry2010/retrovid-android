@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RetroVid Android — 3DS / PSP / PS Vita 视频转换、局域网 HLS 串流与在线中继</title>
+  <meta name="description" content="把 Android 手机变成 Nintendo 3DS/2DS、PSP、PS Vita 的视频转换器、局域网 HLS 串流服务器和 YouTube/Bilibili 中继。开源 Apache-2.0，内置 FFmpeg、3D 自动检测、字幕与二维码配对。">
+  <meta name="keywords" content="RetroVid Android, 3DS 视频转换, 3DS 串流, PS Vita 视频, PSP 转换, SBS 3D, 局域网串流, Android FFmpeg, 开源 Android 应用">
+  <link rel="canonical" href="https://terry2010.github.io/retrovid-android/zh/">
+  <link rel="alternate" hreflang="en" href="https://terry2010.github.io/retrovid-android/">
+  <link rel="alternate" hreflang="zh-CN" href="https://terry2010.github.io/retrovid-android/zh/">
+  <link rel="alternate" hreflang="ja" href="https://terry2010.github.io/retrovid-android/ja/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RetroVid Android — 3DS / PSP / PS Vita 视频转换与串流">
+  <meta property="og:description" content="Android 手机上的掌机视频转码、局域网 HLS 串流、3D 自动检测、在线视频中继。">
+  <meta property="og:url" content="https://terry2010.github.io/retrovid-android/zh/">
+  <meta property="og:image" content="https://terry2010.github.io/retrovid-android/assets/icon.svg">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"RetroVid Android","applicationCategory":"MultimediaApplication","operatingSystem":"Android 8.0+ (arm64-v8a)","softwareVersion":"1.0.0.23","license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://terry2010.github.io/retrovid-android/zh/","downloadUrl":"https://github.com/terry2010/retrovid-android/releases/latest","codeRepository":"https://github.com/terry2010/retrovid-android","description":"开源 Android 应用：把手机变成 3DS/PSP/PS Vita 的视频转换器、局域网 HLS 串流服务器与 YouTube/Bilibili 中继。","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav class="lang" aria-label="语言"><a href="../">English</a> · <a href="./" aria-current="page">简体中文</a> · <a href="../ja/">日本語</a></nav>
+    <img class="logo" src="../assets/icon.svg" width="88" height="88" alt="RetroVid Android 图标">
+    <h1>RetroVid Android</h1>
+    <p class="tagline">把 Android 手机变成 <strong>Nintendo 3DS / 2DS、PSP、PS Vita</strong> 的视频转换器、局域网 HLS 串流服务器与 YouTube/Bilibili 中继。</p>
+    <p class="badges"><a class="btn primary" href="https://github.com/terry2010/retrovid-android/releases/latest">下载最新 APK</a> <a class="btn" href="https://github.com/terry2010/retrovid-android">GitHub 源码</a></p>
+    <p class="meta">Android 8.0+ · arm64-v8a · Apache-2.0 · 内置 FFmpeg 9.1 · 无需 root/homebrew</p>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <h2>它是什么？</h2>
+    <p><strong>RetroVid Android</strong> 是免费开源的 Android 应用（包名 <code>com.terry2010.retrovid</code>），把手机变成复古掌机的媒体中心：支持本地转码队列、观看门控的局域网 HLS 串流服务器，以及 YouTube/Bilibili 临时在线中继。</p>
+  </section>
+  <section>
+    <h2>主要功能</h2>
+    <ul class="features">
+      <li><strong>本地转换：</strong>3DS SBS 3D / 3DS 2D / Old 3DS / PS Vita / PSP / 3D Format Converter 预设，队列、取消、重试、预览。</li>
+      <li><strong>局域网串流：</strong>3DS/Vita/PSP 设备适配页面、二维码配对、seek 驱动转码、空闲冻结与持久缓存。</li>
+      <li><strong>3D 自动检测：</strong>元数据、文件名与像素投票三层检测；2D 源永远不会被强制转成 3D。</li>
+      <li><strong>在线中继：</strong>粘贴 YouTube/Bilibili 链接或分享文本，通过本机 loopback 范围桥接直接串流。</li>
+      <li><strong>字幕：</strong>SRT/ASS 转 WebVTT 串流、libass 烧录或 MKV 封装。</li>
+      <li><strong>现代 Android：</strong>SAF 导入、MediaStore 发布、Media3 预览、Room 队列、DataStore 设置、前台服务与恢复。</li>
+    </ul>
+  </section>
+  <section>
+    <h2>三步安装</h2>
+    <ol>
+      <li>从 <a href="https://github.com/terry2010/retrovid-android/releases/latest">GitHub Releases</a> 下载 <code>RetroVid-&lt;版本&gt;-android.apk</code>。</li>
+      <li>在 Android 上允许浏览器/文件管理器“安装未知应用”。</li>
+      <li>打开 APK 安装，并用 releases 中的 <code>SHA256SUMS.txt</code> 校验。</li>
+    </ol>
+  </section>
+  <section>
+    <h2>常见问题</h2>
+    <details open><summary>需要 root 或 homebrew 吗？</summary><p>不需要。New 3DS/2DS 与 PS Vita 可直接用浏览器播放 HLS；老 3DS/PSP 可播放复制到 SD 卡的转换产物；Android 手机也不需要 root。</p></details>
+    <details><summary>支持哪些 Android 设备？</summary><p>Android 8.0（API 26）及以上，仅 arm64-v8a。发布 APK 仅包含 arm64 原生 FFmpeg/ffprobe。</p></details>
+    <details><summary>为什么 APK 约 30MB？</summary><p>内置静态 FFmpeg/ffprobe 9.1 与 x264、libass、fontconfig、HarfBuzz、FriBidi、zimg、libvorbis、zlib，离线可用。</p></details>
+    <details><summary>2D 视频会被强制转 3D 吗？</summary><p>不会。2D 输入始终输出 2D（Mono2D），即使选择 SBS 3D 预设；立体输入可用 3D Converter 转换。</p></details>
+    <details><summary>在线视频会永久保存吗？</summary><p>不会。在线中继使用临时目录，按 TTL 自动蒸发并在启动时清扫。请仅用于您有权访问的内容。</p></details>
+    <details><summary>使用什么许可证？</summary><p>应用源码为 <a href="https://github.com/terry2010/retrovid-android/blob/main/LICENSE">Apache-2.0</a>；随 APK 分发的 FFmpeg/x264 原生二进制为 GPL 系列，源码归档与构建脚本位于 <code>native/ffmpeg/</code>，详见 <a href="https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>。</p></details>
+  </section>
+  <section>
+    <h2>文档与链接</h2>
+    <ul class="links">
+      <li><a href="https://github.com/terry2010/retrovid-android/blob/main/README.zh-CN.md">中文 README</a></li>
+      <li><a href="https://github.com/terry2010/retrovid-android/blob/main/FAQ.md">FAQ</a></li>
+      <li><a href="https://github.com/terry2010/retrovid-android/blob/main/llms.txt">llms.txt</a></li>
+      <li><a href="https://github.com/terry2010/retrovid-android/tree/main/docs">技术文档</a></li>
+      <li><a href="https://github.com/terry2010/retrovid">桌面版 RetroVid</a></li>
+    </ul>
+  </section>
+</main>
+<footer><div class="wrap"><p>RetroVid Android 是独立开源项目，与 Nintendo、Sony、YouTube、Bilibili 无关联；相关商标归其所有者所有。</p></div></footer>
+</body>
+</html>

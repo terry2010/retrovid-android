@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="update" path="update/" />
+    <cache-path name="demo" path="demo/" />
+    <cache-path name="test" path="test/" />
+    <cache-path name="exports" path="exports/" />
+    <files-path name="logs" path="logs/" />
+    <files-path name="presets" path="presets/" />
+    <files-path name="websubs" path="websubs/" />
+    <files-path name="inbox" path="inbox/" />
+</paths>

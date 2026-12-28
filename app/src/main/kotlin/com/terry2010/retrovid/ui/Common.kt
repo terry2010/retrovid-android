@@ -1,0 +1,561 @@
+package com.terry2010.retrovid.ui
+
+import android.content.ClipData
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import com.terry2010.retrovid.OutputShareProvider
+import com.terry2010.retrovid.i18n.I18n
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+fun formatBytes(bytes: Long): String {
+    if (bytes <= 0) return "0 B"
+    val units = arrayOf("B", "KB", "MB", "GB", "TB")
+    var v = bytes.toDouble()
+    var i = 0
+    while (v >= 1024.0 && i < units.size - 1) {
+        v /= 1024.0
+        i++
+    }
+    return if (i == 0) "$bytes B" else String.format(Locale.US, "%.1f %s", v, units[i])
+}
+
+fun formatDuration(secs: Double): String {
+    if (!secs.isFinite() || secs <= 0.0) return "--:--"
+    val total = secs.toLong()
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    val s = total % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
+}
+
+fun formatClock(ms: Long): String {
+    val total = (ms / 1000).coerceAtLeast(0)
+    return "%02d:%02d".format(total / 60, total % 60)
+}
+
+fun formatDate(ms: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(ms))
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DropdownSelect(
+    label: String,
+    selectedKey: String,
+    options: List<Pair<String, String>>,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    compact: Boolean = false,
+    onSelect: (String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val currentLabel = options.firstOrNull { it.first == selectedKey }?.second ?: selectedKey
+    OutlinedButton(
+        onClick = { if (enabled) expanded = true },
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth().heightIn(min = if (compact) 42.dp else 56.dp),
+        shape = MaterialTheme.shapes.extraSmall,
+        contentPadding =
+            if (compact) {
+                PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+            } else {
+                PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            },
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            if (label.isNotEmpty()) {
+                Text(
+                    label,
+                    style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                currentLabel,
+                style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            Icons.Default.ArrowDropDown,
+            contentDescription = null,
+            modifier = if (compact) Modifier.size(20.dp) else Modifier,
+        )
+    }
+    if (expanded) {
+        ModalBottomSheet(
+            onDismissRequest = { expanded = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            if (label.isNotEmpty()) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 20.dp),
+            ) {
+                for ((key, text) in options) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    expanded = false
+                                    onSelect(key)
+                                }
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = key == selectedKey, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ConfirmDialog(
+    title: String,
+    text: String,
+    confirmLabel: String,
+    dismissLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = { Button(onClick = onConfirm) { Text(confirmLabel) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
+    )
+}
+
+@Composable
+fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppTopBar(
+    title: String,
+    backLabel: String = "Back",
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    TopAppBar(
+        windowInsets = WindowInsets(0, 0, 0, 0),
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        navigationIcon = {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel)
+                }
+            }
+        },
+        actions = actions,
+    )
+}
+
+@Composable
+fun InfoTag(text: String) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+fun KeyValueRow(
+    key: String,
+    value: String,
+) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Text(
+            key,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(96.dp),
+        )
+        Text(value, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+fun NumberStepper(
+    label: String,
+    value: String,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(84.dp))
+        IconButton(onClick = onMinus) {
+            Icon(Icons.Default.Remove, contentDescription = "$label -")
+        }
+        Text(value, modifier = Modifier.padding(horizontal = 4.dp))
+        IconButton(onClick = onPlus) {
+            Icon(Icons.Default.Add, contentDescription = "$label +")
+        }
+        Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+fun ColorField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+    )
+}
+
+fun resolveShareUri(
+    context: Context,
+    uriString: String,
+): Uri? {
+    if (uriString.startsWith("file://")) {
+        return try {
+            val f = File(Uri.parse(uriString).path ?: return null)
+            if (!f.exists()) return null
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)
+        } catch (e: Exception) {
+            null
+        }
+    }
+    return Uri.parse(uriString)
+}
+
+fun mimeForName(name: String?): String {
+    val ext = name?.substringAfterLast('.', "")?.lowercase() ?: ""
+    return when (ext) {
+        "mp4" -> "video/mp4"
+        "mkv" -> "video/x-matroska"
+        "txt", "log" -> "text/plain"
+        "srt" -> "application/x-subrip"
+        "toml" -> "text/plain"
+        else -> "*/*"
+    }
+}
+
+fun openUri(
+    context: Context,
+    uriString: String,
+    mime: String? = null,
+    displayName: String? = null,
+): Boolean {
+    val uri = resolveShareUri(context, uriString) ?: return false
+    return try {
+        val name = displayName?.takeIf { it.isNotBlank() } ?: queryDisplayName(context, uri) ?: uri.lastPathSegment
+        val i =
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, mime ?: mimeForName(name))
+                clipData = ClipData.newUri(context.contentResolver, name ?: "video", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        // Never offer RetroVid itself as an external player (it would re-import
+        // the output as a new queue item); let the system chooser list installed players.
+        val self = arrayOf(ComponentName(context.packageName, "com.terry2010.retrovid.MainActivity"))
+        i.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, self)
+        val chooser =
+            Intent.createChooser(i, null).apply {
+                putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, self)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        context.startActivity(chooser)
+        true
+    } catch (e: Exception) {
+        false
+    }
+}
+
+fun queryDisplayName(
+    context: Context,
+    uri: Uri,
+): String? {
+    if (uri.scheme != "content") return null
+    return try {
+        context.contentResolver
+            .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { c ->
+                if (c.moveToFirst()) {
+                    val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) c.getString(idx) else null
+                } else {
+                    null
+                }
+            }
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private fun usableShareName(name: String?): Boolean {
+    val n = name?.trim().orEmpty()
+    if (n.isEmpty()) return false
+    if (n.all { it.isDigit() }) return false
+    return true
+}
+
+fun jobOutputName(job: com.terry2010.retrovid.model.Job): String? {
+    job.outputDisplayName?.takeIf { usableShareName(it) }?.let { return it }
+    job.outputRelPath?.substringAfterLast('/')?.takeIf { usableShareName(it) }?.let { return it }
+    return null
+}
+
+fun shareUri(
+    context: Context,
+    uriString: String,
+    mime: String? = null,
+    displayName: String? = null,
+): Boolean {
+    val target = resolveShareUri(context, uriString) ?: return false
+    return try {
+        val resolvedMime =
+            mime?.takeIf { it.isNotBlank() && it != "*/*" }
+                ?: context.contentResolver.getType(target)
+                ?: mimeForName(displayName)
+        val name =
+            listOf(displayName, queryDisplayName(context, target), Uri.parse(uriString).lastPathSegment)
+                .firstOrNull { usableShareName(it) && it!!.contains('.') }
+                ?: listOf(displayName, queryDisplayName(context, target))
+                    .firstOrNull { usableShareName(it) }
+                ?: "RetroVid_${System.currentTimeMillis()}.${if (resolvedMime.contains("matroska")) "mkv" else "mp4"}"
+        val outUri = OutputShareProvider.uri(context, target, name, resolvedMime)
+        val i =
+            Intent(Intent.ACTION_SEND).apply {
+                type = resolvedMime
+                putExtra(Intent.EXTRA_STREAM, outUri)
+                putExtra(Intent.EXTRA_SUBJECT, name)
+                putExtra(Intent.EXTRA_TITLE, name)
+                clipData = ClipData.newUri(context.contentResolver, name, outUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        context.startActivity(Intent.createChooser(i, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: Exception) {
+        false
+    }
+}
+
+fun outputFolderPath(
+    context: Context,
+    uriString: String,
+    relPath: String?,
+): String? {
+    if (uriString.startsWith("content://media/")) {
+        try {
+            context.contentResolver
+                .query(
+                    Uri.parse(uriString),
+                    arrayOf(MediaStore.Video.Media.RELATIVE_PATH),
+                    null,
+                    null,
+                    null,
+                )?.use { c ->
+                    if (c.moveToFirst()) {
+                        val p = c.getString(0)?.trim('/')
+                        if (!p.isNullOrEmpty()) return p
+                    }
+                }
+        } catch (_: Exception) {
+        }
+    }
+    val rel = relPath?.trim('/') ?: return null
+    if (!rel.contains('/')) return null
+    return rel.substringBeforeLast('/').trim('/').ifEmpty { null }
+}
+
+fun openOutputFolder(
+    context: Context,
+    uriString: String,
+    relPath: String?,
+): Boolean {
+    val folder = outputFolderPath(context, uriString, relPath) ?: return false
+    return try {
+        val docUri =
+            DocumentsContract.buildDocumentUri(
+                "com.android.externalstorage.documents",
+                "primary:$folder",
+            )
+        val i =
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(docUri, DocumentsContract.Document.MIME_TYPE_DIR)
+                addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_NEW_DOCUMENT or
+                        Intent.FLAG_ACTIVITY_MULTIPLE_TASK,
+                )
+            }
+        context.startActivity(i)
+        true
+    } catch (_: Exception) {
+        false
+    }
+}
+
+@Composable
+fun OutputOpenDialog(
+    lang: String,
+    uriString: String,
+    displayName: String?,
+    relPath: String?,
+    onDismiss: () -> Unit,
+    onToast: (String) -> Unit,
+) {
+    fun tr(
+        key: String,
+        vararg args: Any?,
+    ): String = I18n.translate(lang, key, *args)
+    val context = LocalContext.current
+    val folder = outputFolderPath(context, uriString, relPath)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("action_open_output")) },
+        text = { if (!displayName.isNullOrBlank()) Text(displayName) },
+        confirmButton = {
+            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                if (!folder.isNullOrBlank()) {
+                    TextButton(
+                        onClick = {
+                            if (openOutputFolder(context, uriString, relPath)) {
+                                onDismiss()
+                            } else {
+                                onToast(tr("error_no_file_manager"))
+                            }
+                        },
+                    ) { Text(tr("open_folder")) }
+                }
+                Button(
+                    onClick = {
+                        if (openUri(context, uriString, mimeForName(displayName), displayName)) {
+                            onDismiss()
+                        } else {
+                            onToast(tr("error_no_video_player"))
+                        }
+                    },
+                ) { Text(tr("play_video")) }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("cancel")) } },
+    )
+}
+
+fun shareText(
+    context: Context,
+    subject: String,
+    text: String,
+) {
+    try {
+        val i =
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, text)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        context.startActivity(Intent.createChooser(i, subject).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: Exception) {
+    }
+}
+
+fun openBrowser(
+    context: Context,
+    url: String,
+) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: Exception) {
+    }
+}
