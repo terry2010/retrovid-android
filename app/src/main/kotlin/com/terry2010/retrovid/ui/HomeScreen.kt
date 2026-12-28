@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -44,8 +46,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -54,6 +55,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -192,8 +194,8 @@ fun HomeScreen(
     ) {
         if (jobs.isNotEmpty()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(
@@ -201,85 +203,109 @@ fun HomeScreen(
                         focusManager.clearFocus()
                         openUrlDialog()
                     },
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).height(46.dp),
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                FilledTonalButton(
+                Button(
                     onClick = { pickFiles() },
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).height(46.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         if (jobs.isEmpty()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Icon(
-                    Icons.Outlined.VideoLibrary,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(64.dp),
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(tr("empty_title"), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    OutlinedButton(
-                        onClick = {
-                            focusManager.clearFocus()
-                            openUrlDialog()
-                        },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(92.dp),
                     ) {
-                        Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Outlined.VideoLibrary,
+                                contentDescription = null,
+                                modifier = Modifier.size(42.dp),
+                            )
+                        }
                     }
-                    Button(
-                        onClick = {
-                            focusManager.clearFocus()
-                            onPickFiles()
-                        },
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        tr("empty_title"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        OutlinedButton(
+                            onClick = {
+                                focusManager.clearFocus()
+                                openUrlDialog()
+                            },
+                            modifier = Modifier.weight(1f).height(46.dp),
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        ) {
+                            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Button(
+                            onClick = {
+                                focusManager.clearFocus()
+                                onPickFiles()
+                            },
+                            modifier = Modifier.weight(1f).height(46.dp),
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
             }
-        }
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(jobs, key = { it.id }) { job ->
-                JobCard(
-                    container,
-                    lang,
-                    job,
-                    revealedJobId = revealedJobId,
-                    onReveal = { revealedJobIdState.value = it },
-                    onOpenDetail = { onOpenDetail(job.id) },
-                    onOpenTest = { onOpenTest(job.id) },
-                )
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(jobs, key = { it.id }) { job ->
+                    JobCard(
+                        container,
+                        lang,
+                        job,
+                        revealedJobId = revealedJobId,
+                        onReveal = { revealedJobIdState.value = it },
+                        onOpenDetail = { onOpenDetail(job.id) },
+                        onOpenTest = { onOpenTest(job.id) },
+                    )
+                }
             }
         }
     }
@@ -294,7 +320,9 @@ fun HomeScreen(
             onDismissRequest = {
                 if (!resolving) closeDialog()
             },
-            title = { Text(tr("paste_video_url")) },
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = { Text(tr("paste_video_url"), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column {
                     OutlinedTextField(
@@ -302,6 +330,7 @@ fun HomeScreen(
                         onValueChange = { urlText = it },
                         placeholder = { Text(tr("url_hint"), maxLines = 1) },
                         singleLine = true,
+                        shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { submitUrl() }),
@@ -339,7 +368,9 @@ fun HomeScreen(
                     OutlinedButton(
                         onClick = { pasteFromClipboard() },
                         enabled = !resolving,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
                         Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(3.dp))
@@ -353,7 +384,8 @@ fun HomeScreen(
                     ) { Text(tr("cancel"), maxLines = 1) }
                     Button(
                         enabled = !resolving && urlText.isNotBlank(),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         onClick = { submitUrl() },
                     ) {
                         if (resolving) {
@@ -556,7 +588,7 @@ private fun JobCard(
                 },
             )
         }
-        Card(
+        AppCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -642,191 +674,230 @@ private fun JobCard(
                             }
                         }
                     },
-            colors = CardDefaults.cardColors(),
+            contentPadding = PaddingValues(14.dp),
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(
-                        if (job.kind == JobKind.REMOTE) Icons.Outlined.Language else Icons.Outlined.Movie,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 2.dp).size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            job.displayName,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val isRemote = job.kind == JobKind.REMOTE
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = if (isRemote) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
+                    contentColor =
+                        if (isRemote) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        },
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            if (isRemote) Icons.Outlined.Language else Icons.Outlined.Movie,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
-                    if (job.status == JobStatus.QUEUED ||
-                        job.status == JobStatus.FAILED ||
-                        job.status == JobStatus.CANCELLED
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    job.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                if (job.status == JobStatus.QUEUED ||
+                    job.status == JobStatus.FAILED ||
+                    job.status == JobStatus.CANCELLED
+                ) {
+                    Button(
+                        onClick = {
+                            container.scope.launch {
+                                container.queueController.startJob(job.id)
+                                ConversionService.start(context)
+                            }
+                        },
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(start = 10.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
                     ) {
-                        FilledTonalButton(
-                            onClick = {
-                                container.scope.launch {
-                                    container.queueController.startJob(job.id)
-                                    ConversionService.start(context)
-                                }
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(2.dp))
+                        Text(tr("start"), maxLines = 1)
+                    }
+                } else {
+                    StatusPill(
+                        text = statusLabel,
+                        containerColor =
+                            when (job.status) {
+                                JobStatus.RUNNING -> MaterialTheme.colorScheme.primaryContainer
+                                JobStatus.DONE -> MaterialTheme.colorScheme.success.copy(alpha = 0.16f)
+                                JobStatus.FAILED -> MaterialTheme.colorScheme.errorContainer
+                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
                             },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(2.dp))
-                            Text(tr("start"), maxLines = 1)
+                        contentColor = statusColor,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OptionChip(
+                    text = inputFormatLabel,
+                    title = tr("detail_3d_input"),
+                    selectedKey = job.input3d,
+                    options = inputOptions,
+                    modifier = Modifier.weight(1f),
+                    onSelect = { key ->
+                        container.scope.launch {
+                            container.queueController.updateJob(job.id) { it.copy(input3d = key) }
                         }
-                    } else {
-                        Text(statusLabel, color = statusColor, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                    }
+                    },
+                )
+                Text(
+                    "->",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+                OptionChip(
+                    text = outputFormatLabel,
+                    title = tr("detail_3d_output"),
+                    selectedKey = selectedOutputKey,
+                    options = outputOptions,
+                    modifier = Modifier.weight(1f),
+                    onSelect = { key ->
+                        container.scope.launch {
+                            container.queueController.updateJob(job.id) { it.copy(output3d = key) }
+                        }
+                    },
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OptionChip(
+                    text = tr("card_audio", audioValue),
+                    title = tr("detail_audio"),
+                    selectedKey = job.audioTrackIndex?.toString() ?: "",
+                    options = audioOptions,
+                    modifier = Modifier.weight(1f),
+                    onSelect = { key ->
+                        container.scope.launch {
+                            container.queueController.updateJob(job.id) {
+                                it.copy(audioTrackIndex = key.toIntOrNull())
+                            }
+                        }
+                    },
+                )
+                OptionChip(
+                    text = tr("card_subtitle", subtitleValue),
+                    title = tr("sub_source"),
+                    selectedKey = subtitleKey,
+                    options = subtitleOptions,
+                    modifier = Modifier.weight(1f),
+                    onSelect = { key ->
+                        when {
+                            key == "none" -> {
+                                container.scope.launch {
+                                    container.queueController.updateJob(job.id) { it.copy(subtitleSource = "none") }
+                                }
+                            }
+                            key == "platform:" -> {
+                                container.scope.launch {
+                                    val ok = container.fetchPlatformSubtitles(job.id)
+                                    container.queueController.reload()
+                                    container.showToast(if (ok) tr("copied") else tr("sub_platform_none"))
+                                }
+                            }
+                            key.startsWith("embedded:") || key.startsWith("external:") -> {
+                                container.scope.launch {
+                                    container.queueController.updateJob(job.id) { it.copy(subtitleSource = key) }
+                                }
+                            }
+                        }
+                    },
+                )
+            }
+            val tags = ArrayList<String>()
+            if (job.demo) tags.add(tr("demo_badge"))
+            if (job.interrupted) tags.add(tr("interrupted"))
+            if (job.subtitleSource != "none") tags.add("CC")
+            if (tags.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    for (t in tags) InfoTag(t)
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            }
+            if (job.status == JobStatus.RUNNING) {
+                LinearProgressIndicator(
+                    progress = { job.progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(6.dp).clip(CircleShape),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                )
+            }
+            if (job.status == JobStatus.FAILED) {
+                Surface(
+                    shape = MaterialTheme.shapes.extraSmall,
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 ) {
-                    OptionChip(
-                        text = inputFormatLabel,
-                        title = tr("detail_3d_input"),
-                        selectedKey = job.input3d,
-                        options = inputOptions,
-                        modifier = Modifier.weight(1f),
-                        onSelect = { key ->
-                            container.scope.launch {
-                                container.queueController.updateJob(job.id) { it.copy(input3d = key) }
-                            }
-                        },
-                    )
-                    Text(
-                        "->",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OptionChip(
-                        text = outputFormatLabel,
-                        title = tr("detail_3d_output"),
-                        selectedKey = selectedOutputKey,
-                        options = outputOptions,
-                        modifier = Modifier.weight(1f),
-                        onSelect = { key ->
-                            container.scope.launch {
-                                container.queueController.updateJob(job.id) { it.copy(output3d = key) }
-                            }
-                        },
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OptionChip(
-                        text = tr("card_audio", audioValue),
-                        title = tr("detail_audio"),
-                        selectedKey = job.audioTrackIndex?.toString() ?: "",
-                        options = audioOptions,
-                        modifier = Modifier.weight(1f),
-                        onSelect = { key ->
-                            container.scope.launch {
-                                container.queueController.updateJob(job.id) {
-                                    it.copy(audioTrackIndex = key.toIntOrNull())
-                                }
-                            }
-                        },
-                    )
-                    OptionChip(
-                        text = tr("card_subtitle", subtitleValue),
-                        title = tr("sub_source"),
-                        selectedKey = subtitleKey,
-                        options = subtitleOptions,
-                        modifier = Modifier.weight(1f),
-                        onSelect = { key ->
-                            when {
-                                key == "none" -> {
-                                    container.scope.launch {
-                                        container.queueController.updateJob(job.id) { it.copy(subtitleSource = "none") }
-                                    }
-                                }
-                                key == "platform:" -> {
-                                    container.scope.launch {
-                                        val ok = container.fetchPlatformSubtitles(job.id)
-                                        container.queueController.reload()
-                                        container.showToast(if (ok) tr("copied") else tr("sub_platform_none"))
-                                    }
-                                }
-                                key.startsWith("embedded:") || key.startsWith("external:") -> {
-                                    container.scope.launch {
-                                        container.queueController.updateJob(job.id) { it.copy(subtitleSource = key) }
-                                    }
-                                }
-                            }
-                        },
-                    )
-                }
-                val tags = ArrayList<String>()
-                if (job.demo) tags.add(tr("demo_badge"))
-                if (job.interrupted) tags.add(tr("interrupted"))
-                if (job.subtitleSource != "none") tags.add("CC")
-                if (tags.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 6.dp)) {
-                        for (t in tags) InfoTag(t)
-                    }
-                }
-                if (job.status == JobStatus.RUNNING) {
-                    LinearProgressIndicator(
-                        progress = { job.progress.coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    )
-                }
-                if (job.status == JobStatus.FAILED) {
                     Text(
                         job.errorMessage?.takeIf { it.isNotBlank() } ?: tr("status_failed"),
-                        color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                } else if (job.status == JobStatus.CANCELLED) {
-                    Text(
-                        tr("status_cancelled"),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                     )
                 }
+            } else if (job.status == JobStatus.CANCELLED) {
+                Text(
+                    tr("status_cancelled"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(
+                    onClick = onOpenTest,
+                    enabled = !working && inputAvailable,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(tr("action_test_page"), maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                }
+                Spacer(Modifier.weight(1f))
                 when (job.status) {
-                    JobStatus.QUEUED, JobStatus.FAILED, JobStatus.CANCELLED -> Unit
                     JobStatus.RUNNING -> {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically,
+                        OutlinedButton(
+                            onClick = { container.queueController.cancelRunning() },
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         ) {
-                            OutlinedButton(
-                                onClick = { container.queueController.cancelRunning() },
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            ) {
-                                Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(tr("cancel"))
-                            }
+                            Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(tr("cancel"), maxLines = 1)
                         }
                     }
                     JobStatus.DONE -> {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             FilledTonalButton(
                                 onClick = { showOpenOutput = true },
+                                shape = CircleShape,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             ) {
-                                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
                                 Spacer(Modifier.width(4.dp))
-                                Text(tr("open"))
+                                Text(tr("open"), maxLines = 1)
                             }
                             IconButton(
                                 onClick = {
@@ -841,19 +912,7 @@ private fun JobCard(
                             }
                         }
                     }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedButton(
-                        onClick = onOpenTest,
-                        enabled = !working && inputAvailable,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Text(tr("action_test_page"), maxLines = 1)
-                    }
+                    else -> Unit
                 }
             }
         }
@@ -882,6 +941,34 @@ private fun JobCard(
             },
             onDismiss = { showRemoveConfirm = false },
         )
+    }
+}
+
+@Composable
+private fun StatusPill(
+    text: String,
+    containerColor: Color,
+    contentColor: Color,
+) {
+    Surface(
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(contentColor),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
     }
 }
 

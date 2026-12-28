@@ -401,7 +401,7 @@ class AppLogicTest {
                     )
                 server.enqueue(
                     MockResponse().setResponseCode(200).setBody(
-                        """{"latest":"2.0.0","url":"https://github.com/terry2010/retrovid/releases/tag/v2.0.0","notes":"legacy",
+                        """{"latest":"2.0.0","url":"https://github.com/terry2010/retrovid-android/releases/tag/v2.0.0","notes":"legacy",
                    "notes_i18n":{"en":"**New** features","zh":"**新**功能 [docs](https://example.com)","ja":"新機能"},
                    "assets":{"RetroVid-2.0.0-android.apk":"${"a".repeat(64)}"}}""",
                     ),
@@ -409,6 +409,10 @@ class AppLogicTest {
                 uc.checkNow()
                 val avail = uc.state.value as UpdateUiState.Available
                 assertEquals("2.0.0", avail.info.latest)
+                assertEquals(
+                    "https://github.com/terry2010/retrovid-android/releases/tag/v2.0.0",
+                    avail.info.url,
+                )
                 assertEquals("新功能 docs (https://example.com)", avail.announcement)
                 val req = server.takeRequest()
                 assertTrue(req.path!!.contains("os=android"))

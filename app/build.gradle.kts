@@ -24,12 +24,12 @@ android {
         targetSdk = 36
         // Rule: every compiled/released APK bumps versionName by 0.0.0.1
         // (last numeric segment; 1.0.0 -> 1.0.0.1 -> 1.0.0.2 ...) and versionCode by 1.
-        versionCode = 10027
-        versionName = "1.0.1.1"
+        versionCode = 10030
+        versionName = "1.1.0"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
-        buildConfigField("String", "UPDATE_ENDPOINT", "\"https://api-site.zhuikan.com/retrovid/v1/check\"")
+        buildConfigField("String", "UPDATE_ENDPOINT", "\"https://api-site.zhuikan.com/retrovid/android/v1/check\"")
         buildConfigField("String", "RESOLVER_VERSION", "\"kotlin-resolver/1.0\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

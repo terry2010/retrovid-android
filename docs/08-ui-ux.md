@@ -308,15 +308,17 @@ MainActivity (single-activity)
 - 用户内容（片名/UP 主/标题）原文显示 + 转义；中文标题在 3DS 显示豆腐为平台限制（不修、不绕）。**字幕轨语言标签**按 `sub_label`/`embedded_track_label` 输出友好名（简体中文/繁體中文/中文/English/日本語/한국어 等；中文标签在 3DS 有豆腐风险——同桌面现役，不擅改映射）。
 - 首页顺序：视频库列表 → `<hr>` + Online 在线区（PSP 页不渲染）→ diag；静态页内嵌 JS：ES5（禁 ES6+）；页面 `no-store`。
 
-## 10. 视觉设计系统
+## 10. 视觉设计系统（v1.0.1.2 重设计）
 
-- Material 3；种子色/强调色选品牌色（示例：深色主色紫蓝或青蓝；与桌面 accent 接近但不强求）；支持深/浅/跟随系统；动态取色关闭（品牌一致性）或可选 P2。
-- 色彩角色：`surface/background`、`primary`（主操作/运行中强调）、`secondaryContainer`（chip/徽标底）、`error`（失败/警告红）、`outline`/`surfaceVariant`（分隔/次要文本）；状态徽标语义固定（Queued 中性/Running primary/Done 绿/Failed 红/Cancelled 灰）。
-- 排版：Roboto 系统字体；标题 TitleLarge、卡片标题 TitleMedium、正文 BodyMedium、元数据 LabelSmall/BodySmall（次要文本用 `onSurfaceVariant`）；等宽数字用于时长/大小（`FontFeature.tabularFigures`）避免进度跳动。
-- 形状：卡片 12–16dp 圆角，Chip 8dp，按钮 full-rounded（M3）；触控最小 48dp；间距 4/8/12/16/24 刻度；图标 Material Symbols（Outlined/Filled）或 Compose Material Icons Extended（注意 APK 体积：只引所需图标或使用本地 SVG/VectorDrawable）。
-- 动效：状态变化淡入/进度平滑；避免长动画遮挡操作；遵循系统「减少动画」。
-- 图标：品牌（film）、添加、开始/暂停/取消、删除、分享、文件夹/打开、设置、广播/串流、复制、二维码、字幕、3D、警告、信息、刷新、左右布局切换、音轨、时钟。
-- 空态/错误态插画尽量用矢量/图标组合，不引入大图资源。
+- **方向**：中性专业工具风（Professional Slate），Material 3 + 完整显式 ColorScheme（禁止任何未定义 surface 角色回退到 M3 默认淡紫/粉底色）。
+- **色彩**：单强调色锁定 Cobalt Blue——浅色 `#2563EB`、深色 `#7AAEFF`；中性色全冷灰（浅色背景 `#F5F7FA`/表面 `#FFFFFF`/容器 `#EEF1F5`；深色背景 `#0A0D12`/表面 `#0F131A`/容器 `#222B38`），不使用暖黄/奶油底。语义色固定：Done 绿、Failed 错误红、Running 主强调、Queued/Cancelled 中性灰；所有文字/按钮对比度按 AA 选取（深色主按钮使用深色 `onPrimary` 字）。系统栏图标随 app 内主题设置同步深浅（`SystemBarsAppearance`），不再依赖系统主题。
+- **排版**：Roboto/系统 sans；标题 TitleLarge 22/Bold，卡片标题 TitleMedium 16/SemiBold，正文 BodyMedium 14，元数据 LabelSmall 11–12 用 `onSurfaceVariant`；显式 lineHeight/letterSpacing，数字等宽用于计时/进度。
+- **形状规则**：卡片 20dp（`shapes.medium`，统一 `AppCard`：surfaceContainerLow + 1dp outlineVariant 55% 描边，无重阴影）、Chip/下拉/输入 12dp、小标签 8dp、弹窗 28dp、主操作按钮 pill、底部选择面板顶部 28dp。间距刻度 4/8/12/16/24；触控控件 ≥40–48dp。
+- **组件规范**：`DropdownSelect` 为 tonal 容器 + 细描边 + 底部 PickerSheet（选中行 primaryContainer 浅底 + 圆形 RadioButton）；`OptionChip` 紧凑 tonal 芯片 + 下拉箭头；`SectionTitle` 用 4×15dp 强调色竖条 + 深色文字（不再用整行蓝色小标题）；任务卡 = 图标方块（远程 secondaryContainer/本地 primaryContainer）+ 标题 + 右侧状态胶囊或 Convert 按钮 + 两行等宽 chips + 底部 Test conversion 与动作按钮；StatusPill 带同色圆点，不能只靠颜色传达状态。
+- **页面**：Home 空态为居中图标方块 + 标题 + 两 pill 按钮；Settings 每个分组为一张 `AppCard`；Stream 服务器状态卡（状态点+地址条+复制按钮）、白底圆角 QR 卡片、结构化说明卡；JobDetail/Test 统一 AppCard 与 pill 按钮。
+- **图标**：Material Icons（Outlined/Filled）单一族；不使用 emoji 作为 UI 图标。
+- **动效**：沿用既有左滑 spring 与状态进度；无新增装饰动画；遵循系统「减少动画」。
+- **目标稿说明**：本次重设计尝试调用图片生成工具制作目标稿，但宿主图像模型额度不可用（请求返回余额为空），故无生成目标图；按现有组件与上述方向直接实现，并以模拟器 1080×2400 实机截图核对浅色/深色首页/详情/设置/串流页面，不宣称 1:1 目标稿复刻。
 
 ## 11. 交互细节与边界
 

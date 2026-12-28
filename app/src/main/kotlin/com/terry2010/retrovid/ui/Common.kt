@@ -8,19 +8,25 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -29,6 +35,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +57,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,6 +101,72 @@ fun formatDate(ms: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.U
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun PickerSheet(
+    title: String,
+    selectedKey: String,
+    options: List<Pair<String, String>>,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    ) {
+        if (title.isNotEmpty()) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+        }
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 440.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 24.dp),
+        ) {
+            for ((key, text) in options) {
+                val selected = key == selectedKey
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 2.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(
+                                if (selected) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                } else {
+                                    Color.Transparent
+                                },
+                            ).clickable {
+                                onDismiss()
+                                onSelect(key)
+                            }.heightIn(min = 48.dp)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = selected, onClick = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 fun DropdownSelect(
     label: String,
     selectedKey: String,
@@ -105,11 +181,27 @@ fun DropdownSelect(
     OutlinedButton(
         onClick = { if (enabled) expanded = true },
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = if (compact) 42.dp else 56.dp),
-        shape = MaterialTheme.shapes.extraSmall,
+        modifier = modifier.fillMaxWidth().heightIn(min = if (compact) 40.dp else 52.dp),
+        shape = MaterialTheme.shapes.small,
+        border =
+            BorderStroke(
+                1.dp,
+                if (enabled) {
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                },
+            ),
+        colors =
+            ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+            ),
         contentPadding =
             if (compact) {
-                PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                PaddingValues(horizontal = 12.dp, vertical = 4.dp)
             } else {
                 PaddingValues(horizontal = 16.dp, vertical = 8.dp)
             },
@@ -134,52 +226,18 @@ fun DropdownSelect(
         Icon(
             Icons.Default.ArrowDropDown,
             contentDescription = null,
-            modifier = if (compact) Modifier.size(20.dp) else Modifier,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = if (compact) Modifier.size(20.dp) else Modifier.size(24.dp),
         )
     }
     if (expanded) {
-        ModalBottomSheet(
-            onDismissRequest = { expanded = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        ) {
-            if (label.isNotEmpty()) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-            }
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = 20.dp),
-            ) {
-                for ((key, text) in options) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    expanded = false
-                                    onSelect(key)
-                                }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = key == selectedKey, onClick = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-        }
+        PickerSheet(
+            title = label,
+            selectedKey = selectedKey,
+            options = options,
+            onDismiss = { expanded = false },
+            onSelect = onSelect,
+        )
     }
 }
 
@@ -196,8 +254,9 @@ fun OptionChip(
     var expanded by remember { mutableStateOf(false) }
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
         modifier = modifier,
     ) {
         Row(
@@ -205,6 +264,7 @@ fun OptionChip(
                 Modifier
                     .fillMaxWidth()
                     .clickable { expanded = true }
+                    .heightIn(min = 34.dp)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -218,51 +278,38 @@ fun OptionChip(
             Icon(
                 Icons.Default.ArrowDropDown,
                 contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
             )
         }
     }
     if (expanded) {
-        ModalBottomSheet(
-            onDismissRequest = { expanded = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        ) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            )
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = 20.dp),
-            ) {
-                for ((key, label) in options) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    expanded = false
-                                    onSelect(key)
-                                }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = key == selectedKey, onClick = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-        }
+        PickerSheet(
+            title = title,
+            selectedKey = selectedKey,
+            options = options,
+            onDismiss = { expanded = false },
+            onSelect = onSelect,
+        )
+    }
+}
+
+/** Shared elevated/outlined surface card used across all RetroVid screens. */
+@Composable
+fun AppCard(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        tonalElevation = 0.dp,
+    ) {
+        Column(modifier = Modifier.padding(contentPadding), content = content)
     }
 }
 
@@ -277,8 +324,10 @@ fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(text) },
+        shape = MaterialTheme.shapes.large,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
+        text = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         confirmButton = { Button(onClick = onConfirm) { Text(confirmLabel) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
     )
@@ -286,13 +335,25 @@ fun ConfirmDialog(
 
 @Composable
 fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(width = 4.dp, height = 15.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(MaterialTheme.colorScheme.primary),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -305,7 +366,22 @@ fun AppTopBar(
 ) {
     TopAppBar(
         windowInsets = WindowInsets(0, 0, 0, 0),
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        colors =
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.background,
+                titleContentColor = MaterialTheme.colorScheme.onBackground,
+                navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+        title = {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
@@ -320,7 +396,7 @@ fun AppTopBar(
 @Composable
 fun InfoTag(text: String) {
     Surface(
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
@@ -337,14 +413,19 @@ fun KeyValueRow(
     key: String,
     value: String,
 ) {
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Text(
             key,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(96.dp),
         )
-        Text(value, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -356,13 +437,26 @@ fun NumberStepper(
     onPlus: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(84.dp))
-        IconButton(onClick = onMinus) {
-            Icon(Icons.Default.Remove, contentDescription = "$label -")
-        }
-        Text(value, modifier = Modifier.padding(horizontal = 4.dp))
-        IconButton(onClick = onPlus) {
-            Icon(Icons.Default.Add, contentDescription = "$label +")
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(96.dp))
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onMinus) {
+                    Icon(Icons.Default.Remove, contentDescription = "$label -")
+                }
+                Text(
+                    value,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.width(40.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                IconButton(onClick = onPlus) {
+                    Icon(Icons.Default.Add, contentDescription = "$label +")
+                }
+            }
         }
         Spacer(Modifier.weight(1f))
     }
@@ -379,6 +473,7 @@ fun ColorField(
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,
+        shape = MaterialTheme.shapes.small,
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
     )
 }

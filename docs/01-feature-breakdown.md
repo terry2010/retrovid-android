@@ -197,13 +197,13 @@ RetroVid Android
 
 | ID | 功能 | 优先 | 里程碑 | Android 落地要点 | 验收标准 |
 |---|---|---|---|---|---|
-| G-01 | 更新检查（每日自动+手动） | P1 | M5 | 每日至多一次（成败都计 UTC 日）；启动自动 + 设置页手动；任何失败按「无更新」静默处理；端点 env/调试覆盖（`RETROVID_UPDATE_ENDPOINT` 或 BuildConfig）；上报 `pkg=retrovid&version&os=android&arch=arm64&lang&iid&d&t` | 每日最多一次请求；失败不打扰；手动检查有结果/失败反馈通道 |
+| G-01 | 更新检查（每日自动+手动） | P1 | M5 | 每日至多一次（成败都计 UTC 日）；启动自动 + 设置页手动；任何失败按「无更新」静默处理；端点 `https://api-site.zhuikan.com/retrovid/android/v1/check`（Android 专用，BuildConfig 可覆盖）；上报 `pkg=retrovid&version&os=android&arch=arm64&lang&iid&d&t`（`rv1` 签名同时用于安装统计） | 每日最多一次请求；失败不打扰；手动检查有结果/失败反馈通道；上报被 Android 端点验签并计入安装统计 |
 | G-02 | rv1 签名协议 | P1 | M5 | `t=rv1.<hex16>`，`canon=rv1\|iid\|day\|pkg\|version\|os\|arch`，HMAC-SHA256 key 与桌面/Python 一致（KAT 跨语言测试） | 桌面 `sig_known_answer_cross_language` 向量在 Kotlin 实现上逐字节复现；服务端验签通过 |
 | G-03 | 三语升级公告弹窗 | P1 | M5 | 解析 `notes_i18n{en,zh,ja}` + legacy `notes` 回退；markdown→纯文本规范化与桌面 `extract_announcement.py::md_to_plain` 同规则（粗体/链接→text (url)/反引号/标题/引用/HTML 注释剥离）；按 UI 语言选段 | 桌面提取器夹具在 Kotlin 实现全部通过；弹窗显示对应语言纯文本；空公告不显示区块 |
 | G-04 | 跳过此版本 | P1 | M5 | `update_skip_version` 持久化；跳过期间不弹窗；新版本自然解锁；手动检查可绕过 | 跳过 vX 后不再自动提示；出现 vY 再提示 |
 | G-05 | APK 自更新安装 | P1 | M5 | 下载 APK（OkHttp，流式写 + 进度 + 可取消 + 断点续传可选）→校验 `assets` 中 APK 的 sha256→交给 `PackageInstaller` 会话（首选）或 `ACTION_VIEW`+FileProvider；校验失败/取消删临时；需要 `REQUEST_INSTALL_PACKAGES` 并在缺失时引导系统设置页；版本校验（不可降级） | 真机完整流程：发现新版→下载→校验→系统安装确认→安装后版本更新；sha 不符拒绝；取消清理 |
 | G-06 | 失败回退与手动下载 | P1 | M5 | 任何失败给出三语原因 + 「浏览器打开 Release 页」按钮；失败后状态可重试 | 断网/校验失败/无安装权限均有明确出口 |
-| G-07 | 服务端按平台发布（外部依赖） | P1 | M4/M5 | 协调 zhuikan-api：发布脚本接受 `.apk` 资产并入 `assets`；`check` 响应按 `os=android` 返回 Android 最新版本/公告/资产表（与桌面版本号互相独立或统一策略由服务端定）；本地联调用 mock 端点 | mock 端点全流程通过；线上发布一个 Android 测试版本后真机检查能发现；桌面客户端不受影响（回归） |
+| G-07 | 服务端 Android 专用发布通道 | P1 | M4/M5 | zhuikan-api 新增 `/retrovid/android/v1/check`、`/retrovid/android/v1/publish`、`/retrovid/android/v1/stats`，独立 KV `retrovid.android.latest` 与独立 `retrovid_android_checks` 统计表；`release.yml` 发布后 `scripts/publish_update_api.sh` POST 版本/三语公告/APK sha256（与桌面端同为发版 CI 主动推送，无定时抓取）；Android URL 必须指向 `terry2010/retrovid-android` 且 tag 匹配版本 | 本地/线上 mock 全流程通过；发布 Android 测试版本后客户端能发现→下载 sideload APK→sha256 校验→安装；桌面端版本流/统计不受影响 |
 | G-08 | 版本/许可/来源信息 | P1 | M5 | 设置「关于」：版本号/构建号/解析器版本/ffmpeg 版本；Apache-2.0 说明；GPL/LGPL 组件 NOTICE 与源码获取链接；版本规则：每次编译交付 APK `versionName` 加 `0.0.0.1`（当前 1.0.0.14，下次 1.0.0.15…），`versionCode` 同步 +1 | 页面信息与应用真实构建一致；链接可打开 |
 | G-09 | Play 商店渠道变体（可选） | P2 | M5 | 若上架 Play：`play` flavor 移除内置 APK 更新与 `REQUEST_INSTALL_PACKAGES`，改由商店更新；保留公告弹窗 | `playRelease` 清单无安装权限、无自更新入口；侧载版不受影响 |
 

@@ -1,7 +1,9 @@
 package com.terry2010.retrovid.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -19,12 +22,12 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -124,7 +127,7 @@ fun JobDetailScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         AppTopBar(title = job.displayName, backLabel = tr("back"), onBack = onBack)
         Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
             val statusText =
                 when (job.status) {
@@ -134,119 +137,141 @@ fun JobDetailScreen(
                     JobStatus.FAILED -> tr("status_failed")
                     JobStatus.CANCELLED -> tr("status_cancelled")
                 }
-            Text(
-                statusText + (if (job.interrupted) " · ${tr("interrupted")}" else ""),
-                color = if (job.status == JobStatus.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Surface(
+                shape = CircleShape,
+                color =
+                    when (job.status) {
+                        JobStatus.FAILED -> MaterialTheme.colorScheme.errorContainer
+                        JobStatus.DONE -> MaterialTheme.colorScheme.success.copy(alpha = 0.16f)
+                        JobStatus.RUNNING -> MaterialTheme.colorScheme.primaryContainer
+                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                contentColor =
+                    when (job.status) {
+                        JobStatus.FAILED -> MaterialTheme.colorScheme.onErrorContainer
+                        JobStatus.DONE -> MaterialTheme.colorScheme.success
+                        JobStatus.RUNNING -> MaterialTheme.colorScheme.onPrimaryContainer
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            ) {
+                Text(
+                    statusText + (if (job.interrupted) " · ${tr("interrupted")}" else ""),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                )
+            }
 
             SectionTitle(tr("detail_input"))
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(10.dp)) {
-                    KeyValueRow("File", job.displayName)
-                    KeyValueRow("Size", formatBytes(job.sizeBytes))
-                    if (probe != null) {
-                        KeyValueRow(
-                            "Video",
-                            "${probe.width}×${probe.height} · ${com.terry2010.retrovid.engine.probe.ProbeSummary.formatFps(
-                                probe.fps,
-                            )}fps · ${probe.videoCodec} · ${probe.videoPixFmt}",
-                        )
-                        KeyValueRow("Duration", formatDuration(probe.durationSecs))
-                        KeyValueRow("Audio", "${probe.audioStreams.size} · " + probe.audioStreams.joinToString("; ") { it.label() })
-                        KeyValueRow("Subtitles", "${probe.subtitleStreams.size} · " + probe.subtitleStreams.joinToString("; ") { it.label() })
-                    } else {
-                        KeyValueRow("Probe", if (job.errorCode == "probe_failed") tr("probe_failed") else tr("probe_loading"))
+            AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                KeyValueRow("File", job.displayName)
+                KeyValueRow("Size", formatBytes(job.sizeBytes))
+                if (probe != null) {
+                    KeyValueRow(
+                        "Video",
+                        "${probe.width}×${probe.height} · ${com.terry2010.retrovid.engine.probe.ProbeSummary.formatFps(
+                            probe.fps,
+                        )}fps · ${probe.videoCodec} · ${probe.videoPixFmt}",
+                    )
+                    KeyValueRow("Duration", formatDuration(probe.durationSecs))
+                    KeyValueRow("Audio", "${probe.audioStreams.size} · " + probe.audioStreams.joinToString("; ") { it.label() })
+                    KeyValueRow("Subtitles", "${probe.subtitleStreams.size} · " + probe.subtitleStreams.joinToString("; ") { it.label() })
+                } else {
+                    KeyValueRow("Probe", if (job.errorCode == "probe_failed") tr("probe_failed") else tr("probe_loading"))
+                }
+                val inputStatusText =
+                    when {
+                        job.input3dEnum != Input3DFormat.AUTO ->
+                            tr("detail_input_manual_status", I18n.cardInputFormatLabel(lang, job.input3dEnum))
+                        job.detected3dEnum != null ->
+                            tr(
+                                "detail_input_auto_status",
+                                I18n.cardInputFormatLabel(lang, job.detected3dEnum!!),
+                                I18n.detectSourceLabel(lang, job.detectSource),
+                            )
+                        else -> tr("detail_input_auto_pending_status")
                     }
-                    val inputStatusText =
-                        when {
-                            job.input3dEnum != Input3DFormat.AUTO ->
-                                tr("detail_input_manual_status", I18n.cardInputFormatLabel(lang, job.input3dEnum))
-                            job.detected3dEnum != null ->
-                                tr(
-                                    "detail_input_auto_status",
-                                    I18n.cardInputFormatLabel(lang, job.detected3dEnum!!),
-                                    I18n.detectSourceLabel(lang, job.detectSource),
-                                )
-                            else -> tr("detail_input_auto_pending_status")
-                        }
-                    KeyValueRow("3D", inputStatusText)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(onClick = {
+                KeyValueRow("3D", inputStatusText)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+                    OutlinedButton(
+                        onClick = {
                             container.scope.launch { container.reprobeJob(jobId) }
-                        }) { Text(tr("probe_refresh")) }
-                    }
-                    if (job.kind == JobKind.LOCAL) {
-                        Text(
-                            tr("stream_local_info"),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                        },
+                        shape = CircleShape,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                    ) { Text(tr("probe_refresh")) }
+                }
+                if (job.kind == JobKind.LOCAL) {
+                    Text(
+                        tr("stream_local_info"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
             }
 
             SectionTitle(tr("detail_input_format_section"))
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        tr("detail_input_format_help"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    val autoOptionLabel =
-                        if (job.detected3dEnum != null) {
-                            tr("detail_auto_option", I18n.cardInputFormatLabel(lang, job.detected3dEnum!!))
-                        } else {
-                            tr("detail_auto_pending_option")
-                        }
-                    val inputOptions =
-                        listOf(Input3DFormat.AUTO.key to autoOptionLabel) +
-                            Input3DFormat.ALL
-                                .filter { it != Input3DFormat.AUTO }
-                                .map { it.key to I18n.cardInputFormatLabel(lang, it) }
-                    DropdownSelect(
-                        label = tr("detail_3d_input"),
-                        selectedKey = job.input3d,
-                        options = inputOptions,
-                        onSelect = { key -> update { it.copy(input3d = key) } },
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedButton(
-                        onClick = {
-                            container.scope.launch { container.redetectInput(jobId) }
-                        },
-                    ) { Text(tr("detail_redetect_auto")) }
-                }
+            AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                Text(
+                    tr("detail_input_format_help"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                val autoOptionLabel =
+                    if (job.detected3dEnum != null) {
+                        tr("detail_auto_option", I18n.cardInputFormatLabel(lang, job.detected3dEnum!!))
+                    } else {
+                        tr("detail_auto_pending_option")
+                    }
+                val inputOptions =
+                    listOf(Input3DFormat.AUTO.key to autoOptionLabel) +
+                        Input3DFormat.ALL
+                            .filter { it != Input3DFormat.AUTO }
+                            .map { it.key to I18n.cardInputFormatLabel(lang, it) }
+                DropdownSelect(
+                    label = tr("detail_3d_input"),
+                    selectedKey = job.input3d,
+                    options = inputOptions,
+                    onSelect = { key -> update { it.copy(input3d = key) } },
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        container.scope.launch { container.redetectInput(jobId) }
+                    },
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                ) { Text(tr("detail_redetect_auto")) }
             }
 
             SectionTitle(tr("detail_output"))
             if (preset != null) {
-                TextButton(onClick = onManagePresets) { Text(tr("detail_manage_presets")) }
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        KeyValueRow("Container", "${preset.container.format.uppercase()} (.${preset.container.extension})")
-                        KeyValueRow(
-                            "Video",
-                            "${preset.video.codec} ${preset.video.profile ?: ""}@${preset.video.level ?: ""} · ${preset.video.width}×${preset.video.height} · ${preset.video.fps}fps",
-                        )
-                        KeyValueRow(
-                            "Quality",
-                            (if (preset.video.crf != null) "CRF/q ${preset.video.crf}" else preset.video.bitrate ?: "-") +
-                                (if (preset.video.preset != null) " · ${preset.video.preset}" else ""),
-                        )
-                        KeyValueRow(
-                            "Audio",
-                            "${preset.audio.codec} ${preset.audio.bitrate} ${preset.audio.sampleRate}Hz ${preset.audio.channels}ch" +
-                                if (preset.audio.loudnorm) " · loudnorm" else "",
-                        )
-                        val est = probe?.durationSecs?.let { OutputNaming.estimateOutputSizeBytes(it, preset) }
-                        KeyValueRow("Estimate", est?.let { "~${formatBytes(it)}" } ?: "—")
-                    }
+                TextButton(
+                    onClick = onManagePresets,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                ) { Text(tr("detail_manage_presets")) }
+                AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                    KeyValueRow("Container", "${preset.container.format.uppercase()} (.${preset.container.extension})")
+                    KeyValueRow(
+                        "Video",
+                        "${preset.video.codec} ${preset.video.profile ?: ""}@${preset.video.level ?: ""} · ${preset.video.width}×${preset.video.height} · ${preset.video.fps}fps",
+                    )
+                    KeyValueRow(
+                        "Quality",
+                        (if (preset.video.crf != null) "CRF/q ${preset.video.crf}" else preset.video.bitrate ?: "-") +
+                            (if (preset.video.preset != null) " · ${preset.video.preset}" else ""),
+                    )
+                    KeyValueRow(
+                        "Audio",
+                        "${preset.audio.codec} ${preset.audio.bitrate} ${preset.audio.sampleRate}Hz ${preset.audio.channels}ch" +
+                            if (preset.audio.loudnorm) " · loudnorm" else "",
+                    )
+                    val est = probe?.durationSecs?.let { OutputNaming.estimateOutputSizeBytes(it, preset) }
+                    KeyValueRow("Estimate", est?.let { "~${formatBytes(it)}" } ?: "—")
                 }
-                val estimated = probe?.durationSecs?.let { OutputNaming.estimateOutputSizeBytes(it, preset) }
-                if (estimated != null) Text(tr("detail_estimate", formatBytes(estimated)), style = MaterialTheme.typography.labelSmall)
 
                 val presetName = preset.meta.name.ifEmpty { preset.id }
                 val allowedOutputs = allowedOutput3dFormats(preset.meta.requiresSbs, preset.id)
@@ -273,11 +298,11 @@ fun JobDetailScreen(
                     }
 
                 SectionTitle(tr("detail_output_format_section"))
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+                AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                    run {
                         Text(
                             tr("detail_output_current", outputTargetText),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
                             if (job.output3dEnum == Output3DFormat.AUTO) {
@@ -288,7 +313,7 @@ fun JobDetailScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         when {
                             inputPending -> {
                                 Text(tr("detail_output_pending"), style = MaterialTheme.typography.bodySmall)
@@ -530,7 +555,7 @@ fun JobDetailScreen(
             val inputAvailable =
                 job.kind != JobKind.LOCAL ||
                     (!job.stagedPath.isNullOrEmpty() && File(job.stagedPath).exists())
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     enabled = !working,
                     modifier = Modifier.weight(1f),
@@ -544,6 +569,7 @@ fun JobDetailScreen(
                 OutlinedButton(
                     enabled = !working && inputAvailable,
                     modifier = Modifier.weight(1f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     onClick = {
                         container.scope.launch {
                             container.queueController.enqueueDemo(jobId, 10.0)

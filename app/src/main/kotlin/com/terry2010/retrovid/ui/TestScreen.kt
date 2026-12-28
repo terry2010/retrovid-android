@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
@@ -24,7 +26,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Forward5
 import androidx.compose.material.icons.outlined.Replay5
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -100,9 +101,13 @@ private fun TestVideoPane(
     forwardCd: String,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier) {
-        Column(modifier = Modifier.padding(6.dp)) {
-            Text(title, style = MaterialTheme.typography.labelLarge)
+    AppCard(modifier = modifier, contentPadding = PaddingValues(12.dp)) {
+        run {
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             when {
                 isResult && state !is TestUiState.Done -> {
                     Box(
@@ -305,15 +310,15 @@ fun TestConversionScreen(
             onBack = { if (running) showCancelConfirm = true else onBack() },
         )
         Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(10.dp),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Text(job.displayName, style = MaterialTheme.typography.bodySmall)
+            Text(job.displayName, style = MaterialTheme.typography.titleMedium, maxLines = 2)
             Text(
                 "${preset?.meta?.name ?: job.presetId} · ${job.subtitleMode} · audio=${job.audioTrackIndex ?: "auto"}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(10.dp))
 
             val originalHasSource =
                 if (job.kind == JobKind.LOCAL) {
@@ -345,7 +350,7 @@ fun TestConversionScreen(
                 forwardCd,
                 Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(10.dp))
             TestVideoPane(
                 tr("test_result"),
                 resultExo,
@@ -388,13 +393,16 @@ fun TestConversionScreen(
                         Button(
                             enabled = !running,
                             onClick = { durationSecs = d },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         ) { Text("${d}s") }
                     } else {
                         OutlinedButton(
                             enabled = !running,
                             onClick = { durationSecs = d },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         ) { Text("${d}s") }
                     }
                 }
@@ -467,6 +475,8 @@ fun TestConversionScreen(
                 }
                 OutlinedButton(
                     enabled = state is TestUiState.Done,
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     onClick = {
                         val done = state as? TestUiState.Done ?: return@OutlinedButton
                         container.scope.launch(Dispatchers.IO) {

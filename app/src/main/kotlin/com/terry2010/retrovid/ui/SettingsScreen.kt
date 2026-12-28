@@ -8,8 +8,10 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -25,7 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -115,215 +118,327 @@ fun SettingsScreen(
     val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
         if (notificationDenied) {
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                Column(modifier = Modifier.padding(8.dp)) {
-                    Text(tr("settings_notifications_denied"), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
+            AppCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), contentPadding = PaddingValues(12.dp)) {
+                Text(tr("settings_notifications_denied"), style = MaterialTheme.typography.bodySmall)
+                TextButton(
+                    onClick = {
                         val perms = if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else emptyArray()
                         perms.forEach { notifLauncher.launch(it) }
-                    }) { Text(tr("settings_retry_notifications")) }
-                }
+                    },
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                ) { Text(tr("settings_retry_notifications")) }
             }
         }
         if (Build.VERSION.SDK_INT <= 28 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
         ) {
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                Column(modifier = Modifier.padding(8.dp)) {
-                    Text(tr("settings_output_desc"), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { storageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) }) {
-                        Text(tr("settings_output"))
-                    }
+            AppCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), contentPadding = PaddingValues(12.dp)) {
+                Text(tr("settings_output_desc"), style = MaterialTheme.typography.bodySmall)
+                TextButton(
+                    onClick = { storageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) },
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                ) {
+                    Text(tr("settings_output"))
                 }
             }
         }
         if (lastCrashCount > 0) {
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                Column(modifier = Modifier.padding(8.dp)) {
-                    Text(tr("settings_crash_found"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = onOpenLogs) { Text(tr("settings_diagnostics")) }
-                }
+            AppCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), contentPadding = PaddingValues(12.dp)) {
+                Text(tr("settings_crash_found"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                TextButton(
+                    onClick = onOpenLogs,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                ) { Text(tr("settings_diagnostics")) }
             }
         }
 
         SectionTitle(tr("settings_general"))
-        DropdownSelect(
-            label = tr("settings_language"),
-            selectedKey = settings.language,
-            options =
-                listOf(
-                    "auto" to tr("lang_auto"),
-                    "en" to tr("lang_en"),
-                    "zh" to tr("lang_zh"),
-                    "ja" to tr("lang_ja"),
-                ),
-            onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(language = v) } } },
-        )
-        DropdownSelect(
-            label = tr("settings_theme"),
-            selectedKey = settings.theme,
-            options =
-                listOf(
-                    "system" to tr("theme_system"),
-                    "dark" to tr("theme_dark"),
-                    "light" to tr("theme_light"),
-                ),
-            onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(theme = v) } } },
-        )
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            DropdownSelect(
+                label = tr("settings_language"),
+                selectedKey = settings.language,
+                options =
+                    listOf(
+                        "auto" to tr("lang_auto"),
+                        "en" to tr("lang_en"),
+                        "zh" to tr("lang_zh"),
+                        "ja" to tr("lang_ja"),
+                    ),
+                onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(language = v) } } },
+            )
+            Spacer(Modifier.height(10.dp))
+            DropdownSelect(
+                label = tr("settings_theme"),
+                selectedKey = settings.theme,
+                options =
+                    listOf(
+                        "system" to tr("theme_system"),
+                        "dark" to tr("theme_dark"),
+                        "light" to tr("theme_light"),
+                    ),
+                onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(theme = v) } } },
+            )
+        }
 
         SectionTitle(tr("settings_conversion"))
-        DropdownSelect(
-            label = tr("settings_default_preset"),
-            selectedKey = settings.defaultPreset,
-            options = container.presets.list().map { it.id to (it.meta.name.ifEmpty { it.id }) },
-            onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(defaultPreset = v) } } },
-        )
-        Text(tr("settings_output"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(tr("settings_output_desc"), style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = onManagePresets, modifier = Modifier.padding(top = 4.dp)) { Text(tr("settings_presets")) }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-            OutlinedButton(onClick = { showClearCacheConfirm = true }) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            DropdownSelect(
+                label = tr("settings_default_preset"),
+                selectedKey = settings.defaultPreset,
+                options = container.presets.list().map { it.id to (it.meta.name.ifEmpty { it.id }) },
+                onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(defaultPreset = v) } } },
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(tr("settings_output"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                tr("settings_output_desc"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onManagePresets,
+                modifier = Modifier.fillMaxWidth(),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) { Text(tr("settings_presets")) }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { showClearCacheConfirm = true },
+                modifier = Modifier.fillMaxWidth(),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Text(tr("settings_clear_stream_cache", formatBytes(cacheSize)))
             }
         }
 
         SectionTitle(tr("settings_lan"))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = portText,
-                onValueChange = { v -> portText = v.filter { it.isDigit() }.take(5) },
-                label = { Text(tr("settings_port")) },
-                singleLine = true,
-                isError = portError != null,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { applyPort() }),
-                modifier = Modifier.weight(1f),
-            )
-            Button(onClick = { applyPort() }) { Text(tr("save")) }
-        }
-        if (portError != null) Text(portError ?: "", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        Text(
-            tr("settings_port_restart_hint"),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        SectionTitle(tr("settings_online"))
-        Text(tr("settings_proxy_youtube") + ": " + settings.proxyYoutube, style = MaterialTheme.typography.bodySmall)
-        Text(tr("settings_proxy_bilibili") + ": " + settings.proxyBilibili, style = MaterialTheme.typography.bodySmall)
-        Text(tr("settings_proxy_hint"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton(onClick = { showProxy = true }, modifier = Modifier.padding(top = 4.dp)) { Text(tr("proxy")) }
-
-        OutlinedTextField(
-            value = ytTerms,
-            onValueChange = { ytTerms = it },
-            label = { Text(tr("settings_quick_terms_youtube")) },
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            minLines = 2,
-        )
-        Button(onClick = {
-            container.scope.launch {
-                container.settingsRepo.update {
-                    it.copy(quickTermsYoutube = ytTerms.split('\n').map { l -> l.trim() }.filter { l -> l.isNotEmpty() })
-                }
-            }
-        }, modifier = Modifier.align(Alignment.End)) { Text(tr("save")) }
-        OutlinedTextField(
-            value = blTerms,
-            onValueChange = { blTerms = it },
-            label = { Text(tr("settings_quick_terms_bilibili")) },
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 2,
-        )
-        Button(onClick = {
-            container.scope.launch {
-                container.settingsRepo.update {
-                    it.copy(quickTermsBilibili = blTerms.split('\n').map { l -> l.trim() }.filter { l -> l.isNotEmpty() })
-                }
-            }
-        }, modifier = Modifier.align(Alignment.End)) { Text(tr("save")) }
-
-        SectionTitle(tr("settings_updates"))
-        Text(
-            tr("settings_version", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Text(
-            tr("settings_last_check", settings.updateLastAttemptDay.ifEmpty { tr("settings_never") }),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        if (settings.updateSkipVersion.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    tr("settings_skip_version", settings.updateSkipVersion),
-                    style = MaterialTheme.typography.bodySmall,
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = portText,
+                    onValueChange = { v -> portText = v.filter { it.isDigit() }.take(5) },
+                    label = { Text(tr("settings_port")) },
+                    singleLine = true,
+                    isError = portError != null,
+                    shape = MaterialTheme.shapes.small,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { applyPort() }),
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = {
-                    container.scope.launch { container.settingsRepo.update { it.copy(updateSkipVersion = "") } }
-                }) { Text(tr("sub_restore_default")) }
+                Button(onClick = { applyPort() }, shape = CircleShape) { Text(tr("save")) }
             }
+            if (portError != null) {
+                Text(
+                    portError ?: "",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            Text(
+                tr("settings_port_restart_hint"),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+        SectionTitle(tr("settings_online"))
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Text(tr("settings_proxy_youtube") + ": " + settings.proxyYoutube, style = MaterialTheme.typography.bodySmall)
+            Text(tr("settings_proxy_bilibili") + ": " + settings.proxyBilibili, style = MaterialTheme.typography.bodySmall)
+            Text(
+                tr("settings_proxy_hint"),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
             OutlinedButton(
-                enabled = updateState !is UpdateUiState.Checking && updateState !is UpdateUiState.Downloading,
+                onClick = { showProxy = true },
+                modifier = Modifier.padding(top = 8.dp),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) { Text(tr("proxy")) }
+
+            OutlinedTextField(
+                value = ytTerms,
+                onValueChange = { ytTerms = it },
+                label = { Text(tr("settings_quick_terms_youtube")) },
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                minLines = 2,
+            )
+            Button(
                 onClick = {
                     container.scope.launch {
-                        updateState.let { }
-                        try {
-                            container.updateController.checkNow()
-                        } finally {
+                        container.settingsRepo.update {
+                            it.copy(quickTermsYoutube = ytTerms.split('\n').map { l -> l.trim() }.filter { l -> l.isNotEmpty() })
                         }
-                        val st = container.updateController.state.value
-                        if (st is UpdateUiState.UpToDate) container.showToast(tr("settings_up_to_date"))
                     }
                 },
-            ) { Text(tr("settings_check_update")) }
-            when (updateState) {
-                is UpdateUiState.Checking -> Text(tr("settings_checking"), style = MaterialTheme.typography.bodySmall)
-                is UpdateUiState.UpToDate -> Text(tr("settings_up_to_date"), style = MaterialTheme.typography.bodySmall)
-                else -> Unit
+                shape = CircleShape,
+                modifier = Modifier.align(Alignment.End).padding(top = 6.dp),
+            ) { Text(tr("save")) }
+            OutlinedTextField(
+                value = blTerms,
+                onValueChange = { blTerms = it },
+                label = { Text(tr("settings_quick_terms_bilibili")) },
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                minLines = 2,
+            )
+            Button(
+                onClick = {
+                    container.scope.launch {
+                        container.settingsRepo.update {
+                            it.copy(quickTermsBilibili = blTerms.split('\n').map { l -> l.trim() }.filter { l -> l.isNotEmpty() })
+                        }
+                    }
+                },
+                shape = CircleShape,
+                modifier = Modifier.align(Alignment.End).padding(top = 6.dp),
+            ) { Text(tr("save")) }
+        }
+
+        SectionTitle(tr("settings_updates"))
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Text(
+                tr("settings_version", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                tr("settings_last_check", settings.updateLastAttemptDay.ifEmpty { tr("settings_never") }),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            if (settings.updateSkipVersion.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(
+                        tr("settings_skip_version", settings.updateSkipVersion),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = {
+                        container.scope.launch { container.settingsRepo.update { it.copy(updateSkipVersion = "") } }
+                    }) { Text(tr("sub_restore_default")) }
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 8.dp),
+            ) {
+                OutlinedButton(
+                    enabled = updateState !is UpdateUiState.Checking && updateState !is UpdateUiState.Downloading,
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    onClick = {
+                        container.scope.launch {
+                            updateState.let { }
+                            try {
+                                container.updateController.checkNow()
+                            } finally {
+                            }
+                            val st = container.updateController.state.value
+                            if (st is UpdateUiState.UpToDate) container.showToast(tr("settings_up_to_date"))
+                        }
+                    },
+                ) { Text(tr("settings_check_update")) }
+                when (updateState) {
+                    is UpdateUiState.Checking -> Text(tr("settings_checking"), style = MaterialTheme.typography.bodySmall)
+                    is UpdateUiState.UpToDate -> Text(tr("settings_up_to_date"), style = MaterialTheme.typography.bodySmall)
+                    else -> Unit
+                }
             }
         }
 
         SectionTitle(tr("settings_about"))
-        Text(
-            tr("settings_resolver", "${container.resolver.version().name} ${container.resolver.version().version}"),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Text(tr("settings_ffmpeg", ffmpegVersion.take(160)), style = MaterialTheme.typography.bodySmall)
-        Text(tr("settings_license"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(tr("settings_license_text"), style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = { openBrowser(context, "https://github.com/terry2010/retrovid-android") }) { Text("github.com/terry2010/retrovid-android") }
-        Text(tr("settings_privacy"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(tr("settings_privacy_text"), style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = {
-            container.scope.launch {
-                container.settingsRepo.resetInstallId()
-                container.showToast(tr("settings_iid_reset"))
-            }
-        }) { Text(tr("settings_reset_iid")) }
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Text(
+                tr("settings_resolver", "${container.resolver.version().name} ${container.resolver.version().version}"),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                tr("settings_ffmpeg", ffmpegVersion.take(160)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Text(
+                tr("settings_license"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Text(tr("settings_license_text"), style = MaterialTheme.typography.bodySmall)
+            TextButton(
+                onClick = { openBrowser(context, "https://github.com/terry2010/retrovid-android") },
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+            ) { Text("github.com/terry2010/retrovid-android") }
+            Text(
+                tr("settings_privacy"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(tr("settings_privacy_text"), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(
+                onClick = {
+                    container.scope.launch {
+                        container.settingsRepo.resetInstallId()
+                        container.showToast(tr("settings_iid_reset"))
+                    }
+                },
+                shape = CircleShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.padding(top = 8.dp),
+            ) { Text(tr("settings_reset_iid")) }
+        }
 
         SectionTitle(tr("settings_diagnostics"))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onOpenLogs) { Text(tr("stream_view_log")) }
-            OutlinedButton(onClick = { shareText(context, "RetroVid log", container.appLog.tail(400)) }) { Text(tr("stream_share_log")) }
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onOpenLogs,
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) { Text(tr("stream_view_log")) }
+                OutlinedButton(
+                    onClick = { shareText(context, "RetroVid log", container.appLog.tail(400)) },
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) { Text(tr("stream_share_log")) }
+            }
         }
 
         SectionTitle(tr("settings_battery"))
-        Text(tr("settings_battery_text"), style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = {
-            try {
-                val i =
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(i)
-            } catch (_: Exception) {
-            }
-        }, modifier = Modifier.padding(top = 4.dp)) { Text(tr("settings_open_battery_settings")) }
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Text(
+                tr("settings_battery_text"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(
+                onClick = {
+                    try {
+                        val i =
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(i)
+                    } catch (_: Exception) {
+                    }
+                },
+                shape = CircleShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.padding(top = 10.dp),
+            ) { Text(tr("settings_open_battery_settings")) }
+        }
 
         SectionTitle(tr("settings_exit"))
         OutlinedButton(
@@ -334,9 +449,12 @@ fun SettingsScreen(
                 } catch (_: Exception) {
                 }
             },
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            shape = CircleShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         ) { Text(tr("settings_exit")) }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(28.dp))
     }
 
     if (showProxy) ProxyDialog(container, lang, onDismiss = { showProxy = false })
@@ -384,27 +502,33 @@ fun PresetManagerScreen(
                 TextButton(onClick = onPickPresetFile) { Text(tr("settings_preset_import")) }
             },
         )
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp)) {
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
             for (p in list) {
-                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                    Column(modifier = Modifier.padding(8.dp)) {
+                AppCard(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), contentPadding = PaddingValues(14.dp)) {
+                    run {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(p.meta.name.ifEmpty { p.meta.id }, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                            Text(p.meta.name.ifEmpty { p.meta.id }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             Text(
                                 if (p.isUser) tr("settings_preset_user") else tr("settings_preset_builtin"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Text("${p.meta.id} · ${p.container.extension} → ${p.output.subdir}", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "${p.meta.id} · ${p.container.extension} → ${p.output.subdir}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
                         if (p.meta.description.isNotBlank()) {
                             Text(
                                 p.meta.description,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp),
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
                             TextButton(onClick = { detailId = p.id }) { Text(tr("settings_preset_details")) }
                             TextButton(onClick = {
                                 val raw = container.presets.rawText(p.id)

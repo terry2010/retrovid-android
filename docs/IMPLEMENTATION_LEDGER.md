@@ -6,18 +6,21 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-28（1.0.1.1：修复视频卡片排版——FlowRow 箭头错行/芯片松散改为固定两行等宽 chips + 紧凑 OptionChip；本地 sideload APK 已构建校验；GitHub Release 仍为 v1.0.1）
-- **当前阶段**：v1.0.1 已发布；本地修复版 1.0.1.1 待用户真机验收（本地只构建 sideload）
-- **最终交付物（本地修复 1.0.1.1）**：
-  - `dist/RetroVid-1.0.1.1-android.apk`（sideload release，30,466,778 bytes，sha256 `645baec896a75fbe871528055fe8f6e5e424503b4447591f848ed38e43ed9be6`）
+- **最后更新**：2026-12-28（1.1.0 正式发版：汇总 UI 专业石板灰钴蓝重设计、视频卡片排版修复、更新检查专用端点与更新链路修复；本地 sideload APK 校验通过，待推送 main+tag v1.1.0 触发 GitHub Release）
+- **当前阶段**：v1.1.0 本地构建完成，准备/执行 git push + tag v1.1.0 发布（GitHub Release CI 构建 sideload+play 双 flavor）
+- **最终交付物（1.1.0 本地 sideload）**：
+  - `dist/RetroVid-1.1.0-android.apk`（sideload release，30,474,874 bytes，sha256 `8462072694c2e5622f7e93727b4be94217ddb824275179c75528c21e4c9ff2d1`）；`UPDATE_ENDPOINT=https://api-site.zhuikan.com/retrovid/android/v1/check`，aapt2 1.1.0/10030，zipalign -P16/签名通过
+  - 历史本地 1.0.1.3：`dist/RetroVid-1.0.1.3-android.apk`（30,474,814 bytes，sha256 `99d2108036fc28c03182ab37cd95034233d1ed9f7a0ceebbe3dc6e4f47aa23a8`）
+  - 历史本地重设计 1.0.1.2：`dist/RetroVid-1.0.1.2-android.apk`（30,474,690 bytes，sha256 `42e513eb9e6e4b80a7f46f0f81409ed854ef6cc1f83935f814e5e13d9df4ae3c`）
+  - 历史本地修复 1.0.1.1：`dist/RetroVid-1.0.1.1-android.apk`（30,466,778 bytes，sha256 `645baec896a75fbe871528055fe8f6e5e424503b4447591f848ed38e43ed9be6`，已提交推送 2b48053）
   - 已发布 v1.0.1：`https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1`（sideload 30,476,150 bytes sha256 `c49acbc94a77e3c6480bfc7320dee361060d28698929ef2d816e842ffb0f8f52`；play 30,473,594 bytes sha256 `3d97ee54eff66af7f2037aeb308878bc666042ff04b6d6d70d94fc34e365efc9`）；本地 1.0.1 sideload `dist/RetroVid-1.0.1-android.apk`（sha256 `31ac5365…`）保留历史核对
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1`（run 52285139232 success 8m59s）：`RetroVid-1.0.1-android.apk`（30,476,150 bytes，sha256 `c49acbc94a77e3c6480bfc7320dee361060d28698929ef2d816e842ffb0f8f52`）、`RetroVid-1.0.1-play-android.apk`（30,473,594 bytes，sha256 `3d97ee54eff66af7f2037aeb308878bc666042ff04b6d6d70d94fc34e365efc9`）、`SHA256SUMS.txt`；下载资产校验 `shasum -a 256 -c` 通过、sideload zipalign -P16/apksigner 证书 `f989f7da…`、aapt2 1.0.1/10026 通过；CI run 52285134683 success、Pages run 52285134617 success，线上站点 `softwareVersion="1.0.1"`
   - 历史本地交付（保留核对）：1.0.0.25 `30,476,182 bytes` sha256 `6c19a4aa…`；1.0.0.24 `30,461,266 bytes` sha256 `8092e368…`（本地无 play APK）
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，versionName 1.0.1 / versionCode 10026，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前 versionName 1.1.0 / versionCode 10030（已发布 1.0.1 / 10026），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
-  - APK 门禁：本地 1.0.1 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.0.1/10026 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
+  - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
   - **粘贴弹窗**：点「粘贴」仅当剪贴板含受支持 YouTube/Bilibili 视频链接（`RemoteUrls.extractSupportedVideoUrl`：`extractFirstUrl` + 站点/视频 id 校验，普通文本忽略）；打开/关闭弹窗重置输入框（关闭再开不回填旧链接）；输入框 trailing 一键「清空」图标按钮（contentDescription `Clear`）；底部 `confirmButton` 行同一行放「粘贴（左下）… 取消 / 添加（右侧）」，移除 `text` 内旧粘贴行；解析中禁用控件；写 UI 仪器回归测试验证行坐标顺序/过滤/清空/重开为空。
   - **视频卡片**：格式链改为 `FlowRow` 可点击 `OptionChip`（通用组件在 `Common.kt`，点开出底部 `ModalBottomSheet` 单选）：原片格式 chip（自动识别+全部手动输入格式）、目标格式 chip（跟随预设+当前预设允许输出格式）；右侧新增「音频：{}」「字幕：{}」chips（探测音轨/默认自动；无/内嵌/平台/已有外挂；选平台字幕触发 `fetchPlatformSubtitles`）；右下角新增「测试转换…」按钮（打开 TestConversion，运行中/本地输入不存在时禁用；`MainUi` 透传 `onOpenTest`）。三语新增 `clear_input`、`card_audio`、`card_subtitle`、`card_audio_auto`、`card_none`、`sub_platform_short`。
@@ -296,6 +299,9 @@
 | 2026-12-28 | 提交推送并发布 1.0.1 | 版本 1.0.1 / 10026；新增 release-notes/v1.0.1.md（三语汇总 1.0.0.24 B站1080p/3DS veryfast CRF19、1.0.0.25 粘贴弹窗/卡片选项/测试转换按钮/YouTube VISIONOS+visitorData）；site/CITATION 同步；本地仅构建 sideload APK 校验通过 | 本地 JVM/静态/构建门禁 SUCCESSFUL；APK 30,476,150 bytes sha256 31ac5365…，zipalign/签名/aapt2 1.0.1 通过 | git commit/push main + tag v1.0.1，等待并验证 GitHub Actions CI/Release/Pages 与发布资产 |
 | 2026-12-28 | v1.0.1 发布验证 | GitHub Release v1.0.1 run 52285139232 success（8m59s）；Android CI 52285134683 / Pages 52285134617 均 success；下载 release 资产校验 SHA256SUMS/签名/zipalign/aapt2（1.0.1/10026）全通过；线上站 version=1.0.1 | release 资产 sha256：sideload `c49acbc9…`、play `3d97ee54…`；本地 sideload sha `31ac5365…` | 交付用户使用最终 GitHub Release 资产 |
 | 2026-12-28 | 视频卡片排版修复 1.0.1.1 | 删 FlowRow 改固定两行等宽：格式行（原片 chip weight1 + 箭头 + 目标 chip weight1）+ 音频/字幕行（各 weight1）；OptionChip 改 Surface+clickable 紧凑 padding 10×6、文本 weight1 ellipsis；UiRegressionTest 加同行/不重叠/箭头居中/次行下方几何断言；升 1.0.1.1/10027 | 仪器 13/13 PASSED（新增几何锁）；全量 JVM+detekt+ktlint+lint BUILD SUCCESSFUL；APK zipalign -P16/签名/aapt2 1.0.1.1/10027 通过 | 交付用户手机验收 |
+| 2026-12-28 | 提交推送 1.0.1.1 并由 ui-taste 重设计 UI 1.0.1.2 | 用户要求先提交推送再重设计；`2b48053` push origin main；初版暖奶油+柿橙被用户否掉（"黄不唧唧"）→ 改中性冷灰 Professional Slate + 单一 Cobalt（浅 #2563EB/深 #7AAEFF，全 M3 角色显式）；Theme Typography/Shapes、AppCard、SectionTitle 强调条、PickerSheet、OptionChip、StatusPill；首页空态/卡片/URL 弹窗、JobDetail、Settings 分组卡、Stream 服务器/QR/说明、Test 页重构；SystemBarsAppearance 同步深色状态栏图标；用图片工具生成目标稿失败（余额为空）已记录不宣称 1:1 | 全量 ktlintCheck/detekt/lint/test/:app:assembleSideloadRelease SUCCESSFUL；connectedSideloadDebugAndroidTest 13/13 PASSED；模拟器 1080×2400 实测浅/深首页、详情、设置、串流截图；APK zipalign -P16/签名/aapt2 1.0.1.2/10028 通过 sha256 42e513eb…；docs/08/ledger/release-notes/site/CITATION 同步 | 交付用户手机验收（本地重设计改动尚未 commit/push） |
+| 2026-12-28 | 安卓更新链路+专用端点对接 1.0.1.3 | 客户端 `UPDATE_ENDPOINT`/`UpdateProtocol.ENDPOINT` 改 `api-site.zhuikan.com/retrovid/android/v1/check`；`releasePageMatchesVersion` 改 `terry2010/retrovid-android` 仓；修复 `assetUrl` 为 `/releases/download/<tag>/<asset>`；`pickAndroidAsset` 排除 play APK；`release.yml` 新增 publish_update_api.sh 推送（secret RETROVID_PUBLISH_TOKEN）；新增 release-notes/v1.0.1.3.md（三语 marker）；同步 zhuikan-api Android 端点/独立表（与 PC 同款 CI 推送逻辑，无定时抓取）与 zhuikan.net 报表统计 | 全量 ktlintCheck/detekt/lint/test/:app:assembleSideloadRelease SUCCESSFUL；connectedSideloadDebugAndroidTest 13/13；跨栈本地 uvicorn：publish 脚本→check 返回 1.0.1.3 三语公告+APK assets，Kotlin UpdateProtocol.checkOnce 实连验签 sig_ok=1、assetUrl/pickAndroidAsset 断言通过；APK zipalign -P16/签名/aapt2 1.0.1.3/10029 通过 sha256 99d21080… | 交付用户手机验收（本地改动尚未 commit/push） |
+| 2026-12-28 | 发布 1.1.0（UI 重设计 + 更新链路） | 版本 1.1.0/10030；汇总 1.0.1.1 卡片排版修复、1.0.1.2 专业石板灰钴蓝全局 UI 重设计、1.0.1.3 更新专用端点/URL 校验/下载地址/排除 play APK/安装统计；新增 release-notes/v1.1.0.md 三语 marker；site/CITATION/docs 同步 1.1.0；API 端点+独立统计与 zhuikan.net 报表改动一并推送 | 全量 ktlintCheck/detekt/lint/test/:app:assembleSideloadRelease SUCCESSFUL；APK 30,474,874 bytes sha256 84620726…；zipalign -P16/签名/aapt2 1.1.0/10030 通过；待 push/tag 后核验 GitHub Release/CI/Pages 与线上更新 API | 推送三仓并发布 GitHub Release v1.1.0；用户在 retrovid-android 仓库配置 RETROVID_PUBLISH_TOKEN secret 使 release CI 自动发布到安卓更新 API |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 

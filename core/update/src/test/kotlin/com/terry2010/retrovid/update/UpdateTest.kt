@@ -72,19 +72,40 @@ class UpdateTest {
         assertNull(UpdateProtocol.sanitize("\"string\""))
         assertNull(UpdateProtocol.sanitize("not json"))
         val good = UpdateProtocol.sanitize(
-            """{"latest":"1.0.1","url":"https://github.com/terry2010/retrovid/releases/tag/v1.0.1","notes":"fixes"}""",
+            """{"latest":"1.0.1","url":"https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1","notes":"fixes"}""",
         )!!
         assertEquals("1.0.1", good.latest)
-        assertEquals("https://github.com/terry2010/retrovid/releases/tag/v1.0.1", good.url)
+        assertEquals("https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1", good.url)
         assertEquals("fixes", good.notes)
         val badUrl = UpdateProtocol.sanitize(
             """{"latest":"1.0.1","url":"https://updates.evil.example/releases/tag/v1.0.1"}""",
         )!!
         assertNull(badUrl.url)
+        // Desktop repo URL must not pass Android validation even if tag matches.
+        val desktopRepo = UpdateProtocol.sanitize(
+            """{"latest":"1.0.1","url":"https://github.com/terry2010/retrovid/releases/tag/v1.0.1"}""",
+        )!!
+        assertNull(desktopRepo.url)
         val mismatch = UpdateProtocol.sanitize(
-            """{"latest":"1.0.2","url":"https://github.com/terry2010/retrovid/releases/tag/v1.0.1"}""",
+            """{"latest":"1.0.2","url":"https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1"}""",
         )!!
         assertNull(mismatch.url)
+        assertEquals(
+            "https://api-site.zhuikan.com/retrovid/android/v1/check",
+            UpdateProtocol.ENDPOINT,
+        )
+        assertTrue(
+            UpdateProtocol.releasePageMatchesVersion(
+                "https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1.3",
+                "1.0.1.3",
+            ),
+        )
+        assertFalse(
+            UpdateProtocol.releasePageMatchesVersion(
+                "https://github.com/terry2010/retrovid/releases/tag/v1.0.1.3",
+                "1.0.1.3",
+            ),
+        )
     }
 
     @Test
@@ -238,12 +259,26 @@ class UpdateTest {
 
             val info2 = UpdateInfo(
                 latest = "1.2.0",
-                url = "https://github.com/terry2010/retrovid/releases/tag/v1.2.0",
-                assets = listOf("RetroVid-1.2.0-macos.dmg" to "a".repeat(64), "RetroVid-1.2.0-android.apk" to "b".repeat(64)),
+                url = "https://github.com/terry2010/retrovid-android/releases/tag/v1.2.0",
+                assets = listOf(
+                    "RetroVid-1.2.0-macos.dmg" to "a".repeat(64),
+                    "RetroVid-1.2.0-play-android.apk" to "c".repeat(64),
+                    "RetroVid-1.2.0-android.apk" to "b".repeat(64),
+                ),
             )
+            // Play-flavor APK is present but must never be selected for self-update.
             assertEquals("RetroVid-1.2.0-android.apk", UpdateDownloader.pickAndroidAsset(info2)!!.first)
-            assertEquals("https://github.com/terry2010/retrovid/releases/tag/v1.2.0/download/RetroVid-1.2.0-android.apk", UpdateDownloader.assetUrl(info2, "RetroVid-1.2.0-android.apk"))
+            assertEquals(
+                "https://github.com/terry2010/retrovid-android/releases/download/v1.2.0/RetroVid-1.2.0-android.apk",
+                UpdateDownloader.assetUrl(info2, "RetroVid-1.2.0-android.apk"),
+            )
             assertNull(UpdateDownloader.pickAndroidAsset(info2.copy(assets = emptyList())))
+            assertNull(
+                UpdateDownloader.pickAndroidAsset(
+                    info2.copy(assets = listOf("RetroVid-1.2.0-play-android.apk" to "c".repeat(64))),
+                ),
+            )
+            assertNull(UpdateDownloader.assetUrl(info2.copy(url = "https://example.com/releases"), "x.apk"))
             assertEquals(sha, UpdateDownloader.sha256Hex(bytes))
         } finally {
             server.shutdown()

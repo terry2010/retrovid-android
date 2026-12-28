@@ -30,20 +30,34 @@ object UpdateDownloader {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** Pick the Android APK asset for arm64 from the update's assets table. */
+    /**
+     * Pick the self-updating Android APK asset for arm64. Play-flavor APKs
+     * ("-play-android.apk") are excluded: they are built with SELF_UPDATE=false
+     * and must only be distributed via the store/browser download.
+     */
     fun pickAndroidAsset(info: UpdateInfo): Pair<String, String>? {
         val candidates = info.assets.filter { (name, _) ->
             name.endsWith(".apk", ignoreCase = true) &&
-                (name.contains("android", ignoreCase = true) || name.contains("arm64", ignoreCase = true))
+                name.contains("android", ignoreCase = true) &&
+                !name.contains("play", ignoreCase = true)
         }
-        return candidates.firstOrNull { it.first.contains("android", ignoreCase = true) }
+        return candidates.firstOrNull { it.first.contains("arm64", ignoreCase = true) }
             ?: candidates.firstOrNull()
     }
 
+    /**
+     * GitHub release asset URL contract: the tag is a mandatory path component,
+     * `releases/tag/<tag>` → `releases/download/<tag>/<asset>`.
+     */
     fun assetUrl(info: UpdateInfo, assetName: String): String? {
         val base = info.url ?: return null
-        val tag = base.substringAfterLast('/')
-        return "$base/download/$assetName"
+        val marker = "/releases/tag/"
+        val idx = base.indexOf(marker)
+        if (idx < 0) return null
+        val repoBase = base.substring(0, idx)
+        val tag = base.substring(idx + marker.length)
+        if (tag.isEmpty() || tag.contains('/') || tag.contains('?')) return null
+        return "$repoBase/releases/download/$tag/$assetName"
     }
 
     fun download(

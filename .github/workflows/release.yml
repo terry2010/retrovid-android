@@ -111,3 +111,9 @@ jobs:
             gh release create "$TAG" release-assets/* --title "RetroVid Android ${VERSION}" --verify-tag "${NOTES_ARGS[@]}"
           fi
           gh release view "$TAG" --json url,assets --jq '{url: .url, assets: [.assets[].name]}'
+
+      - name: Publish version to update API
+        env:
+          TAG: ${{ github.ref_name }}
+          PUSH_TOKEN: ${{ secrets.RETROVID_PUBLISH_TOKEN }}
+        run: bash scripts/publish_update_api.sh "$TAG" release-assets

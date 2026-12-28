@@ -1,38 +1,52 @@
 package com.terry2010.retrovid.ui
 
 import android.Manifest
+import android.app.Activity
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,12 +56,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.terry2010.retrovid.AppContainer
 import com.terry2010.retrovid.i18n.I18n
 import com.terry2010.retrovid.model.SubtitleSource
 import kotlinx.coroutines.launch
+
+@Composable
+private fun SystemBarsAppearance(themeSetting: String) {
+    val dark =
+        when (themeSetting) {
+            "dark" -> true
+            "light" -> false
+            else -> isSystemInDarkTheme()
+        }
+    val view = LocalView.current
+    SideEffect {
+        val activity =
+            generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
+                .filterIsInstance<Activity>()
+                .firstOrNull() ?: return@SideEffect
+        WindowCompat.getInsetsController(activity.window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,19 +99,45 @@ private fun MainTopBar(
         vararg args: Any?,
     ): String = I18n.translate(lang, key, *args)
     val settings by container.settingsRepo.state.collectAsState()
+    val barColors =
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            scrolledContainerColor = MaterialTheme.colorScheme.background,
+            titleContentColor = MaterialTheme.colorScheme.onBackground,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     when (tab) {
         "home" -> {
             TopAppBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
+                colors = barColors,
                 title = {
-                    Text(
-                        "RetroVid",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Outlined.Movie,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.size(10.dp))
+                        Text(
+                            "RetroVid",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
                 },
                 actions = {
-                    Box(modifier = Modifier.widthIn(max = 210.dp).padding(end = 8.dp)) {
+                    Box(modifier = Modifier.widthIn(max = 200.dp).padding(end = 12.dp)) {
                         DropdownSelect(
                             label = tr("settings_default_output"),
                             selectedKey = settings.defaultPreset,
@@ -89,8 +153,18 @@ private fun MainTopBar(
                 },
             )
         }
-        "stream" -> TopAppBar(windowInsets = WindowInsets(0, 0, 0, 0), title = { Text(tr("nav_stream")) })
-        else -> TopAppBar(windowInsets = WindowInsets(0, 0, 0, 0), title = { Text(tr("nav_settings")) })
+        "stream" ->
+            TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                colors = barColors,
+                title = { Text(tr("nav_stream"), style = MaterialTheme.typography.titleLarge) },
+            )
+        else ->
+            TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                colors = barColors,
+                title = { Text(tr("nav_settings"), style = MaterialTheme.typography.titleLarge) },
+            )
     }
 }
 
@@ -108,8 +182,33 @@ fun MainUi(container: AppContainer) {
     }
 
     if (!ready) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+        RetroVidTheme(settings.theme) {
+            SystemBarsAppearance(settings.theme)
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                ) {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(64.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Movie, contentDescription = null, modifier = Modifier.size(32.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text("RetroVid", style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(18.dp))
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                }
+            }
         }
         return
     }
@@ -122,6 +221,7 @@ fun MainUi(container: AppContainer) {
         )
 
     RetroVidTheme(settings.theme) {
+        SystemBarsAppearance(settings.theme)
         var tab by rememberSaveable { mutableStateOf("home") }
         var detailJobId by remember { mutableStateOf<Long?>(null) }
         var testJobId by remember { mutableStateOf<Long?>(null) }
@@ -203,7 +303,10 @@ fun MainUi(container: AppContainer) {
             }
         }
 
-        Scaffold { padding ->
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 val detail = detailJobId
                 val test = testJobId
@@ -241,12 +344,24 @@ fun MainUi(container: AppContainer) {
                             val wide = maxWidth >= 840.dp
                             if (wide) {
                                 Row(modifier = Modifier.fillMaxSize()) {
-                                    NavigationRail(modifier = Modifier.fillMaxHeight()) {
+                                    NavigationRail(
+                                        modifier = Modifier.fillMaxHeight(),
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                    ) {
                                         val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
                                         for ((id, labelKey) in tabs) {
                                             NavigationRailItem(
                                                 selected = tab == id,
                                                 onClick = { tab = id },
+                                                colors =
+                                                    NavigationRailItemDefaults.colors(
+                                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    ),
                                                 icon = {
                                                     Icon(
                                                         when (id) {
@@ -294,24 +409,40 @@ fun MainUi(container: AppContainer) {
                                             onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
                                         )
                                     }
-                                    NavigationBar {
-                                        val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
-                                        for ((id, labelKey) in tabs) {
-                                            NavigationBarItem(
-                                                selected = tab == id,
-                                                onClick = { tab = id },
-                                                icon = {
-                                                    Icon(
-                                                        when (id) {
-                                                            "home" -> Icons.Outlined.VideoLibrary
-                                                            "stream" -> Icons.Outlined.WifiTethering
-                                                            else -> Icons.Outlined.Settings
-                                                        },
-                                                        contentDescription = null,
-                                                    )
-                                                },
-                                                label = { Text(I18n.translate(lang, labelKey)) },
-                                            )
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        HorizontalDivider(
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                                        )
+                                        NavigationBar(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            tonalElevation = 0.dp,
+                                        ) {
+                                            val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
+                                            for ((id, labelKey) in tabs) {
+                                                NavigationBarItem(
+                                                    selected = tab == id,
+                                                    onClick = { tab = id },
+                                                    colors =
+                                                        NavigationBarItemDefaults.colors(
+                                                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        ),
+                                                    icon = {
+                                                        Icon(
+                                                            when (id) {
+                                                                "home" -> Icons.Outlined.VideoLibrary
+                                                                "stream" -> Icons.Outlined.WifiTethering
+                                                                else -> Icons.Outlined.Settings
+                                                            },
+                                                            contentDescription = null,
+                                                        )
+                                                    },
+                                                    label = { Text(I18n.translate(lang, labelKey)) },
+                                                )
+                                            }
                                         }
                                     }
                                 }

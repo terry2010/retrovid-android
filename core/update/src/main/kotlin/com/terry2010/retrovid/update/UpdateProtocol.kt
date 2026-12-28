@@ -25,7 +25,7 @@ data class UpdateInfo(
 object UpdateProtocol {
     const val REPORT_KEY =
         "7d3a91f4c8e2b650a1d9f3c7e4b2861fa5c0d8e3b7a492f6c1e5d0b3a8f7c2e694"
-    const val ENDPOINT = "https://zhuikan.net/retrovid/v1/check"
+    const val ENDPOINT = "https://api-site.zhuikan.com/retrovid/android/v1/check"
     const val PKG = "retrovid"
     const val RESPONSE_CAP = 16 * 1024
     const val OS = "android"
@@ -108,8 +108,10 @@ object UpdateProtocol {
     }
 
     fun releasePageMatchesVersion(url: String, latest: String): Boolean {
-        val expected = "https://github.com/terry2010/retrovid/releases/tag/v$latest"
-        return url == expected || url == "https://github.com/terry2010/retrovid/releases/tag/$latest"
+        // Android releases live in the sibling repo (retrovid-android), never
+        // the desktop repo; dedicated Android endpoint must point here.
+        val base = "https://github.com/terry2010/retrovid-android/releases/tag/"
+        return url == "$base$latest" || url == "${base}v$latest"
     }
 
     fun sanitize(rawJson: String): UpdateInfo? {
