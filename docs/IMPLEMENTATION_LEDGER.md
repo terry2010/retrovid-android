@@ -9,9 +9,9 @@
 - **最后更新**：2026-12-28（开源发布：GitHub 仓库 `terry2010/retrovid-android`、Apache-2.0、SEO/GEO/AEO 站点与 llms/FAQ、CI/Release/Pages 工作流；版本升至 1.0.0.23；`core:*` 行覆盖 91.67%；JVM 门禁 279 次全绿、仪器 11/11）
 - **当前阶段**：v1.0.0 交付完成（代码/测试/签名 APK）；剩余仅为用户真机/掌机/外部服务手工验收项
 - **最终交付物**：
-  - `dist/RetroVid-1.0.0.23-android.apk`（sideload release，30,460,686 bytes，sha256 `e58f2720f0c7ed3e8bd123e4f01604818d2736f1c4d3a0abd6b300b886a123ba`；GitHub Release 资产以 CI 发布为准）
+  - `dist/RetroVid-1.0.0.23-android.apk`（sideload release，30,460,758 bytes，sha256 `5d28826cd0060097e9ea61b85907a2cb893205ee8953b7f9f37dd3c7cb669109`；GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.0.0.23` 资产已同步）
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`（1.0.0 → … → 1.0.0.21 → 1.0.0.22 → 1.0.0.23 …；当前 1.0.0.23，下次 1.0.0.24），`versionCode` 同步 +1；旧版本 APK 保留作历史核对
-  - `app/build/outputs/apk/play/release/app-play-release.apk`（play flavor，无 `REQUEST_INSTALL_PACKAGES`，30,458,394 bytes，sha256 `b0353b9ee8f9b682e9a388fce6ac545d7b16156e8a5ae5df850e6a5f9325cafe`）
+  - GitHub Release play flavor `RetroVid-1.0.0.23-play-android.apk`（无 `REQUEST_INSTALL_PACKAGES`，30,458,458 bytes，sha256 `e465183230db20741fa69164b44b2710a34a4afe5112096313c5a1c6a723d492`）
   - 包名 `com.terry2010.retrovid`，versionName 1.0.0.23 / versionCode 10023，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：`zipalign -c -P 16 -v 4` 通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
@@ -20,7 +20,7 @@
   - **SEO/GEO/AEO**：三语 README（en/zh-CN/ja）、`FAQ.md`、`llms.txt`、`CITATION.cff`、`CONTRIBUTING.md`、`SECURITY.md`；`site/` 三语静态落地页（meta/OG/canonical/hreflang、SoftwareApplication + FAQPage JSON-LD）、`robots.txt`、`sitemap.xml`、`site/llms.txt`、`assets/`；GitHub Pages 工作流部署（`https://terry2010.github.io/retrovid-android/`）。
   - **CI/CD**：`.github/workflows/android-ci.yml`（ubuntu：JDK17 + Android 36/build-tools 36.0.0，`test detekt ktlintCheck lint :app:assembleSideloadDebug`）；`.github/workflows/release.yml`（tag `v*`：secrets 解码 keystore，测试/静态检查，构建签名 sideload + play release，zipalign `-P16`/apksigner 校验，生成 `SHA256SUMS.txt` 并 `gh release create`）；`.github/workflows/pages.yml`（Pages 站点部署）；`release-notes/v1.0.0.23.md` 三语发布说明。
   - **本机验证**：`./gradlew test detekt ktlintCheck lint :app:assembleSideloadRelease :app:assemblePlayRelease` BUILD SUCCESSFUL；本地 sideload APK 30,460,686 bytes，sha256 `e58f2720f0c7ed3e8bd123e4f01604818d2736f1c4d3a0abd6b300b886a123ba`；zipalign `-P16` OK；apksigner 证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`；aapt2 versionName 1.0.0.23/versionCode 10023。
-  - **仓库与发布**：新 GitHub 仓库 `https://github.com/terry2010/retrovid-android`（public）；推送 main + tag `v1.0.0.23`，CI/Release/Pages 实际运行；release 资产与 Pages 可达性验证记录见后续流水。
+  - **仓库与发布（实测）**：GitHub 仓库 `https://github.com/terry2010/retrovid-android`（public，Apache-2.0，20 topics）；GitHub Pages `https://terry2010.github.io/retrovid-android/` 已部署（en/zh/ja、robots、sitemap、llms.txt 均 200）；Android CI run `52229983768` 成功（7m18s）；tag `v1.0.0.23` Release run `52231001310` 成功（5m2s），发布资产 `RetroVid-1.0.0.23-android.apk`（30,460,758 bytes，sha256 `5d28826cd0060097e9ea61b85907a2cb893205ee8953b7f9f37dd3c7cb669109`）、`RetroVid-1.0.0.23-play-android.apk`（30,458,458 bytes，sha256 `e465183230db20741fa69164b44b2710a34a4afe5112096313c5a1c6a723d492`）、`SHA256SUMS.txt`；下载 CI 资产验证 `shasum -c`、zipalign `-P16`、apksigner（证书 SHA-256 `f989f7da…`）、aapt2 versionName 1.0.0.23/versionCode 10023 全通过。
 
 - **2026-12-28 核心覆盖率提升至 ≥90%（test-only，无生产代码变更）**：
   - **口径**：JaCoCo 0.8.12 离线插桩（Robolectric 沙箱需离线插桩）+ debug/sideloadDebug 单元测试；`core:*` 行覆盖由 **75.03%（5996/7991）→ 91.67%（7325/7991）**，指令 84.63%（57300/67707），分支 67.83%（4370/6443）。
@@ -268,7 +268,7 @@
 | 2026-12-28 | 卡片副标题精简+详情按钮 1.0.0.22 | 首页卡片删 预设·大小 副标题行；详情移除输出预设下拉；远程底部按来源 Open YouTube/Bilibili + 新增复制网址按钮，去掉输入卡重复复制链接；升 1.0.0.22/10022 | 门禁绿 171 测试；仪器 6/6；模拟器 release 实测首页无 3DS(SBS3D)·0B 行、详情无输出预设、底部打开 Bilibili/复制网址正常；APK zipalign -P16/签名通过 sha256 a2e850ae… | 下次编译前先升到 1.0.0.23 / 10023；用户真机复验 |
 | 2026-12-28 | 补全回归测试（test-only） | 新增 AppLogic 断言、StreamLifecycleTest 4 项、QueueControllerTest 2 项、UiRegressionTest Compose 仪器 5 项（首页/左滑/长按/详情联动/串流布局）；docs/10 更新 | JVM 门禁全绿 195 次；仪器 11/11 PASSED；未改生产代码/未重建 APK（最新交付 1.0.0.22） | 下次发版按 1.0.0.23 递增并重跑全量门禁 |
 | 2026-12-28 | 核心覆盖率≥90%（test-only） | 新增 KotlinResolverTest、SubtitlePipelineTest、DataSupportTest、PlatformProcessAndMiscTest、MediaStoreModernTest、ApkInstallerTest、ModelCoverageTest；扩展 QueueController/Server/Maintenance 测试；docs/10 记实测基线 | `core:*` 行覆盖 91.67% 各模块 ≥90%（model 98.86/engine 90.89/data 90.78/platform 90.50/relay 94.72/server 90.08/update 91.88）；门禁 279 次 0 失败；仪器 11/11；未改生产代码/未重建 APK（仍 1.0.0.22） | 下次发版按 1.0.0.23 递增并重跑全量门禁 |
-| 2026-12-28 | 开源仓库/许可/SEO/CI 发布 1.0.0.23 | Apache-2.0 LICENSE/NOTICE/THIRD_PARTY；三语 README+FAQ+llms+site（JSON-LD/robots/sitemap）；CI/Release/Pages 工作流；About 许可与链接；版本 1.0.0.23/10023；本地 release 构建 | 本地门禁+构建成功（APK 30,460,686B sha e58f2720…，zipalign/apksigner OK）；GitHub 仓库/标签/Release/Pages 待推送与 Actions 验证 | 实际推送并验证 CI/Release/Pages 绿色与资产下载 |
+| 2026-12-28 | 开源仓库/许可/SEO/CI 发布 1.0.0.23 | Apache-2.0 LICENSE/NOTICE/THIRD_PARTY；三语 README+FAQ+llms+site（JSON-LD/robots/sitemap）；CI/Release/Pages 工作流；About 许可与链接；版本 1.0.0.23/10023；公共仓库 terry2010/retrovid-android | 本地门禁+构建成功；CI run 52229983768 绿（7m18s）；Release v1.0.0.23 run 52231001310 绿（5m2s），资产 SHA256SUMS/签名/zipalign/versionName 核验通过（sideload sha 5d28826cd006…）；Pages en/zh/ja/robots/sitemap/llms 200 | 下次发布递增 1.0.0.24/10024 并推送 v1.0.0.24 标签 |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
