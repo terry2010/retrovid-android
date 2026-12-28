@@ -44,22 +44,34 @@ class KotlinResolver(
             isLenient = true
         }
     private val semaphore = Semaphore(concurrencyLimit)
-    private val browserUa =
-        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+    private val biliUa =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    private val ytUa =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
     private val ytInnerTubeKey = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w"
+
+    @Volatile private var ytVisitorCache: Pair<Long, String>? = null
 
     private fun clientFor(site: Site): OkHttpClient = proxyClients.client(ProxyPolicy.forSite(proxySettingsProvider(), site))
 
     private fun biliHeaders(builder: Request.Builder) {
-        builder.header("User-Agent", browserUa)
+        // CDN hotlink protection rejects the Android Chrome UA with 403;
+        // desktop Chrome UA is accepted by both public API and CDN.
+        builder.header("User-Agent", biliUa)
         builder.header("Referer", "https://www.bilibili.com")
         builder.header("Origin", "https://www.bilibili.com")
         builder.header("Accept", "application/json, text/plain, */*")
     }
 
     private fun ytHeaders(builder: Request.Builder) {
-        builder.header("User-Agent", browserUa)
+        builder.header("User-Agent", ytUa)
         builder.header("Accept-Language", "en-US,en;q=0.9")
+    }
+
+    private fun ytClientHeaders(builder: Request.Builder) {
+        builder.header("Origin", "https://www.youtube.com")
+        builder.header("X-Youtube-Client-Name", "101")
+        builder.header("X-Youtube-Client-Version", "1.02")
     }
 
     private inline fun <T> netWrap(block: () -> T): T =
@@ -213,14 +225,21 @@ class KotlinResolver(
                     durationSecs = data.long("duration") ?: 0,
                     uploader = (data["owner"] as? JsonObject)?.str("name") ?: "",
                 )
+            val idParam = if (bvid.startsWith("av")) "avid=${bvid.removePrefix("av")}" else "bvid=$bvid"
             val playApis =
                 listOf(
-                    "https://api.bilibili.com/x/player/playurl?bvid=$bvid&cid=$cid&qn=64&fnval=0&fnver=0&fourk=0&platform=html5&high_quality=1",
-                    "https://api.bilibili.com/x/player/playurl?bvid=$bvid&cid=$cid&qn=32&platform=html5&high_quality=1",
-                    "https://api.bilibili.com/x/player/playurl?avid=${vid.removePrefix("av")}&cid=$cid&qn=64&fnval=16&fourk=0",
+                    // DASH first: anonymous try_look=1 returns AVC 1080P (id 80) and
+                    // split audio, instead of the 720P merged HTML5 durl fallback.
+                    "https://api.bilibili.com/x/player/playurl?$idParam&cid=$cid&qn=80&fnval=4048&fnver=0&fourk=1&platform=pc&high_quality=1&try_look=1",
+                    "https://api.bilibili.com/x/player/playurl?$idParam&cid=$cid&qn=64&fnval=0&fnver=0&fourk=0&platform=html5&high_quality=1",
+                    "https://api.bilibili.com/x/player/playurl?$idParam&cid=$cid&qn=32&platform=html5&high_quality=1",
+                    "https://api.bilibili.com/x/player/playurl?$idParam&cid=$cid&qn=64&fnval=16&fourk=0",
                 )
             var videoUrl: String? = null
             var audioUrl: String? = null
+            var pickedWidth = 0L
+            var pickedHeight = 0L
+            var pickedFps = 0.0
             for (playApi in playApis) {
                 val (pcode, pbody) = httpGet(Site.BILIBILI, playApi) { biliHeaders(it) }
                 if (pcode != 200) continue
@@ -237,19 +256,21 @@ class KotlinResolver(
                 }
                 val dash = pdata.obj("dash")
                 if (dash != null) {
-                    val videos = dash.arr("video") ?: JsonArray(emptyList())
+                    val videos = dash.arr("video")?.filterIsInstance<JsonObject>() ?: emptyList()
                     val audios = dash.arr("audio")
-                    val pickVideo =
-                        videos.filterIsInstance<JsonObject>().firstOrNull { v ->
-                            val id = v.int("id") ?: 999
-                            id <= 32 && (v.str("codecs")?.startsWith("avc") == true)
-                        } ?: videos.filterIsInstance<JsonObject>().firstOrNull { (it.int("id") ?: 999) <= 32 }
+                    val avcVideo = videos.filter { it.str("codecs")?.startsWith("avc") == true }.maxByOrNull { it.int("id") ?: -1 }
+                    val pickVideo = avcVideo ?: videos.maxByOrNull { it.int("id") ?: -1 }
                     val pickAudio = audios?.filterIsInstance<JsonObject>()?.maxByOrNull { it.long("bandwidth") ?: 0L }
                     val vurl = pickVideo?.str("baseUrl") ?: pickVideo?.str("base_url")
                     val aurl = pickAudio?.str("baseUrl") ?: pickAudio?.str("base_url")
                     if (!vurl.isNullOrEmpty()) {
                         videoUrl = vurl
                         audioUrl = aurl
+                        pickedWidth = (pickVideo?.int("width") ?: 0).toLong()
+                        pickedHeight = (pickVideo?.int("height") ?: 0).toLong()
+                        pickedFps =
+                            (pickVideo?.str("frameRate") ?: pickVideo?.str("frame_rate"))
+                                ?.toDoubleOrNull() ?: 0.0
                         break
                     }
                 }
@@ -257,7 +278,7 @@ class KotlinResolver(
             val vurl = videoUrl ?: throw RemoteException(RemoteErrorKind.VIDEO_UNAVAILABLE, "no playable format")
             val headers =
                 listOf(
-                    "User-Agent" to browserUa,
+                    "User-Agent" to biliUa,
                     "Referer" to "https://www.bilibili.com",
                 )
             val dim = data.obj("dimension")
@@ -266,58 +287,142 @@ class KotlinResolver(
                 videoUrl = vurl,
                 audioUrl = audioUrl,
                 headers = RemoteVideo.pairsToLists(headers),
-                fps = 0.0,
-                width = (dim?.int("width") ?: 0).toLong(),
-                height = (dim?.int("height") ?: 0).toLong(),
+                fps = pickedFps,
+                width = pickedWidth.takeIf { it > 0 } ?: (dim?.int("width") ?: 0).toLong(),
+                height = pickedHeight.takeIf { it > 0 } ?: (dim?.int("height") ?: 0).toLong(),
             )
         }
 
     private fun ytVideoId(pageUrl: String): String? = RemoteUrls.extractVid(pageUrl, Site.YOUTUBE)
 
-    private fun ytContext(hl: String = "en"): JsonObject =
+    private fun ytContext(
+        hl: String = "en",
+        visitorData: String? = null,
+    ): JsonObject =
         buildJsonObject {
             putJsonObject("client") {
-                put("clientName", "ANDROID")
-                put("clientVersion", "19.44.38")
-                put("androidSdkVersion", 30)
+                // VISIONOS InnerTube is currently the most reliable anonymous
+                // client (ANDROID/IOS return HTTP 400, ANDROID_VR hits bot checks
+                // on some videos). visitorData is required for bot-checked videos.
+                put("clientName", "VISIONOS")
+                put("clientVersion", "1.02")
+                put("deviceMake", "Apple")
+                put("deviceModel", "RealityDevice17,1")
+                put("userAgent", ytUa)
+                put("osName", "visionOS")
+                put("osVersion", "26.5.23O471")
                 put("hl", hl)
-                put("gl", "US")
+                put("timeZone", "UTC")
+                put("utcOffsetMinutes", 0)
+                if (!visitorData.isNullOrEmpty()) put("visitorData", visitorData)
             }
         }
+
+    private fun ytPost(
+        url: String,
+        bodyJson: String,
+        visitorData: String? = null,
+    ): Pair<Int, String> {
+        val req =
+            Request
+                .Builder()
+                .url(url)
+                .post(bodyJson.toRequestBody("application/json".toMediaType()))
+                .also { b ->
+                    ytHeaders(b)
+                    ytClientHeaders(b)
+                    if (!visitorData.isNullOrEmpty()) b.header("X-Goog-Visitor-Id", visitorData)
+                }.build()
+        return clientFor(Site.YOUTUBE).newCall(req).execute().use { resp ->
+            resp.code to (resp.body?.string() ?: "")
+        }
+    }
+
+    private fun fetchYtVisitorData(): String? {
+        val now = System.currentTimeMillis()
+        ytVisitorCache?.let { (at, value) ->
+            if (now - at in 0..3_600_000L && value.isNotEmpty()) return value
+        }
+        val payload = buildJsonObject { put("context", ytContext()) }.toString()
+        val (code, body) = ytPost("https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false", payload)
+        if (code != 200) return null
+        val visitor = parseObj(body)?.obj("responseContext")?.str("visitorData") ?: return null
+        if (visitor.isNotEmpty()) ytVisitorCache = now to visitor
+        return visitor.takeIf { it.isNotEmpty() }
+    }
+
+    private fun ytPlayerPost(
+        vid: String,
+        visitorData: String?,
+    ): Pair<Int, String> {
+        val bodyJson =
+            buildJsonObject {
+                put("videoId", vid)
+                put("context", ytContext(visitorData = visitorData))
+                putJsonObject("playbackContext") {
+                    putJsonObject("contentPlaybackContext") {
+                        put("html5Preference", "HTML5_PREF_WANTS")
+                    }
+                }
+                put("contentCheckOk", true)
+                put("racyCheckOk", true)
+            }.toString()
+        return ytPost(
+            "https://www.youtube.com/youtubei/v1/player?key=$ytInnerTubeKey&prettyPrint=false",
+            bodyJson,
+            visitorData,
+        )
+    }
+
+    private fun ytPlayerRoot(vid: String): JsonObject {
+        var (code, body) = ytPlayerPost(vid, null)
+        if (code == 200) {
+            val firstRoot = parseObj(body)
+            val firstStatus = firstRoot?.obj("playabilityStatus")?.str("status")
+            if (firstStatus == "LOGIN_REQUIRED") {
+                val visitor = fetchYtVisitorData()
+                if (visitor != null) {
+                    val retry = ytPlayerPost(vid, visitor)
+                    if (retry.first == 200) {
+                        code = retry.first
+                        body = retry.second
+                    }
+                }
+            }
+        }
+        if (code != 200) throw RemoteException(RemoteErrorKind.NETWORK, "youtube http $code")
+        return parseObj(body) ?: throw RemoteException(RemoteErrorKind.NETWORK, "bad youtube response")
+    }
+
+    private fun ytText(el: JsonElement?): String? {
+        val primitive = el as? JsonPrimitive
+        if (primitive != null) return primitive.contentOrNull
+        val obj = el as? JsonObject ?: return null
+        return obj.arr("runs")?.firstOrNull()?.jsonObject?.str("text")
+            ?: obj.str("simpleText")
+    }
 
     private fun resolveYouTube(pageUrl: String): RemoteVideo =
         netWrap {
             val vid = ytVideoId(pageUrl) ?: throw RemoteException(RemoteErrorKind.VIDEO_UNAVAILABLE, "invalid youtube url")
-            val bodyJson =
-                buildJsonObject {
-                    put("videoId", vid)
-                    put("context", ytContext())
-                    put("contentCheckOk", true)
-                    put("racyCheckOk", true)
-                }.toString()
-            val req =
-                Request
-                    .Builder()
-                    .url("https://www.youtube.com/youtubei/v1/player?key=$ytInnerTubeKey&prettyPrint=false")
-                    .post(bodyJson.toRequestBody("application/json".toMediaType()))
-                    .also { ytHeaders(it) }
-                    .build()
-            val (code, body) =
-                clientFor(Site.YOUTUBE).newCall(req).execute().use { resp ->
-                    resp.code to (resp.body?.string() ?: "")
-                }
-            if (code != 200) throw RemoteException(RemoteErrorKind.NETWORK, "youtube http $code")
-            val root = parseObj(body) ?: throw RemoteException(RemoteErrorKind.NETWORK, "bad youtube response")
+            val root = ytPlayerRoot(vid)
             val status = root.obj("playabilityStatus")?.str("status")
             if (status == "ERROR" || status == "UNPLAYABLE" || status == "LOGIN_REQUIRED") {
                 val reason = (root.obj("playabilityStatus")?.str("reason") ?: "").lowercase()
                 if (reason.contains("country") ||
+                    reason.contains("region") ||
                     reason.contains("age") ||
-                    reason.contains("sign in") ||
-                    reason.contains("login") ||
-                    status == "LOGIN_REQUIRED"
+                    reason.contains("inappropriate") ||
+                    reason.contains("member")
                 ) {
                     throw RemoteException(RemoteErrorKind.REGION_OR_AGE, "youtube region/age: $reason")
+                }
+                if (status == "LOGIN_REQUIRED" ||
+                    reason.contains("sign in") ||
+                    reason.contains("login") ||
+                    reason.contains("bot")
+                ) {
+                    throw RemoteException(RemoteErrorKind.VERIFICATION_REQUIRED, "youtube verification: $reason")
                 }
                 throw RemoteException(RemoteErrorKind.VIDEO_UNAVAILABLE, "youtube unavailable: $reason")
             }
@@ -513,7 +618,10 @@ class KotlinResolver(
                     .Builder()
                     .url("https://www.youtube.com/youtubei/v1/search?key=$ytInnerTubeKey&prettyPrint=false")
                     .post(bodyJson.toRequestBody("application/json".toMediaType()))
-                    .also { ytHeaders(it) }
+                    .also {
+                        ytHeaders(it)
+                        ytClientHeaders(it)
+                    }
                     .build()
             val (code, body) =
                 clientFor(Site.YOUTUBE).newCall(req).execute().use { resp ->
@@ -527,32 +635,19 @@ class KotlinResolver(
                 if (el == null || entries.size >= limit) return
                 when (el) {
                     is JsonObject -> {
-                        val renderer = el["videoRenderer"] as? JsonObject
+                        val renderer =
+                            (el["videoRenderer"] ?: el["compactVideoRenderer"]) as? JsonObject
                         if (renderer != null) {
                             val vid = renderer.str("videoId")
                             if (vid != null) {
-                                val title =
-                                    renderer
-                                        .obj("title")
-                                        ?.arr("runs")
-                                        ?.firstOrNull()
-                                        ?.jsonObject
-                                        ?.str("text")
-                                        ?: renderer.str("title") ?: "untitled"
-                                val durText = renderer.str("lengthText") ?: ""
+                                val title = ytText(renderer["title"]) ?: "untitled"
+                                val durText = ytText(renderer["lengthText"]) ?: ""
                                 val dur = biliDurationToSecs(durText)
                                 val uploader =
-                                    renderer
-                                        .obj("ownerText")
-                                        ?.arr("runs")
-                                        ?.firstOrNull()
-                                        ?.jsonObject
-                                        ?.str("text") ?: renderer
-                                        .obj("longBylineText")
-                                        ?.arr("runs")
-                                        ?.firstOrNull()
-                                        ?.jsonObject
-                                        ?.str("text") ?: ""
+                                    ytText(renderer["ownerText"])
+                                        ?: ytText(renderer["longBylineText"])
+                                        ?: ytText(renderer["shortBylineText"])
+                                        ?: ""
                                 entries.add(
                                     RemoteEntry(
                                         site = Site.YOUTUBE,
@@ -667,7 +762,10 @@ class KotlinResolver(
                                     .Builder()
                                     .url("https://www.youtube.com/youtubei/v1/browse?key=$ytInnerTubeKey&prettyPrint=false")
                                     .post(bodyJson.toRequestBody("application/json".toMediaType()))
-                                    .also { ytHeaders(it) }
+                                    .also {
+                                        ytHeaders(it)
+                                        ytClientHeaders(it)
+                                    }
                                     .build()
                             val (code, body) =
                                 clientFor(Site.YOUTUBE).newCall(req).execute().use {
@@ -685,14 +783,8 @@ class KotlinResolver(
                                         if (pv != null) {
                                             val vid = pv.str("videoId")
                                             if (vid != null) {
-                                                val title =
-                                                    pv
-                                                        .obj("title")
-                                                        ?.arr("runs")
-                                                        ?.firstOrNull()
-                                                        ?.jsonObject
-                                                        ?.str("text") ?: vid
-                                                val dur = biliDurationToSecs(pv.str("lengthText") ?: "")
+                                                val title = ytText(pv["title"]) ?: vid
+                                                val dur = biliDurationToSecs(ytText(pv["lengthText"]) ?: "")
                                                 out.add(
                                                     RemoteEntry(
                                                         Site.YOUTUBE,
@@ -732,20 +824,7 @@ class KotlinResolver(
             if (site != Site.YOUTUBE) return@withContext emptyList()
             try {
                 val vid = ytVideoId(pageUrl) ?: return@withContext emptyList()
-                val bodyJson =
-                    buildJsonObject {
-                        put("videoId", vid)
-                        put("context", ytContext())
-                    }.toString()
-                val req =
-                    Request
-                        .Builder()
-                        .url("https://www.youtube.com/youtubei/v1/player?key=$ytInnerTubeKey&prettyPrint=false")
-                        .post(bodyJson.toRequestBody("application/json".toMediaType()))
-                        .also { ytHeaders(it) }
-                        .build()
-                val body = clientFor(Site.YOUTUBE).newCall(req).execute().use { (it.body?.string() ?: "") }
-                val root = parseObj(body) ?: return@withContext emptyList()
+                val root = ytPlayerRoot(vid)
                 val tracks =
                     root
                         .obj("captions")

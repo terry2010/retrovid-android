@@ -31,6 +31,15 @@ class ModelCoverageTest {
         assertEquals("HU9UMMy", RemoteUrls.extractVid("https://b23.tv/HU9UMMy", Site.BILIBILI))
         assertNull(RemoteUrls.extractVid("https://b23.tv/", Site.BILIBILI))
 
+        assertEquals(
+            "https://youtu.be/hjWq65eqlFg?si=-xIgCXvqor2vnNbh",
+            RemoteUrls.extractSupportedVideoUrl("看这个 https://youtu.be/hjWq65eqlFg?si=-xIgCXvqor2vnNbh 视频"),
+        )
+        assertEquals("https://b23.tv/uVWAubx", RemoteUrls.extractSupportedVideoUrl("【标题】 https://b23.tv/uVWAubx"))
+        assertNull(RemoteUrls.extractSupportedVideoUrl("just some text"))
+        assertNull(RemoteUrls.extractSupportedVideoUrl("https://www.youtube.com/@channel"))
+        assertNull(RemoteUrls.extractSupportedVideoUrl("https://example.com/video"))
+
         assertFalse(ProxySettings.isExplicitUrl(ProxySettings.AUTO))
         assertFalse(ProxySettings.isExplicitUrl(ProxySettings.DIRECT))
         assertTrue(ProxySettings.isExplicitUrl("http://127.0.0.1:7890"))

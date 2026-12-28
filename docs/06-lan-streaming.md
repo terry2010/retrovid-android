@@ -87,14 +87,14 @@
 
 ### 3.2 设备转码档（`DeviceProfile`，与桌面 `device.rs` 同值）
 
-| 设备 | max_w×max_h | profile@level | crf | x264_params | 音频 | max_mb_rate（宏块率上限） | fps_cap 立体/平面 |
-|---|---|---|---|---|---|---|---|
-| N3ds | 800×240 | main@3.2 | 23 | `ref=3` | aac 128k | 18000 | 24 / 30 |
-| Vita | 960×544 | high@3.1 | 22 | （空） | aac 128k | 61200 | 30 / 30 |
-| Psp | 480×272 | baseline@2.1 | 23 | `ref=3:bframes=0` | aac 96k | 15300 | 30 / 30 |
-| Pc | 1280×720 | high@4.0 | 21 | （空） | aac 128k | ∞ | 0 / 0（不封顶） |
+| 设备 | max_w×max_h | profile@level | preset | crf | x264_params | 音频 | max_mb_rate（宏块率上限） | fps_cap 立体/平面 |
+|---|---|---|---|---|---|---|---|---|
+| N3ds | 800×240 | main@3.2 | `veryfast` | 19 | `ref=3` | aac 128k | 18000 | 24 / 30 |
+| Vita | 960×544 | high@3.1 | `superfast` | 22 | （空） | aac 128k | 61200 | 30 / 30 |
+| Psp | 480×272 | baseline@2.1 | `superfast` | 23 | `ref=3:bframes=0` | aac 96k | 15300 | 30 / 30 |
+| Pc | 1280×720 | high@4.0 | `superfast` | 21 | （空） | aac 128k | ∞ | 0 / 0（不封顶） |
 
-- 固定编码：`libx264 -preset superfast`（编码器参数对齐桌面；不引入硬件编码）；RGB/色彩与音频 `aformat=channel_layouts=stereo:sample_rates=48000,loudnorm=I=-14:TP=-1.5:LRA=11` + `-c:a aac -b:a <prof> -ac 2 -ar 48000`。
+- 固定编码：`libx264 -preset <prof.preset>`（3DS 用 veryfast/CRF19 保清晰度，其余档保持 superfast；不引入硬件编码）；RGB/色彩与音频 `aformat=channel_layouts=stereo:sample_rates=48000,loudnorm=I=-14:TP=-1.5:LRA=11` + `-c:a aac -b:a <prof> -ac 2 -ar 48000`。
 - 3DS 实机上限依据（历史实证）：854×480@24 宏块率 38880 → 032-2902 解码失败；自家 800×240@24=18000 可播；fps 未知（0）放行=漏报优于误杀。
 
 ### 3.3 直发/remux 门控（`decide` 播放决策）
@@ -146,7 +146,7 @@ Session {
 ```
 ffmpeg -hide_banner -nostdin -copyts -hwaccel <auto（Android/Linux；桌面 macOS 为 videotoolbox）>
   [-ss <t>] -i <tc_input> [-map 0:V:0 -map 0:a:0?]（本地；远程双输入：再发一次 -ss + -i <aurl> 并 -map 0:V:0 -map 1:a:0?；远程经本机桥故不注 -headers）
-  -c:v libx264 -preset superfast -profile:v <prof> -level <level> -crf <crf> -pix_fmt yuv420p
+  -c:v libx264 -preset <prof.preset> -profile:v <prof> -level <level> -crf <crf> -pix_fmt yuv420p
   - `-x264-params <prof.x264 + ":frame-packing=3"（layout.is_packed_stereo() && !out_mono；prof.x264 非空时以 `:` 连接，空则只写 frame-packing=3）>`
   [-r <fps_cap>（仅源 fps 超 cap；cap=立体 packed? stereo : flat；按输出几何裁决，Mono2D 吃 flat）]
   -vf <vf>（立体：scale+setsar=1/2；平面/Mono2D：见下；interlaced 时前缀 yadif,）
@@ -261,7 +261,7 @@ ffmpeg -hide_banner -nostdin -copyts -hwaccel <auto（Android/Linux；桌面 mac
 ## 7. 缓存键与存储布局
 
 ```
-StreamCache.VERSION = "a1"          # 与桌面 "v9" 对齐维度；任何输出规则改动 bump（a1→a2…）
+StreamCache.VERSION = "a2"          # 任何输出规则改动 bump；a2=3DS veryfast/CRF19 与全链路 fps 封顶
 cacheKey = sha256(
     "retrovid-stream" | VERSION |
     sourceIdentity |                 # 本地：稳定内容键（原始 URI + 大小 + mtime；或暂存路径+size+mtime）

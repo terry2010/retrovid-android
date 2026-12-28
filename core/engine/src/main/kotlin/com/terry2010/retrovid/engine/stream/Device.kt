@@ -37,12 +37,13 @@ data class DeviceProfile(
     val level: String,
     val x264Params: String,
     val audioBitrate: String,
+    val preset: String,
     val crf: Int,
     val maxMbRate: Long,
     val fpsCapStereo: Int,
     val fpsCapFlat: Int,
 ) {
-    fun key(): String = "${maxW}x$maxH-$vprofile-$level-$crf"
+    fun key(): String = "${maxW}x$maxH-$vprofile-$level-$preset-$crf"
 }
 
 object DeviceCatalog {
@@ -56,6 +57,7 @@ object DeviceCatalog {
                     level = "2.1",
                     x264Params = "ref=3:bframes=0",
                     audioBitrate = "96k",
+                    preset = "superfast",
                     crf = 23,
                     maxMbRate = 15300,
                     fpsCapStereo = 30,
@@ -69,7 +71,8 @@ object DeviceCatalog {
                     level = "3.2",
                     x264Params = "ref=3",
                     audioBitrate = "128k",
-                    crf = 23,
+                    preset = "veryfast",
+                    crf = 19,
                     maxMbRate = 18000,
                     fpsCapStereo = 24,
                     fpsCapFlat = 30,
@@ -82,6 +85,7 @@ object DeviceCatalog {
                     level = "3.1",
                     x264Params = "",
                     audioBitrate = "128k",
+                    preset = "superfast",
                     crf = 22,
                     maxMbRate = 61200,
                     fpsCapStereo = 30,
@@ -95,6 +99,7 @@ object DeviceCatalog {
                     level = "4.0",
                     x264Params = "",
                     audioBitrate = "128k",
+                    preset = "superfast",
                     crf = 21,
                     maxMbRate = Long.MAX_VALUE,
                     fpsCapStereo = 0,
@@ -286,7 +291,7 @@ object StreamCommandBuilder {
                 "-c:v",
                 "libx264",
                 "-preset",
-                "superfast",
+                prof.preset,
                 "-profile:v",
                 prof.vprofile,
                 "-level",

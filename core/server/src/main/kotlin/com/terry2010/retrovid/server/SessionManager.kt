@@ -435,7 +435,7 @@ class SessionManager(
             val tcIdentity = "remote:${rr.videoUrl.hashCode()}:${rr.audioUrl.hashCode()}"
             val ephKey =
                 "relay:${item.remote.site.key}:${item.remote.vid}:${item.id}:${dev.key}:" +
-                    "${layout.key}:${if (outMono) "mono" else "stereo"}:${prof.key()}:a1"
+                    "${layout.key}:${if (outMono) "mono" else "stereo"}:${prof.key()}:${Constants.STREAM_CACHE_VERSION}"
             val total =
                 if (item.effectiveDuration > 0) {
                     item.effectiveDuration
@@ -456,6 +456,10 @@ class SessionManager(
                     durationSecs = total,
                     remote = true,
                 )
+            val srcFps =
+                rr.rv.fps.takeIf { it > 0.0 }
+                    ?: item.inputProbe?.fps?.takeIf { it > 0.0 }
+                    ?: 0.0
             return Plan(
                 layout = layout,
                 outMono = outMono,
@@ -467,7 +471,7 @@ class SessionManager(
                 mode = SessionMode.ENCODE,
                 profile = prof,
                 totalSecs = total,
-                srcFps = rr.rv.fps,
+                srcFps = srcFps,
                 interlaced = false,
                 letterboxCrop = crop,
                 remoteVideoUrl = rr.videoUrl,

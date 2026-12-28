@@ -21,7 +21,7 @@ object Constants {
     const val FAILED_SESSION_EVICT_MS = 60_000L
     const val FAR_FUTURE_SEGMENTS = 45
     const val REMOTE_DETECT_MIN_DURATION_SECS = 4.0
-    const val STREAM_CACHE_VERSION = "a1"
+    const val STREAM_CACHE_VERSION = "a2"
     const val PROBE_TIMEOUT_MS = 15_000L
     const val REMOTE_FRAME_TIMEOUT_MS = 30_000L
     const val LOCAL_FRAME_TIMEOUT_MS = 15_000L

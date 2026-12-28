@@ -47,6 +47,7 @@ enum class RemoteErrorKind(
 ) {
     VIDEO_UNAVAILABLE("video_unavailable"),
     REGION_OR_AGE("region_or_age"),
+    VERIFICATION_REQUIRED("verification_required"),
     NETWORK("network"),
 }
 
@@ -103,6 +104,13 @@ object RemoteUrls {
     }
 
     fun isAllowed(rawUrl: String): Boolean = siteOf(rawUrl) != null
+
+    /** Extract a YouTube/Bilibili video URL from arbitrary clipboard/share text. */
+    fun extractSupportedVideoUrl(text: String): String? {
+        val url = extractFirstUrl(text) ?: return null
+        val site = siteOf(url) ?: return null
+        return if (extractVid(url, site) != null) url else null
+    }
 
     fun hostOf(rawUrl: String): String? {
         val t = rawUrl.trim()

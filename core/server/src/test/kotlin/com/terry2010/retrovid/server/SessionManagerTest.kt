@@ -573,6 +573,59 @@ class SessionManagerTest {
     }
 
     @Test
+    fun remoteStreamAppliesStereoFpsCapFromResolverOrProbe() = runBlocking {
+        val root = tempDir()
+        val env = ServerTestEnv(root)
+        try {
+            val entryA = RemoteEntry(Site.BILIBILI, "BVfpsA", "https://www.bilibili.com/video/BVfpsA", "FPS A", 20, "UP")
+            val entryB = RemoteEntry(Site.BILIBILI, "BVfpsB", "https://www.bilibili.com/video/BVfpsB", "FPS B", 20, "UP")
+            val storedA =
+                RemoteVideo(
+                    entry = entryA,
+                    videoUrl = "https://cdn.example/a.mp4",
+                    fps = 30.0,
+                    width = 1280,
+                    height = 720,
+                )
+            val storedB = storedA.copy(entry = entryB, videoUrl = "https://cdn.example/b.mp4", fps = 0.0)
+            val itemA =
+                LibraryItem(
+                    id = 65,
+                    title = "FPS A",
+                    remote = entryA,
+                    remoteVideo = storedA,
+                    input3d = Input3DFormat.SBS,
+                    output3d = Output3DFormat.SBS,
+                    durationSecs = 20.0,
+                )
+            val itemB =
+                LibraryItem(
+                    id = 66,
+                    title = "FPS B",
+                    remote = entryB,
+                    remoteVideo = storedB,
+                    inputProbe = ProbeSummary(durationSecs = 20.0, width = 1280, height = 720, fps = 30.0),
+                    input3d = Input3DFormat.SBS,
+                    output3d = Output3DFormat.SBS,
+                    durationSecs = 20.0,
+                )
+            env.items = listOf(itemA, itemB)
+            env.resolver.failWith = RemoteException(RemoteErrorKind.NETWORK, "rate limited")
+            assertTrue(env.manager.ensureSession(itemA, DeviceKind.N3DS, null) is EnsureOutcome.Ready)
+            assertTrue(env.manager.ensureSession(itemB, DeviceKind.N3DS, null) is EnsureOutcome.Ready)
+            val argsA = argsOf(env, 0)
+            val argsB = argsOf(env, 1)
+            assertEquals("24", parseArgs(argsA, "-r"))
+            assertEquals("24", parseArgs(argsB, "-r"))
+            assertEquals("veryfast", parseArgs(argsA, "-preset"))
+            assertEquals("19", parseArgs(argsA, "-crf"))
+        } finally {
+            env.manager.shutdown()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun measuredLetterboxBarsCropFullSbsStreamBeforeScaling() = runBlocking {
         val root = tempDir()
         val env = ServerTestEnv(root)

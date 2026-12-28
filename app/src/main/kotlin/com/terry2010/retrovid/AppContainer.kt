@@ -798,6 +798,7 @@ class AppContainer(
                 when (e.kind) {
                     RemoteErrorKind.VIDEO_UNAVAILABLE -> "error_video_unavailable"
                     RemoteErrorKind.REGION_OR_AGE -> "error_region_age"
+                    RemoteErrorKind.VERIFICATION_REQUIRED -> "error_verification_required"
                     RemoteErrorKind.NETWORK -> "error_network"
                 }
             _urlError.value = tr(key)

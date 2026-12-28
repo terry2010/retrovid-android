@@ -1,6 +1,9 @@
 package com.terry2010.retrovid
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Build
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -169,8 +173,13 @@ class UiRegressionTest {
         waitForText("alpha.mp4")
         waitForText("broken.mp4")
 
-        rule.onNodeWithText("Auto (3D HSBS) -> 3DS SBS").assertExists()
-        rule.onNodeWithText("Auto (2D) -> 3DS 2D").assertExists()
+        rule.onNodeWithText("Auto (3D HSBS)").assertExists()
+        rule.onNodeWithText("3DS SBS").assertExists()
+        rule.onNodeWithText("Auto (2D)").assertExists()
+        rule.onNodeWithText("3DS 2D").assertExists()
+        rule.onAllNodesWithText("Audio: Auto").fetchSemanticsNodes().let { assertTrue(it.size >= 2) }
+        rule.onAllNodesWithText("Subtitles: None").fetchSemanticsNodes().let { assertTrue(it.size >= 2) }
+        rule.onAllNodesWithText("Test conversion…").fetchSemanticsNodes().let { assertTrue(it.size >= 2) }
         rule.onNodeWithText("Conversion failed: boom").assertExists()
         rule.onAllNodesWithText("Convert").fetchSemanticsNodes().let { assertTrue("queued/failed cards need Convert", it.size >= 2) }
         rule.onAllNodesWithText("Queued").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
@@ -190,7 +199,8 @@ class UiRegressionTest {
         waitForText("3DS (2D)")
         rule.onAllNodes(hasText("3DS (2D)") and hasClickAction()).onFirst().performClick()
         rule.waitUntil(4_000) { container.settingsRepo.state.value.defaultPreset == "3ds-2d" }
-        rule.onNodeWithText("Auto (3D HSBS) -> 3DS SBS").assertExists()
+        rule.onNodeWithText("Auto (3D HSBS)").assertExists()
+        rule.onNodeWithText("3DS SBS").assertExists()
     }
 
     @Test
@@ -336,5 +346,93 @@ class UiRegressionTest {
         rule.waitUntil(5_000) { !container.serverStatus.value.running }
         waitForText("Start server")
         assertFalse(container.settingsRepo.state.value.lanServer)
+    }
+
+    @Test
+    fun pasteDialogFiltersClipboardClearsOnReopenAndUsesSingleButtonRow() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val url = "https://youtu.be/hjWq65eqlFg?si=-xIgCXvqor2vnNbh"
+        cm.setPrimaryClip(ClipData.newPlainText("clip", "看看这个视频 $url 很好看"))
+        waitForText("Paste video URL")
+        rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
+        waitForText("Cancel")
+        rule.onNodeWithText("Paste").performClick()
+        rule.waitUntil(4_000) { rule.onAllNodesWithText(url).fetchSemanticsNodes().isNotEmpty() }
+
+        val pasteBounds = rule.onNodeWithText("Paste").fetchSemanticsNode().boundsInRoot
+        val cancelBounds = rule.onNodeWithText("Cancel").fetchSemanticsNode().boundsInRoot
+        val addBounds = rule.onNodeWithText("Add").fetchSemanticsNode().boundsInRoot
+        assertTrue("Paste must be in the same row as Cancel", abs(pasteBounds.center.y - cancelBounds.center.y) < 24f)
+        assertTrue("Cancel must be in the same row as Add", abs(cancelBounds.center.y - addBounds.center.y) < 24f)
+        assertTrue("Paste must be left of Cancel", pasteBounds.left < cancelBounds.left)
+        assertTrue("Cancel must be left of Add", cancelBounds.left < addBounds.left)
+
+        // One-tap clear button at the trailing edge of the input.
+        rule.onNode(hasContentDescription("Clear")).performClick()
+        rule.waitUntil(4_000) { rule.onAllNodesWithText(url).fetchSemanticsNodes().isEmpty() }
+
+        // Clipboard without a supported video link must not fill arbitrary text.
+        cm.setPrimaryClip(ClipData.newPlainText("clip", "hello world not a link"))
+        rule.onNodeWithText("Paste").performClick()
+        Thread.sleep(200)
+        assertTrue(rule.onAllNodesWithText("hello world not a link").fetchSemanticsNodes().isEmpty())
+
+        cm.setPrimaryClip(ClipData.newPlainText("clip", url))
+        rule.onNodeWithText("Paste").performClick()
+        rule.waitUntil(4_000) { rule.onAllNodesWithText(url).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Cancel").performClick()
+        waitForNoText("Cancel")
+
+        // Reopening the dialog must not auto-fill the previously pasted URL.
+        rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
+        waitForText("Paste")
+        assertTrue(
+            "reopened dialog must start empty",
+            rule.onAllNodesWithText(url).fetchSemanticsNodes().isEmpty(),
+        )
+        rule.onNodeWithText("Cancel").performClick()
+    }
+
+    @Test
+    fun cardFormatPickersAudioSubtitleAndTestConversionButton() {
+        val id = insertJob("pick.mp4", detected3d = "sbs", input3d = "auto", output3d = "auto")
+        insertJob(
+            "remote.mp4",
+            kind = JobKind.REMOTE,
+            detected3d = "sbs",
+            remoteSite = "bilibili",
+            remotePageUrl = "https://example.com/no-video",
+        )
+        waitForText("pick.mp4")
+        waitForText("Auto (3D SBS)")
+
+        // Input format picker
+        rule.onAllNodesWithText("Auto (3D SBS)").onFirst().performClick()
+        waitForText("3D input format")
+        rule.onNode(hasText("3D HSBS") and hasClickAction()).performClick()
+        rule.waitUntil(4_000) { runBlocking { container.jobStore.get(id)?.input3d } == "sbs_half" }
+        rule.onAllNodesWithText("3D HSBS").fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
+
+        // Output format picker
+        rule.onAllNodesWithText("3DS SBS").onFirst().performClick()
+        waitForText("Output 3D format")
+        rule.onNode(hasText("3DS 2D") and hasClickAction()).performClick()
+        rule.waitUntil(4_000) { runBlocking { container.jobStore.get(id)?.output3d } == "mono2d" }
+        rule.onAllNodesWithText("3DS 2D").fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
+
+        // Audio & subtitles options on the card
+        rule.onAllNodesWithText("Audio: Auto").onFirst().performClick()
+        waitForText("Audio track")
+        rule.onNode(hasText("Default (first track)") and hasClickAction()).performClick()
+        rule.onAllNodesWithText("Subtitles: None").onFirst().performClick()
+        waitForText("Subtitle source")
+        rule.onNode(hasText("Subtitles: none") and hasClickAction()).performClick()
+
+        // Bottom-right Test conversion button opens the test-conversion screen.
+        rule.onAllNodesWithText("Test conversion…").onLast().performClick()
+        waitForText("Start test conversion")
+        rule.onNode(hasContentDescription("Back")).performClick()
+        waitForText("remote.mp4")
     }
 }

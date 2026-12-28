@@ -12,6 +12,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -80,15 +83,21 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.terry2010.retrovid.AppContainer
 import com.terry2010.retrovid.ConversionService
+import com.terry2010.retrovid.engine.probe.ProbeParser
+import com.terry2010.retrovid.engine.subtitle.SubtitleLabels
 import com.terry2010.retrovid.i18n.I18n
 import com.terry2010.retrovid.model.Input3DFormat
 import com.terry2010.retrovid.model.Job
 import com.terry2010.retrovid.model.JobKind
 import com.terry2010.retrovid.model.JobStatus
+import com.terry2010.retrovid.model.Output3DFormat
 import com.terry2010.retrovid.model.RemoteUrls
 import com.terry2010.retrovid.model.Site
+import com.terry2010.retrovid.model.SubtitleSource
+import com.terry2010.retrovid.model.allowedOutput3dFormats
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job as CoroutineJob
@@ -98,6 +107,7 @@ fun HomeScreen(
     container: AppContainer,
     lang: String,
     onOpenDetail: (Long) -> Unit,
+    onOpenTest: (Long) -> Unit,
     onPickFiles: () -> Unit,
 ) {
     fun tr(
@@ -135,6 +145,7 @@ fun HomeScreen(
     fun openUrlDialog() {
         revealedJobIdState.value = null
         container.clearUrlError()
+        urlText = ""
         showUrlDialog = true
     }
 
@@ -147,7 +158,8 @@ fun HomeScreen(
                 ?.coerceToText(context)
                 ?.toString()
         if (!txt.isNullOrBlank()) {
-            urlText = RemoteUrls.extractFirstUrl(txt) ?: txt.trim()
+            val supported = RemoteUrls.extractSupportedVideoUrl(txt)
+            if (supported != null) urlText = supported
         }
     }
 
@@ -268,18 +280,21 @@ fun HomeScreen(
                     revealedJobId = revealedJobId,
                     onReveal = { revealedJobIdState.value = it },
                     onOpenDetail = { onOpenDetail(job.id) },
+                    onOpenTest = { onOpenTest(job.id) },
                 )
             }
         }
     }
 
     if (showUrlDialog) {
+        fun closeDialog() {
+            container.clearUrlError()
+            urlText = ""
+            showUrlDialog = false
+        }
         AlertDialog(
             onDismissRequest = {
-                if (!resolving) {
-                    container.clearUrlError()
-                    showUrlDialog = false
-                }
+                if (!resolving) closeDialog()
             },
             title = { Text(tr("paste_video_url")) },
             text = {
@@ -292,6 +307,20 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { submitUrl() }),
+                        trailingIcon = {
+                            if (urlText.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { urlText = "" },
+                                    enabled = !resolving,
+                                ) {
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = tr("clear_input"),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                        },
                     )
                     if (urlError != null) {
                         Text(
@@ -301,47 +330,51 @@ fun HomeScreen(
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
-                    Row(modifier = Modifier.padding(top = 8.dp)) {
-                        OutlinedButton(
-                            onClick = { pasteFromClipboard() },
-                            enabled = !resolving,
-                        ) {
-                            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(tr("paste"))
-                        }
-                    }
                 }
             },
             confirmButton = {
-                Button(
-                    enabled = !resolving && urlText.isNotBlank(),
-                    onClick = { submitUrl() },
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    if (resolving) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(6.dp))
-                        Text(tr("resolving"))
-                    } else {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(tr("add"))
+                    OutlinedButton(
+                        onClick = { pasteFromClipboard() },
+                        enabled = !resolving,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(3.dp))
+                        Text(tr("paste"), maxLines = 1)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(
+                        enabled = !resolving,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        onClick = { closeDialog() },
+                    ) { Text(tr("cancel"), maxLines = 1) }
+                    Button(
+                        enabled = !resolving && urlText.isNotBlank(),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        onClick = { submitUrl() },
+                    ) {
+                        if (resolving) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(4.dp))
+                            Text(tr("resolving"), maxLines = 1)
+                        } else {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text(tr("add"), maxLines = 1)
+                        }
                     }
                 }
-            },
-            dismissButton = {
-                TextButton(
-                    enabled = !resolving,
-                    onClick = {
-                        container.clearUrlError()
-                        showUrlDialog = false
-                    },
-                ) { Text(tr("cancel")) }
             },
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun JobCard(
     container: AppContainer,
@@ -350,6 +383,7 @@ private fun JobCard(
     revealedJobId: Long?,
     onReveal: (Long?) -> Unit,
     onOpenDetail: () -> Unit,
+    onOpenTest: () -> Unit,
 ) {
     fun tr(
         key: String,
@@ -422,8 +456,79 @@ private fun JobCard(
         } else {
             I18n.cardInputFormatLabel(lang, job.input3dEnum)
         }
-    val outputFormatLabel =
-        I18n.outputTargetLabel(lang, presetName, job.resolvedOutput3d(preset?.meta?.requiresSbs ?: false))
+    val presetRequiresSbs = preset?.meta?.requiresSbs ?: false
+    val resolvedOutput = job.resolvedOutput3d(presetRequiresSbs)
+    val outputFormatLabel = I18n.outputTargetLabel(lang, presetName, resolvedOutput)
+    val probe = remember(job.probeJson) { job.probeJson?.let { ProbeParser.parse(it) } }
+    val autoInputOption =
+        if (job.detected3dEnum != null) {
+            tr("detail_auto_option", I18n.cardInputFormatLabel(lang, job.detected3dEnum!!))
+        } else {
+            tr("detail_auto_pending_option")
+        }
+    val inputOptions =
+        listOf(Input3DFormat.AUTO.key to autoInputOption) +
+            Input3DFormat.ALL
+                .filter { it != Input3DFormat.AUTO }
+                .map { it.key to I18n.cardInputFormatLabel(lang, it) }
+    val allowedOutputs = allowedOutput3dFormats(presetRequiresSbs, job.presetId)
+    fun outputOptionLabel(fmt: Output3DFormat): String =
+        if (job.presetId == "3d-convert") {
+            if (fmt == Output3DFormat.MONO2D) tr("output_mono2d") else I18n.output3dLabel(lang, fmt)
+        } else {
+            I18n.outputTargetLabel(lang, presetName, fmt)
+        }
+    val outputOptions =
+        listOf(Output3DFormat.AUTO.key to tr("detail_output_auto_follow")) +
+            allowedOutputs.map { it.key to outputOptionLabel(it) }
+    val selectedOutputKey =
+        if (job.output3dEnum == Output3DFormat.AUTO || job.output3dEnum !in allowedOutputs) {
+            Output3DFormat.AUTO.key
+        } else {
+            job.output3d
+        }
+    val audioOptions =
+        buildList {
+            add("" to tr("audio_default"))
+            probe?.audioStreams?.forEach { add(it.index.toString() to it.label()) }
+        }
+    val audioValue =
+        job.audioTrackIndex?.let { idx -> probe?.audioStreams?.firstOrNull { it.index == idx }?.label() }
+            ?: tr("card_audio_auto")
+    val subSource = SubtitleSource.decode(job.subtitleSource)
+    val subtitleOptions = ArrayList<Pair<String, String>>()
+    subtitleOptions.add("none" to tr("subtitle_none"))
+    probe?.subtitleStreams?.forEach { s ->
+        val label =
+            SubtitleLabels.embeddedLabel(s.language, s.title, s.index) +
+                if (s.isImage) " [${tr("sub_image_warning")}]" else ""
+        subtitleOptions.add("embedded:${s.index}" to "Track ${s.index + 1}: $label")
+    }
+    if (job.kind == JobKind.REMOTE) subtitleOptions.add("platform:" to tr("sub_platform"))
+    if (subSource is SubtitleSource.External) {
+        subtitleOptions.add(job.subtitleSource to subSource.path.substringAfterLast('/'))
+    }
+    val subtitleKey =
+        when (subSource) {
+            SubtitleSource.None -> "none"
+            is SubtitleSource.Embedded -> "embedded:${subSource.track}"
+            is SubtitleSource.Platform -> "platform:"
+            is SubtitleSource.External -> job.subtitleSource
+        }
+    val subtitleValue =
+        when (subSource) {
+            SubtitleSource.None -> tr("card_none")
+            is SubtitleSource.Embedded ->
+                probe?.subtitleStreams?.firstOrNull { it.index == subSource.track }?.let {
+                    SubtitleLabels.embeddedLabel(it.language, it.title, it.index)
+                } ?: "Track ${subSource.track + 1}"
+            is SubtitleSource.Platform -> tr("sub_platform_short")
+            is SubtitleSource.External -> subSource.path.substringAfterLast('/')
+        }
+    val working = job.status == JobStatus.RUNNING
+    val inputAvailable =
+        job.kind != JobKind.LOCAL ||
+            (!job.stagedPath.isNullOrEmpty() && File(job.stagedPath).exists())
     Box(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.matchParentSize().clip(MaterialTheme.shapes.medium),
@@ -581,12 +686,79 @@ private fun JobCard(
                         Text(statusLabel, color = statusColor, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
-                Text(
-                    tr("card_format_chain", inputFormatLabel, outputFormatLabel),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                FlowRow(
                     modifier = Modifier.padding(top = 6.dp),
-                )
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    OptionChip(
+                        text = inputFormatLabel,
+                        title = tr("detail_3d_input"),
+                        selectedKey = job.input3d,
+                        options = inputOptions,
+                        onSelect = { key ->
+                            container.scope.launch {
+                                container.queueController.updateJob(job.id) { it.copy(input3d = key) }
+                            }
+                        },
+                    )
+                    Text(
+                        "->",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OptionChip(
+                        text = outputFormatLabel,
+                        title = tr("detail_3d_output"),
+                        selectedKey = selectedOutputKey,
+                        options = outputOptions,
+                        onSelect = { key ->
+                            container.scope.launch {
+                                container.queueController.updateJob(job.id) { it.copy(output3d = key) }
+                            }
+                        },
+                    )
+                    OptionChip(
+                        text = tr("card_audio", audioValue),
+                        title = tr("detail_audio"),
+                        selectedKey = job.audioTrackIndex?.toString() ?: "",
+                        options = audioOptions,
+                        onSelect = { key ->
+                            container.scope.launch {
+                                container.queueController.updateJob(job.id) {
+                                    it.copy(audioTrackIndex = key.toIntOrNull())
+                                }
+                            }
+                        },
+                    )
+                    OptionChip(
+                        text = tr("card_subtitle", subtitleValue),
+                        title = tr("sub_source"),
+                        selectedKey = subtitleKey,
+                        options = subtitleOptions,
+                        onSelect = { key ->
+                            when {
+                                key == "none" -> {
+                                    container.scope.launch {
+                                        container.queueController.updateJob(job.id) { it.copy(subtitleSource = "none") }
+                                    }
+                                }
+                                key == "platform:" -> {
+                                    container.scope.launch {
+                                        val ok = container.fetchPlatformSubtitles(job.id)
+                                        container.queueController.reload()
+                                        container.showToast(if (ok) tr("copied") else tr("sub_platform_none"))
+                                    }
+                                }
+                                key.startsWith("embedded:") || key.startsWith("external:") -> {
+                                    container.scope.launch {
+                                        container.queueController.updateJob(job.id) { it.copy(subtitleSource = key) }
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
                 val tags = ArrayList<String>()
                 if (job.demo) tags.add(tr("demo_badge"))
                 if (job.interrupted) tags.add(tr("interrupted"))
@@ -661,6 +833,19 @@ private fun JobCard(
                                 Icon(Icons.Outlined.Share, contentDescription = tr("share"))
                             }
                         }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenTest,
+                        enabled = !working && inputAvailable,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(tr("action_test_page"), maxLines = 1)
                     }
                 }
             }

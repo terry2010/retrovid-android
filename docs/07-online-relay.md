@@ -59,7 +59,7 @@ data class RemoteVideo(
 
 ### 2.2 错误分类（三语人话）
 
-`VIDEO_UNAVAILABLE`（视频不存在/已删除/私有/格式池空）→「视频不存在或不可用」；`REGION_OR_AGE`（地区/年龄限制/需登录）→「该视频受地区或年龄限制」；`NETWORK`（网络/超时/代理/解析器失败/yt-dlp missing）→「网络失败，请检查网络或代理设置」；原文进日志。文案三语齐备；永不把堆栈/解析器原始 stderr 直接当 UI 文案（可展开诊断日志）。
+`VIDEO_UNAVAILABLE`（视频不存在/已删除/私有/格式池空）→「视频不存在或不可用」；`REGION_OR_AGE`（地区/年龄限制）→「该视频受地区或年龄限制」；`VERIFICATION_REQUIRED`（YouTube 要求登录/人机验证，如「Sign in to confirm you're not a bot」）→「YouTube 要求登录或人机验证后才能解析此视频」；`NETWORK`（网络/超时/代理/解析器失败/yt-dlp missing）→「网络失败，请检查网络或代理设置」；原文进日志。文案三语齐备；永不把堆栈/解析器原始 stderr 直接当 UI 文案（可展开诊断日志）。
 
 ## 3. 解析器（`RemoteResolver`）
 
@@ -72,6 +72,8 @@ data class RemoteVideo(
   - **选型**：视频格式按 `height_score`（0：`0 < h ≤ 480`，1：其它含 0 未知）→ ≤480 池内**越高越好**，超 480/未知池内**按 height 越低越好**（0 未知最低）→ `avc*` 编码优先（0 vs 1）；取排序第一；若其 `acodec == "none"` 则补音频轨：纯音频按 `abr` 降序（`tbr` 次序）；
   - **headers**：选中的视频格式 `http_headers` 串（`"K: v\r\n"` 形式；ffmpeg `-headers` 同构）优先，空则取音频格式；**UAA/UA 原样使用，不手工拼**；
   - **B 站硬约束**：`site == Bilibili` 且 headers 非空 → 追加 `Range: bytes=0-\r\n`（无 Range 裸 GET 被 B 站 CDN 567 拒；桥自己管理 Range 时解析层不再需要，但桥上游恒带 Range 即可——Android 统一经桥，由桥在请求层始终发 Range，不依赖该补丁；**仍需保留 UA/Referer 原样头**）；
+  - **B 站清晰度选型（KotlinResolver，1.0.0.24）**：优先请求 DASH `qn=80&fnval=4048&fnver=0&fourk=1&platform=pc&high_quality=1&try_look=1`（匿名可拿到 1080P AVC id=80 + 分离音频），同 id 优先 AVC、不设 `id<=32` 上限；DASH 失败再依次回退 HTML5 durl `qn=64`（720P）→ `qn=32` → DASH `fnval=16`。B 站 API 与 CDN headers 统一使用桌面 Chrome UA（实测 Android Chrome UA 在 CDN 被 403，桌面 UA 206）。选中的视频格式回填真实 `width/height` 与 `frameRate`（供给 N3DS `-r 24` 立体帧率封顶）；durl 回退 fps=0 时串流层用 probe fps 兜底。
+  - **YouTube InnerTube 客户端（1.0.0.24 → 1.0.0.25）**：`ANDROID` 旧客户端被 YouTube 拒绝为 HTTP 400 `Precondition check failed`（App 曾统一映射成「网络失败」）；1.0.0.24 改 `ANDROID_VR`，但部分视频（如 `hjWq65eqlFg`）会返回 `LOGIN_REQUIRED / Sign in to confirm you're not a bot`，且旧分类把所有 `LOGIN_REQUIRED` 错当地区/年龄限制。1.0.0.25 改用 `VISIONOS` 客户端（1.02 / visionOS，client name header 101）并在 `LOGIN_REQUIRED` 时调用 `/youtubei/v1/visitor_id` 取 `visitorData` 带 `X-Goog-Visitor-Id` 重试一次；仍失败则报 `VERIFICATION_REQUIRED` 而不再谎称地区/年龄限制。player/search/browse/subtitle 均可用，视频直链为 googlevideo；搜索解析同时支持 `videoRenderer` 与 `compactVideoRenderer`（`lengthText` 为 runs 对象或字符串）。
   - 返回 `RemoteVideo`。
 - **搜索 search(site, query, limit)**：
   - YouTube：`ytsearch<limit>:<query>` 扁平列表解析（`id/title/duration/uploader/channel/url`）；

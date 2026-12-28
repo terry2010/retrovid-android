@@ -269,6 +269,7 @@ fun MainUi(container: AppContainer) {
                                             tab,
                                             presetTick,
                                             onOpenDetail = { detailJobId = it },
+                                            onOpenTest = { testJobId = it },
                                             onOpenPresets = { presetsOpen = true },
                                             onOpenLogs = { logsOpen = true },
                                             onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
@@ -286,6 +287,7 @@ fun MainUi(container: AppContainer) {
                                             tab,
                                             presetTick,
                                             onOpenDetail = { detailJobId = it },
+                                            onOpenTest = { testJobId = it },
                                             onOpenPresets = { presetsOpen = true },
                                             onOpenLogs = { logsOpen = true },
                                             onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
@@ -330,13 +332,14 @@ private fun MainTabContent(
     tab: String,
     presetTick: Int,
     onOpenDetail: (Long) -> Unit,
+    onOpenTest: (Long) -> Unit,
     onOpenPresets: () -> Unit,
     onOpenLogs: () -> Unit,
     onPickFiles: () -> Unit,
     onPickPreset: () -> Unit,
 ) {
     when (tab) {
-        "home" -> HomeScreen(container, lang, onOpenDetail = onOpenDetail, onPickFiles = onPickFiles)
+        "home" -> HomeScreen(container, lang, onOpenDetail = onOpenDetail, onOpenTest = onOpenTest, onPickFiles = onPickFiles)
         "stream" -> StreamScreen(container, lang, onOpenLogs = onOpenLogs)
         else ->
             SettingsScreen(

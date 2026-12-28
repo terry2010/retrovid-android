@@ -136,6 +136,7 @@ class KotlinResolverTest {
         assertEquals(1080L, video.height)
         val headers = video.headerPairs().toMap()
         assertTrue(headers["User-Agent"]!!.contains("Mozilla/5.0"))
+        assertTrue("CDN rejects Android UA", headers["User-Agent"]!!.contains("Windows NT"))
         assertEquals("https://www.bilibili.com", headers["Referer"])
 
         val viewReq = requests.first { it.path!!.startsWith("/x/web-interface/view") }
@@ -147,7 +148,9 @@ class KotlinResolverTest {
         assertEquals("BV1b7UQzYEkW", queryValue(viewReq, "bvid"))
         val playReq = requests.first { it.path!!.startsWith("/x/player/playurl") }
         assertEquals("99", queryValue(playReq, "cid"))
-        assertEquals("64", queryValue(playReq, "qn"))
+        assertEquals("80", queryValue(playReq, "qn"))
+        assertEquals("4048", queryValue(playReq, "fnval"))
+        assertEquals("1", queryValue(playReq, "try_look"))
 
         // Resolving again hits the 60s view cache but still asks playurl for a fresh URL.
         runBlocking { r.resolve(url) }
@@ -163,7 +166,10 @@ class KotlinResolverTest {
                     json("""{"code":0,"data":{"pages":[{"cid":555}]}}""")
                 req.path!!.startsWith("/x/player/playurl") -> {
                     val q = req.requestUrl!!.queryParameter("qn")
-                    if (q == "64" && req.requestUrl!!.queryParameter("fnval") == "0") {
+                    val fnval = req.requestUrl!!.queryParameter("fnval")
+                    if (fnval == "4048") {
+                        MockResponse().setResponseCode(500)
+                    } else if (q == "64" && fnval == "0") {
                         MockResponse().setResponseCode(500)
                     } else if (q == "32") {
                         json("""{"code":1}""")
@@ -172,10 +178,10 @@ class KotlinResolverTest {
                             """
                             {"code":0,"data":{"dash":{
                               "video":[
-                                {"id":64,"codecs":"avc1.640028","baseUrl":"https://cdn/high.mp4"},
+                                {"id":64,"codecs":"hev1.1.6.L120.90","baseUrl":"https://cdn/high-hev.mp4"},
                                 {"id":32,"codecs":"hev1","base_url":"https://cdn/hev.mp4"},
                                 {"id":16,"codecs":"avc1.4d401f","base_url":"https://cdn/low.mp4"},
-                                {"id":32,"codecs":"avc1.4d401e","baseUrl":"https://cdn/avc32.mp4"}
+                                {"id":32,"codecs":"avc1.4d401e","width":852,"height":480,"frameRate":"24.000","baseUrl":"https://cdn/avc32.mp4"}
                               ],
                               "audio":[
                                 {"id":30280,"bandwidth":1000,"baseUrl":"https://cdn/a1.m4a"},
@@ -194,16 +200,87 @@ class KotlinResolverTest {
         assertEquals("untitled", video.entry.title)
         assertEquals(0L, video.entry.durationSecs)
         assertEquals("", video.entry.uploader)
-        assertEquals("https://cdn/low.mp4", video.videoUrl)
+        assertEquals("https://cdn/avc32.mp4", video.videoUrl)
         assertEquals("https://cdn/a2.m4a", video.audioUrl)
-        assertEquals(0L, video.width)
-        assertEquals(0L, video.height)
+        assertEquals(852L, video.width)
+        assertEquals(480L, video.height)
+        assertEquals(24.0, video.fps, 0.0001)
         val viewReq = requests.first { it.path!!.startsWith("/x/web-interface/view") }
         assertEquals("123", queryValue(viewReq, "aid"))
         val playRequests = requests.filter { it.path!!.startsWith("/x/player/playurl") }
-        assertEquals(3, playRequests.size)
-        assertTrue(playRequests[2].path!!.contains("avid=123"))
-        assertEquals("16", playRequests[2].path!!.substringAfter("fnval=").substringBefore("&"))
+        assertEquals(4, playRequests.size)
+        assertTrue(playRequests[3].path!!.contains("avid=123"))
+        assertEquals("16", playRequests[3].path!!.substringAfter("fnval=").substringBefore("&"))
+    }
+
+    @Test
+    fun bilibiliResolvePrefers1080pAvcDashAndParsesFps() {
+        handler = { req ->
+            when {
+                req.path!!.startsWith("/x/web-interface/view") ->
+                    json(
+                        """
+                        {"code":0,"data":{"bvid":"BV1b7UQzYEkW","cid":99,"title":"1080p","duration":500,
+                        "owner":{"name":"Owner"},"dimension":{"width":2560,"height":1440}}}
+                        """.trimIndent(),
+                    )
+                req.path!!.startsWith("/x/player/playurl") ->
+                    json(
+                        """
+                        {"code":0,"data":{"dash":{
+                          "video":[
+                            {"id":80,"codecs":"hev1.1.6.L150.90","width":1920,"height":1080,"frameRate":"30.000","baseUrl":"https://cdn/1080-hev.mp4"},
+                            {"id":80,"codecs":"avc1.640032","width":1920,"height":1080,"frameRate":"30.000","baseUrl":"https://cdn/1080-avc.mp4"},
+                            {"id":64,"codecs":"avc1.640028","width":1280,"height":720,"frameRate":"30.000","baseUrl":"https://cdn/720-avc.mp4"},
+                            {"id":32,"codecs":"avc1.64001F","width":852,"height":480,"frameRate":"30.000","baseUrl":"https://cdn/480-avc.mp4"}
+                          ],
+                          "audio":[
+                            {"id":30216,"bandwidth":44927,"baseUrl":"https://cdn/a-low.m4a"},
+                            {"id":30280,"bandwidth":194847,"base_url":"https://cdn/a-best.m4a"}
+                          ]
+                        }}}
+                        """.trimIndent(),
+                    )
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+        val video = runBlocking { resolver().resolve("https://www.bilibili.com/video/BV1b7UQzYEkW") }
+        assertEquals("https://cdn/1080-avc.mp4", video.videoUrl)
+        assertEquals("https://cdn/a-best.m4a", video.audioUrl)
+        assertEquals(1920L, video.width)
+        assertEquals(1080L, video.height)
+        assertEquals(30.0, video.fps, 0.0001)
+        val playReq = requests.single { it.path!!.startsWith("/x/player/playurl") }
+        assertEquals("80", queryValue(playReq, "qn"))
+        assertEquals("4048", queryValue(playReq, "fnval"))
+        assertEquals("1", queryValue(playReq, "try_look"))
+        assertEquals("1", queryValue(playReq, "fourk"))
+        assertEquals("pc", queryValue(playReq, "platform"))
+    }
+
+    @Test
+    fun bilibiliResolveFallsBackToHtml5DurlWhenDashFails() {
+        handler = { req ->
+            when {
+                req.path!!.startsWith("/x/web-interface/view") -> json(biliViewOk)
+                req.path!!.startsWith("/x/player/playurl") -> {
+                    val fnval = req.requestUrl!!.queryParameter("fnval")
+                    if (fnval == "4048") {
+                        json("""{"code":-1}""")
+                    } else {
+                        json("""{"code":0,"data":{"durl":[{"url":"https://cdn/720p.mp4"}]}}""")
+                    }
+                }
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+        val video = runBlocking { resolver().resolve("https://www.bilibili.com/video/BV1b7UQzYEkW") }
+        assertEquals("https://cdn/720p.mp4", video.videoUrl)
+        assertNull(video.audioUrl)
+        val playRequests = requests.filter { it.path!!.startsWith("/x/player/playurl") }
+        assertEquals(2, playRequests.size)
+        assertEquals("0", queryValue(playRequests[1], "fnval"))
+        assertEquals("html5", queryValue(playRequests[1], "platform"))
     }
 
     @Test
@@ -330,6 +407,7 @@ class KotlinResolverTest {
         }
         val video = runBlocking { resolver().resolve("https://youtu.be/abcdefghijk") }
         assertTrue(seenBody.contains("\"videoId\":\"abcdefghijk\""))
+        assertTrue(seenBody.contains("\"clientName\":\"VISIONOS\""))
         assertEquals("abcdefghijk", video.entry.vid)
         assertEquals("YT Title", video.entry.title)
         assertEquals(212L, video.entry.durationSecs)
@@ -346,6 +424,9 @@ class KotlinResolverTest {
         assertEquals("www.youtube.com", post.getHeader("X-Orig-Host"))
         assertTrue(post.getHeader("User-Agent")!!.contains("Mozilla/5.0"))
         assertEquals("en-US,en;q=0.9", post.getHeader("Accept-Language"))
+        assertEquals("101", post.getHeader("X-Youtube-Client-Name"))
+        assertEquals("1.02", post.getHeader("X-Youtube-Client-Version"))
+        assertTrue(seenBody.contains("\"html5Preference\":\"HTML5_PREF_WANTS\""))
     }
 
     @Test
@@ -410,8 +491,11 @@ class KotlinResolverTest {
         handlerFor("ERROR", "country blocked", "{\"url\":\"u\",\"mimeType\":\"video/mp4\"}")
         expectError(RemoteErrorKind.REGION_OR_AGE, "region/age") { runBlocking { resolver().resolve(url) } }
 
-        handlerFor("LOGIN_REQUIRED", "", "{\"url\":\"u\",\"mimeType\":\"video/mp4\"}")
+        handlerFor("LOGIN_REQUIRED", "Sign in to confirm your age", "{\"url\":\"u\",\"mimeType\":\"video/mp4\"}")
         expectError(RemoteErrorKind.REGION_OR_AGE, "region/age") { runBlocking { resolver().resolve(url) } }
+
+        handlerFor("LOGIN_REQUIRED", "Sign in to confirm you’re not a bot", "{\"url\":\"u\",\"mimeType\":\"video/mp4\"}")
+        expectError(RemoteErrorKind.VERIFICATION_REQUIRED, "verification") { runBlocking { resolver().resolve(url) } }
 
         handlerFor("UNPLAYABLE", "private video", "{\"url\":\"u\",\"mimeType\":\"video/mp4\"}")
         expectError(RemoteErrorKind.VIDEO_UNAVAILABLE, "private video") { runBlocking { resolver().resolve(url) } }
@@ -594,6 +678,87 @@ class KotlinResolverTest {
     }
 
     @Test
+    fun youtubeResolveRetriesWithVisitorDataOnBotCheck() {
+        var playerCalls = 0
+        var visitorCalls = 0
+        val bodies = ArrayList<String>()
+        handler = { req ->
+            when {
+                req.path!!.startsWith("/youtubei/v1/visitor_id") -> {
+                    visitorCalls++
+                    json("""{"responseContext":{"visitorData":"VISITOR123"}}""")
+                }
+                req.path!!.startsWith("/youtubei/v1/player") -> {
+                    playerCalls++
+                    val body = req.body.readUtf8()
+                    bodies.add(body)
+                    val vis = req.getHeader("X-Goog-Visitor-Id")
+                    if (vis == "VISITOR123" && body.contains("VISITOR123")) {
+                        json(
+                            """
+                            {"playabilityStatus":{"status":"OK"},
+                             "videoDetails":{"title":"Bot Bypass","lengthSeconds":"10","author":"A"},
+                             "streamingData":{"formats":[
+                               {"url":"https://cdn/v480.mp4","mimeType":"video/mp4","height":480,"audioCodec":"mp4a"}
+                             ],"adaptiveFormats":[]}}
+                            """.trimIndent(),
+                        )
+                    } else {
+                        json("""{"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}}""")
+                    }
+                }
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+        val video = runBlocking { resolver().resolve("https://youtu.be/hjWq65eqlFg?si=abc") }
+        assertEquals("https://cdn/v480.mp4", video.videoUrl)
+        assertEquals("Bot Bypass", video.entry.title)
+        assertEquals(2, playerCalls)
+        assertEquals(1, visitorCalls)
+        assertTrue(bodies[1].contains("\"visitorData\":\"VISITOR123\""))
+        val secondPlayer = requests.filter { it.path!!.startsWith("/youtubei/v1/player") }[1]
+        assertEquals("VISITOR123", secondPlayer.getHeader("X-Goog-Visitor-Id"))
+    }
+
+    @Test
+    fun youtubeSearchSupportsAndroidVrCompactRenderer() {
+        var body = ""
+        handler = { req ->
+            body = req.body.readUtf8()
+            json(
+                """
+                {
+                  "contents":[
+                    {"compactVideoRenderer":{
+                      "videoId":"vr000000001",
+                      "title":{"runs":[{"text":"VR Compact"}]},
+                      "lengthText":{"runs":[{"text":"50:20"}]},
+                      "longBylineText":{"runs":[{"text":"VR Owner"}]}
+                    }},
+                    {"compactVideoRenderer":{
+                      "videoId":"vr000000002",
+                      "title":{"runs":[{"text":"VR Second"}]},
+                      "shortBylineText":{"runs":[{"text":"Short Owner"}]},
+                      "lengthText":"1:02"
+                    }}
+                  ]
+                }
+                """.trimIndent(),
+            )
+        }
+        val list = runBlocking { resolver().search(Site.YOUTUBE, "vr query", 2) }
+        assertEquals(2, list.size)
+        assertEquals("vr000000001", list[0].vid)
+        assertEquals("VR Compact", list[0].title)
+        assertEquals(3020L, list[0].durationSecs)
+        assertEquals("VR Owner", list[0].uploader)
+        assertEquals("vr000000002", list[1].vid)
+        assertEquals(62L, list[1].durationSecs)
+        assertEquals("Short Owner", list[1].uploader)
+        assertTrue(body.contains("\"clientName\":\"VISIONOS\""))
+    }
+
+    @Test
     fun relatedBilibiliBranchesAndLimits() {
         var handlerCalls = 0
         handler = { req ->
@@ -732,7 +897,7 @@ class KotlinResolverTest {
         assertEquals("P1", out[0].title)
         assertEquals(61L, out[0].durationSecs)
         assertEquals("", out[0].uploader)
-        assertEquals("pl00000002", out[1].title)
+        assertEquals("Plain", out[1].title)
         assertTrue(bodies.single().contains("\"browseId\":\"VLPL123\""))
         val explicit = runBlocking { r.expandMulti("https://www.youtube.com/playlist?list=VLxyz") }
         assertEquals(2, explicit!!.size)

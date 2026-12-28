@@ -53,6 +53,7 @@ class AppRemotePreparer(
                     when (e.kind) {
                         RemoteErrorKind.VIDEO_UNAVAILABLE -> "Video unavailable"
                         RemoteErrorKind.REGION_OR_AGE -> "Region or age restricted"
+                        RemoteErrorKind.VERIFICATION_REQUIRED -> "Verification required"
                         RemoteErrorKind.NETWORK -> "Network error"
                     }
                 return RemotePrepareResult.Failed("online_${e.kind.code}", msg)
@@ -138,6 +139,7 @@ class AppRemotePreparer(
                     when (e.kind) {
                         RemoteErrorKind.VIDEO_UNAVAILABLE -> "Video unavailable"
                         RemoteErrorKind.REGION_OR_AGE -> "Region or age restricted"
+                        RemoteErrorKind.VERIFICATION_REQUIRED -> "Verification required"
                         RemoteErrorKind.NETWORK -> "Network error"
                     }
                 return RemoteStreamResult.Failed("online_${e.kind.code}", msg)

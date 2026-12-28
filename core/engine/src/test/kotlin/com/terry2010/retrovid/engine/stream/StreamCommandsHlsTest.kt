@@ -38,7 +38,8 @@ class StreamCommandsHlsTest {
         assertEquals("main", n.vprofile)
         assertEquals("3.2", n.level)
         assertEquals("ref=3", n.x264Params)
-        assertEquals(23, n.crf)
+        assertEquals("veryfast", n.preset)
+        assertEquals(19, n.crf)
         assertEquals(128, 128)
         assertEquals("128k", n.audioBitrate)
         assertEquals(18000L, n.maxMbRate)
@@ -120,10 +121,10 @@ class StreamCommandsHlsTest {
         val maps = stereo.indices.filter { stereo[it] == "-map" }.map { stereo[it + 1] }
         assertEquals(listOf("0:V:0", "0:a:0?"), maps)
         assertEquals("libx264", stereo.valueAfter("-c:v"))
-        assertEquals("superfast", stereo.valueAfter("-preset"))
+        assertEquals("veryfast", stereo.valueAfter("-preset"))
         assertEquals("main", stereo.valueAfter("-profile:v"))
         assertEquals("3.2", stereo.valueAfter("-level"))
-        assertEquals("23", stereo.valueAfter("-crf"))
+        assertEquals("19", stereo.valueAfter("-crf"))
         assertEquals("yuv420p", stereo.valueAfter("-pix_fmt"))
         assertEquals("ref=3:frame-packing=3", stereo.valueAfter("-x264-params"))
         assertEquals("24", stereo.valueAfter("-r"))
@@ -432,7 +433,7 @@ class StreamCommandsHlsTest {
         assertFalse(
             base ==
                 HlsPlaylist.cacheKey(
-                    version = "a2",
+                    version = "a3",
                     sourceIdentity = "src",
                     devKey = "3ds",
                     tcInputIdentity = "tc",

@@ -713,6 +713,7 @@ fun Application.installRoutes(
                     when (e.kind) {
                         RemoteErrorKind.VIDEO_UNAVAILABLE -> "video unavailable"
                         RemoteErrorKind.REGION_OR_AGE -> "region or age restricted"
+                        RemoteErrorKind.VERIFICATION_REQUIRED -> "verification required"
                         RemoteErrorKind.NETWORK -> "network error"
                     }
                 call.respondText(

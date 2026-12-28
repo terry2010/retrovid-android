@@ -6,15 +6,27 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-28（开源发布 + GEO/AEO 修复：与 RetroVid Desktop 双向推荐/对比表/FAQ/llms/site 互链，站点 JSON-LD `sameAs`+本地化 FAQPage；版本保持 1.0.0.23；`core:*` 行覆盖 91.67%；JVM 门禁 279 次全绿、仪器 11/11）
-- **当前阶段**：v1.0.0 交付完成（代码/测试/签名 APK）；剩余仅为用户真机/掌机/外部服务手工验收项
-- **最终交付物**：
-  - `dist/RetroVid-1.0.0.23-android.apk`（sideload release，30,460,758 bytes，sha256 `5d28826cd0060097e9ea61b85907a2cb893205ee8953b7f9f37dd3c7cb669109`；GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.0.0.23` 资产已同步）
-  - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`（1.0.0 → … → 1.0.0.21 → 1.0.0.22 → 1.0.0.23 …；当前 1.0.0.23，下次 1.0.0.24），`versionCode` 同步 +1；旧版本 APK 保留作历史核对
-  - GitHub Release play flavor `RetroVid-1.0.0.23-play-android.apk`（无 `REQUEST_INSTALL_PACKAGES`，30,458,458 bytes，sha256 `e465183230db20741fa69164b44b2710a34a4afe5112096313c5a1c6a723d492`）
-  - 包名 `com.terry2010.retrovid`，versionName 1.0.0.23 / versionCode 10023，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+- **最后更新**：2026-12-28（1.0.1 正式发布：提交推送 main + tag v1.0.1，本地 sideload APK 已校验；涵盖 1.0.0.24 B 站 3DS 画质、1.0.0.25 UI/YouTube 修复）
+- **当前阶段**：v1.0.1 发布（GitHub Release 由 tag CI 构建 sideload+play 两 flavor；本地按用户裁决只构建 sideload）；剩余用户真机/掌机验收
+- **最终交付物（发布 1.0.1）**：
+  - `dist/RetroVid-1.0.1-android.apk`（本地 sideload release，30,476,150 bytes，sha256 `31ac53657e4636ae84496dd0934669592009976c80250023bcdc0afe57c387ed`；GitHub Release 将发布 `RetroVid-1.0.1-android.apk` + `RetroVid-1.0.1-play-android.apk` + `SHA256SUMS.txt`）
+  - 历史本地交付（保留核对）：1.0.0.25 `30,476,182 bytes` sha256 `6c19a4aa…`；1.0.0.24 `30,461,266 bytes` sha256 `8092e368…`（本地无 play APK）
+  - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
+  - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
+  - 包名 `com.terry2010.retrovid`，versionName 1.0.1 / versionCode 10026，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
-  - APK 门禁：`zipalign -c -P 16 -v 4` 通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
+  - APK 门禁：本地 1.0.1 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.0.1/10026 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
+- **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
+  - **粘贴弹窗**：点「粘贴」仅当剪贴板含受支持 YouTube/Bilibili 视频链接（`RemoteUrls.extractSupportedVideoUrl`：`extractFirstUrl` + 站点/视频 id 校验，普通文本忽略）；打开/关闭弹窗重置输入框（关闭再开不回填旧链接）；输入框 trailing 一键「清空」图标按钮（contentDescription `Clear`）；底部 `confirmButton` 行同一行放「粘贴（左下）… 取消 / 添加（右侧）」，移除 `text` 内旧粘贴行；解析中禁用控件；写 UI 仪器回归测试验证行坐标顺序/过滤/清空/重开为空。
+  - **视频卡片**：格式链改为 `FlowRow` 可点击 `OptionChip`（通用组件在 `Common.kt`，点开出底部 `ModalBottomSheet` 单选）：原片格式 chip（自动识别+全部手动输入格式）、目标格式 chip（跟随预设+当前预设允许输出格式）；右侧新增「音频：{}」「字幕：{}」chips（探测音轨/默认自动；无/内嵌/平台/已有外挂；选平台字幕触发 `fetchPlatformSubtitles`）；右下角新增「测试转换…」按钮（打开 TestConversion，运行中/本地输入不存在时禁用；`MainUi` 透传 `onOpenTest`）。三语新增 `clear_input`、`card_audio`、`card_subtitle`、`card_audio_auto`、`card_none`、`sub_platform_short`。
+  - **YouTube `hjWq65eqlFg` 误报「受地区或年龄限制」根因/修复**：宿主实测 `ANDROID_VR` 返回 200 `LOGIN_REQUIRED` / `Sign in to confirm you're not a bot`（并非真正地区/年龄限制，yt-dlp 可匿名 53 formats），旧分类把所有 `LOGIN_REQUIRED` 一律映射 `REGION_OR_AGE`。改 `VISIONOS` InnerTube 客户端（clientVersion 1.02 / visionOS / Safari UA / X-Youtube-Client-Name 101 + Version 1.02 + Origin），`LOGIN_REQUIRED` 时 POST `/youtubei/v1/visitor_id` 取 `visitorData`（1h 内存缓存）并在 context + `X-Goog-Visitor-Id` 重试一次；仍要求验证报新 `RemoteErrorKind.VERIFICATION_REQUIRED` + 三语 `error_verification_required`（LAN 3DS 错误映射同步补分支）；只有 reason 含 country/region/age/inappropriate/member 才报 `REGION_OR_AGE`。live 测试（本地代理 127.0.0.1:7890）解析该视频成功：title `Avatar 3 Fire and Ash 2025 Trailer 1 4K AC3 5.1 in 3D SBS`、fps=24、height=358、分离音频，经桥 Range 首窗 1024B Ok；B 站 `b23.tv/uVWAubx` 仍 1920×1080/30fps 正常。
+  - **验证**：`./gradlew ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 13/13 PASSED（新增 2 项：粘贴弹窗过滤/清空/重开为空/按钮同行；卡片格式+音频+字幕选择器与测试转换入口）；临时 live 测试已删；APK `dist/RetroVid-1.0.0.25-android.apk` 30,476,182 bytes sha256 `6c19a4aa206f062da1ae570d1538a9082914e7245dd6fd4bea9ceea800f1943b`；文档/发布说明/站点版本同步 1.0.0.25。
+- **2026-12-28 1.0.0.24 修复（B 站 3DS 串流画质 + YouTube VPN 网络失败）**：
+  - **B 站选型**：`KotlinResolver` 优先 DASH `qn=80&fnval=4048&fnver=0&fourk=1&platform=pc&high_quality=1&try_look=1`，匿名拿到 1080P AVC id=80 + 分离音频（不再先拿 720P HTML5 durl / 不再 `id<=32`）；DASH 失败依次回退 durl qn64 → qn32 → DASH fnval16；解析 `frameRate` 与真实 width/height；B 站 API+CDN headers 改桌面 Chrome UA（实测 Android Chrome UA CDN 403、桌面 UA 206；经桥 Range 取首窗 1024 字节成功）。`SessionManager` 远程 `srcFps` 缺省回退 `inputProbe.fps`，保证 `-r 24` 生效。
+  - **3DS 串流档**：`DeviceProfile` 新增 `preset` 字段；N3DS `veryfast` + CRF19（原 `superfast` + CRF23），其余设备保持 `superfast`；`profile.key()` 含 preset；`STREAM_CACHE_VERSION` a1→a2、ephemeral key 同步。
+  - **YouTube**：旧 InnerTube `ANDROID` 客户端返回 HTTP 400 `Precondition check failed`（映射成「网络失败」，并非 Clash VPN 路由故障）；改 `ANDROID_VR` 客户端（1.60.29/Android 12L）用于 player/search/browse/subtitle，搜索兼容 `compactVideoRenderer` + `lengthText` runs 对象。真机宿主实测（本地代理 127.0.0.1:7890）：resolve/search 成功，googlevideo 直链经桥 Range 取流 Ok。
+  - **3DS 页面 CSS 结论**：Nintendo 官方说明 + 桌面 43e0eda 回退证实播放由系统原生上屏播放器接管，元素盒宽度不是播放清晰度根因；保持 `width:100%` 不改，避免重蹈 800px 布局崩坏。
+  - **验证**：`./gradlew ktlintCheck detekt lint test :app:assembleSideloadRelease :app:assemblePlayRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 11/11 PASSED；live probe B 站 resolve=1920×1080/30fps/audio + 桥 1024B Ok，YouTube resolve 480p/audio + 桥 1024B Ok + search=2；临时 live 测试文件已删。APK zipalign -P16/apksigner/`aapt2` 1.0.0.24/10024 通过。
 - **2026-12-28 README GEO/AEO 修复与 PC/Android 互链（docs-only，版本保持不变）**：
   - **Android README（en/zh-CN/ja）**：修正 3DS 播放路径事实（删除“3DS Camera / Home Menu player”，改为 homebrew 播放器 topos / Video player for 3DS）；明确老 3DS/PSP 需要 homebrew 播放器/Tilefinch；新增“RetroVid Android vs RetroVid Desktop”对比表、顶部 Desktop 推荐与绝对链接、核心事实速答；FAQ 改为可抓取 `###` 问答并新增“两者关系/怎么选”问题；修复 `core/update` 重复文案。
   - **Desktop README（en/zh-CN/ja）**：H1/正文明确“RetroVid Desktop”实体；新增 Android 徽章、顶部互推、Desktop vs Android 对比表、速览事实、Android FAQ 与 Related project；弱化“唯一途径/唯一方法”为“少数实用方式之一/可靠方式”；`../../releases` 等相对链接改绝对 URL。
@@ -276,6 +288,10 @@
 | 2026-12-28 | 核心覆盖率≥90%（test-only） | 新增 KotlinResolverTest、SubtitlePipelineTest、DataSupportTest、PlatformProcessAndMiscTest、MediaStoreModernTest、ApkInstallerTest、ModelCoverageTest；扩展 QueueController/Server/Maintenance 测试；docs/10 记实测基线 | `core:*` 行覆盖 91.67% 各模块 ≥90%（model 98.86/engine 90.89/data 90.78/platform 90.50/relay 94.72/server 90.08/update 91.88）；门禁 279 次 0 失败；仪器 11/11；未改生产代码/未重建 APK（仍 1.0.0.22） | 下次发版按 1.0.0.23 递增并重跑全量门禁 |
 | 2026-12-28 | 开源仓库/许可/SEO/CI 发布 1.0.0.23 | Apache-2.0 LICENSE/NOTICE/THIRD_PARTY；三语 README+FAQ+llms+site（JSON-LD/robots/sitemap）；CI/Release/Pages 工作流；About 许可与链接；版本 1.0.0.23/10023；公共仓库 terry2010/retrovid-android | 本地门禁+构建成功；CI run 52229983768 绿（7m18s）；Release v1.0.0.23 run 52231001310 绿（5m2s），资产 SHA256SUMS/签名/zipalign/versionName 核验通过（sideload sha 5d28826cd006…）；Pages en/zh/ja/robots/sitemap/llms 200 | 下次发布递增 1.0.0.24/10024 并推送 v1.0.0.24 标签 |
 | 2026-12-28 | README GEO/AEO 修复 + PC/Android 互链（docs） | Android/Desktop 三语 README 互推与对比表、实体消歧、绝对链接、事实修正、FAQ 速答；llms.txt/FAQ/site（en/zh/ja + JSON-LD sameAs/FAQPage）；两仓 GitHub description/topics | README/site 链接与 JSON-LD 校验通过；无生产代码/APK 变更（版本保持 1.0.0.23）；推送主分支 | 观察 Actions CI/Pages 部署与页面 200 可达 |
+| 2026-12-28 | B站3DS画质+YouTube VPN修复 1.0.0.24 | B站解析改 DASH 1080P AVC + try_look + fps/真实宽高 + 桌面UA（CDN 403 根修），回退 durl；远程 fps 缺省用 probe；N3DS 档 veryfast/CRF19 + preset 字段 + cache a2；YouTube 改 ANDROID_VR InnerTube + compactVideoRenderer 搜索；升 1.0.0.24/10024；release notes/docs/site/CITATION 更新 | 全量门禁绿（JVM+detekt+ktlint+lint）；仪器 11/11；live probe B站 1920×1080/30fps+桥1024B Ok、YouTube 480p+桥1024B Ok+search 2；APK zipalign -P16/签名/版本通过，sideload sha256 8092e368… | 交付用户手机/3DS 实测；如需发布再推送 v1.0.0.24 标签 |
+| 2026-12-28 | 本地交付规则 | 用户裁决本地测试不编译 play 版；删除 dist 1.0.0.24 play APK；AGENTS 交付规则写明本地只编 sideloadRelease（play 仅 CI 发布构建） | docs/AGENTS 更新；dist 仅保留 1.0.0.24 sideload；无代码/版本变更 | 后续本地只跑 `:app:assembleSideloadRelease` |
+| 2026-12-28 | 粘贴弹窗+卡片选项+YouTube误报修复 1.0.0.25 | 粘贴仅填平台视频链接/清空按钮/重开为空/粘贴左下同行；卡片格式+音频+字幕 chips 底部选择器+右下测试转换按钮；YouTube 改 VISIONOS+visitorData 重试 + VERIFICATION_REQUIRED 专用错误（不再把 bot check 报成地区/年龄）；升 1.0.0.25/10025；release notes/docs/site/CITATION 更新 | 全量 JVM 门禁绿；仪器 13/13（含 2 新 UI 用例）；live hjWq65eqlFg 解析+桥1024B Ok、B站仍1080p/30fps；APK 仅 sideload，zipalign -P16/签名/版本通过 sha256 6c19a4aa… | 交付用户手机实测；如需发布再推送 v1.0.0.25 标签 |
+| 2026-12-28 | 提交推送并发布 1.0.1 | 版本 1.0.1 / 10026；新增 release-notes/v1.0.1.md（三语汇总 1.0.0.24 B站1080p/3DS veryfast CRF19、1.0.0.25 粘贴弹窗/卡片选项/测试转换按钮/YouTube VISIONOS+visitorData）；site/CITATION 同步；本地仅构建 sideload APK 校验通过 | 本地 JVM/静态/构建门禁 SUCCESSFUL；APK 30,476,150 bytes sha256 31ac5365…，zipalign/签名/aapt2 1.0.1 通过 | git commit/push main + tag v1.0.1，等待并验证 GitHub Actions CI/Release/Pages 与发布资产 |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
