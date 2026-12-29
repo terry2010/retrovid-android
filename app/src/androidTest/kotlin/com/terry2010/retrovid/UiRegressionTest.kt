@@ -298,6 +298,24 @@ class UiRegressionTest {
     }
 
     @Test
+    fun sourceLogosDistinguishLocalBilibiliAndYouTube() {
+        insertJob("local-logo.mp4", detected3d = "sbs")
+        insertJob("bili-logo.mp4", kind = JobKind.REMOTE, detected3d = "sbs", remoteSite = "bilibili")
+        insertJob("yt-logo.mp4", kind = JobKind.REMOTE, detected3d = "sbs", remoteSite = "youtube")
+        waitForText("local-logo.mp4")
+        waitForText("bili-logo.mp4")
+        waitForText("yt-logo.mp4")
+        assertTrue(
+            "Bilibili logo semantics should exist",
+            rule.onAllNodes(hasContentDescription("Bilibili"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+        )
+        assertTrue(
+            "YouTube logo semantics should exist",
+            rule.onAllNodes(hasContentDescription("YouTube"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+        )
+    }
+
+    @Test
     fun detailSettingsManualInputLinkedOutputAndSourceButtons() {
         insertJob(
             "online.mp4",

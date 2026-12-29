@@ -8,6 +8,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -43,11 +44,9 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -76,7 +75,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -84,6 +89,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -772,20 +779,8 @@ private fun JobCard(
             contentPadding = PaddingValues(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val sourceIcon =
-                    when {
-                        job.kind != JobKind.REMOTE -> Icons.Outlined.Movie
-                        job.remoteSite.equals("bilibili", ignoreCase = true) -> Icons.Outlined.LiveTv
-                        job.remoteSite.equals("youtube", ignoreCase = true) -> Icons.Outlined.SmartDisplay
-                        else -> Icons.Outlined.Language
-                    }
-                Icon(
-                    sourceIcon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(10.dp))
+                SourceLogo(job.kind, job.remoteSite, Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
                     job.displayName,
                     style = MaterialTheme.typography.titleMedium,
@@ -1026,6 +1021,73 @@ private fun JobCard(
             },
             onDismiss = { showRemoveConfirm = false },
         )
+    }
+}
+
+@Composable
+private fun SourceLogo(
+    kind: JobKind,
+    remoteSite: String?,
+    modifier: Modifier = Modifier,
+) {
+    val bili = kind == JobKind.REMOTE && remoteSite.equals("bilibili", ignoreCase = true)
+    val yt = kind == JobKind.REMOTE && remoteSite.equals("youtube", ignoreCase = true)
+    when {
+        bili -> {
+            Canvas(
+                modifier =
+                    modifier
+                        .semantics { contentDescription = "Bilibili" },
+            ) {
+                val w = size.width
+                val h = size.height
+                val pink = Color(0xFFFB7299)
+                val antenna = Stroke(width = w * 0.10f, cap = StrokeCap.Round)
+                drawLine(pink, Offset(w * 0.34f, h * 0.20f), Offset(w * 0.24f, h * 0.05f), antenna.width, StrokeCap.Round)
+                drawLine(pink, Offset(w * 0.66f, h * 0.20f), Offset(w * 0.76f, h * 0.05f), antenna.width, StrokeCap.Round)
+                drawRoundRect(
+                    color = pink,
+                    topLeft = Offset(0f, h * 0.24f),
+                    size = Size(w, h * 0.72f),
+                    cornerRadius = CornerRadius(w * 0.18f),
+                )
+                val eye = Stroke(width = w * 0.11f, cap = StrokeCap.Round)
+                drawLine(Color.White, Offset(w * 0.30f, h * 0.49f), Offset(w * 0.34f, h * 0.69f), eye.width, StrokeCap.Round)
+                drawLine(Color.White, Offset(w * 0.70f, h * 0.49f), Offset(w * 0.66f, h * 0.69f), eye.width, StrokeCap.Round)
+            }
+        }
+        yt -> {
+            Canvas(
+                modifier =
+                    modifier
+                        .semantics { contentDescription = "YouTube" },
+            ) {
+                val w = size.width
+                val h = size.height
+                drawRoundRect(
+                    color = Color(0xFFFF0033),
+                    topLeft = Offset(0f, h * 0.14f),
+                    size = Size(w, h * 0.72f),
+                    cornerRadius = CornerRadius(w * 0.18f),
+                )
+                val triangle =
+                    Path().apply {
+                        moveTo(w * 0.40f, h * 0.33f)
+                        lineTo(w * 0.68f, h * 0.50f)
+                        lineTo(w * 0.40f, h * 0.67f)
+                        close()
+                    }
+                drawPath(triangle, Color.White)
+            }
+        }
+        else -> {
+            Icon(
+                if (kind == JobKind.REMOTE) Icons.Outlined.Language else Icons.Outlined.Movie,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier,
+            )
+        }
     }
 }
 

@@ -8,10 +8,11 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-29（本地开发版 1.2.2.1/10041：卡片内下拉/chip 上起手左滑可正常拖动（Initial-pass 拖拽 handler 与 Main-pass 点击/长按 handler 分离）；转换按钮移至卡片右下角；标题左侧图标区分本地视频(Movie)/B站(LiveTv)/YouTube(SmartDisplay)）
-- **当前阶段**：v1.2.2 线上正式版；本地开发版 1.2.2.1 已构建校验并本地提交（未 push；线上正式版仍 1.2.2）
-- **最新本地开发版（1.2.2.1，未发版）**：
-  - `dist/RetroVid-1.2.2.1-android.apk`（sideload release，30,481,546 bytes，sha256 `b890f94d20cb922991187a5cb0a46dc53786aef0301afa49859768e554ce0f7c`）；aapt2 1.2.2.1/10041，zipalign -P16/签名通过
+- **最后更新**：2026-12-29（本地开发版 1.2.2.2/10042：B站/YouTube 标题前改用可辨识品牌图形 logo（B站粉色电视含天线双眼 / YouTube 红色圆角播放键），本地保留 Movie 中性图标；新增来源 logo 语义回归测试）
+- **当前阶段**：v1.2.2 线上正式版；本地开发版 1.2.2.2 已构建校验并本地提交（未 push；线上正式版仍 1.2.2）
+- **最新本地开发版（1.2.2.2，未发版）**：
+  - `dist/RetroVid-1.2.2.2-android.apk`（sideload release，30,482,610 bytes，sha256 `42aff3fbf2a74a3880666a5674a119cfc8cc2f3249387fb80f4d9d0de1e7de7a`）；aapt2 1.2.2.2/10042，zipalign -P16/签名通过
+  - 历史本地 1.2.2.1：`dist/RetroVid-1.2.2.1-android.apk`（30,481,546 bytes，sha256 `b890f94d…`）
 - **最终交付物（正式版 v1.2.2 已发布，仅 sideload）**：
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.2`：仅 `RetroVid-1.2.2-android.apk`（30,480,218 bytes，sha256 `01d17239cfe6b35032261167e1c25649a196c881c437ab5811a1b8d271ba3eae`）+ `SHA256SUMS.txt`；`shasum -c`、zipalign -P16、apksigner f989f7da…、aapt2 1.2.2/10040 通过；线上 API latest=1.2.2 仅 sideload asset + 三语公告；站点三语 softwareVersion=1.2.2
   - 本地构建 sideload：`dist/RetroVid-1.2.2-android.apk`（30,480,222 bytes，sha256 `fe1bdae784407d1955c32b1c6a7afb46376fe14f0fe00c782d5e2eadcc7d68fc`）；aapt2 1.2.2/10040，zipalign -P16/签名通过；`release-notes/v1.2.2.md` 三语 marker；site/CITATION 更新 1.2.2
@@ -39,7 +40,7 @@
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
   - **用户裁决（2026-12-29，硬性，同日修订）**：在用户明确要求发版之前禁止正式发版（不打 tag/推 tag、不触发 GitHub Release、不更新 site/CITATION 对外版本、不 push 发版提交）；日常只在本地编译末段 +0.0.0.1 的开发版 `sideloadRelease` APK 供验收，且**每次交付必须同步 git commit 本次改动**（本地提交，不 push/tag/发版）。发版时必须先呈报拟发版本号与发布内容（三语公告/变更摘要/门禁与 APK 校验/拟执行动作），用户明确确认后才可正式发版。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，当前线上正式版 versionName 1.2.2 / versionCode 10040；本地开发版 1.2.2.1 / 10041（下次 1.2.2.2 / 10042）；不发布 play 版本，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前线上正式版 versionName 1.2.2 / versionCode 10040；本地开发版 1.2.2.2 / 10042（下次 1.2.2.3 / 10043）；不发布 play 版本，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
@@ -350,6 +351,8 @@
 | 2026-12-29 | v1.2.2 发布验证（仅 sideload） | Release run 52507294590 success（5m42s，单包 `Build signed release APK`）、Android CI 52507288151 success、Pages 52507288021 success；Release 资产仅 `RetroVid-1.2.2-android.apk`（30,480,218 bytes sha256 `01d17239…`）+ `SHA256SUMS.txt`；下载校验 shasum -c OK、zipalign -P16、apksigner f989f7da…、aapt2 1.2.2/10040 通过；线上 API latest=1.2.2 assets 仅 `RetroVid-1.2.2-android.apk` + 三语公告；站点 en/zh/ja softwareVersion=1.2.2 | 发布完成 | 后续从 1.2.2.1/10041 起；继续不发布 play 版本 |
 
 | 2026-12-29 | 卡片手势/按钮/来源图标（本地开发版 1.2.2.1） | ① 下拉/chip 上左滑不响应：将卡片手势拆为 Initial-pass 拖拽 handler（水平超过 touchSlop 后先消费，防 OptionChip clickable 吞掉拖动）+ Main-pass 点击/长按 handler（点击详情、长按揭示保持原行为；共用 longPressedActive 防冲突）；② 转换按钮从卡片标题行右移到卡片底部操作行右侧（Queued/Failed/Cancelled 保留 Test 左/Convert 右）；③ 标题左侧来源图标区分：本地 `Icons.Outlined.Movie`、B站 `Icons.Outlined.LiveTv`、YouTube `Icons.Outlined.SmartDisplay`、其他远程 `Language`；新增仪器回归 `swipeStartingOnOptionChipStillRevealsCardActions`（起始在 Audio chip 上拖过阈值→展开→点空白收起） | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 16/16 PASSED；APK 30,481,546 bytes sha256 `b890f94d…`，zipalign -P16/签名/aapt2 1.2.2.1/10041 通过 | 交付本地 APK 给用户验收；发版需确认 |
+
+| 2026-12-29 | 来源品牌 logo（本地开发版 1.2.2.2） | JobCard 标题左侧新增 SourceLogo Canvas：Bilibili 粉色 #FB7299 圆角电视 + 双天线 + 白色双眼（contentDescription Bilibili）；YouTube 红色 #FF0033 圆角播放键 + 白色三角（contentDescription YouTube）；彩色品牌图形在明暗主题均可辨识；本地/未知远程保留 Movie/Language 中性图标；新增仪器 `sourceLogosDistinguishLocalBilibiliAndYouTube` | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED | 交付本地 APK 给用户验收 |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
