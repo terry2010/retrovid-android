@@ -71,18 +71,61 @@ object UpdateDownloader {
         dest.parentFile?.mkdirs()
         val tmp = File(dest.parentFile, dest.name + ".part")
         try {
-            val req = Request.Builder().url(url).header("User-Agent", "retrovid-android").get().build()
-            client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return DownloadResult.Failed("HTTP ${resp.code}")
-                val body = resp.body ?: return DownloadResult.Failed("empty body")
-                val total = body.contentLength().takeIf { it > 0 }
+            var existing = if (tmp.isFile) tmp.length() else 0L
+            val builder = Request.Builder().url(url).header("User-Agent", "retrovid-android").get()
+            if (existing > 0) builder.header("Range", "bytes=$existing-")
+            client.newCall(builder.build()).execute().use { resp ->
+                if (resp.code == 416 && existing > 0) {
+                    // The partial file may already be complete; otherwise discard it.
+                    val sha = sha256Hex(tmp)
+                    if (sha.equals(expectedSha256, ignoreCase = true)) {
+                        if (dest.exists()) dest.delete()
+                        if (!tmp.renameTo(dest)) {
+                            tmp.copyTo(dest, overwrite = true)
+                            tmp.delete()
+                        }
+                        return DownloadResult.Ok(dest, sha)
+                    }
+                    tmp.delete()
+                    return DownloadResult.Failed("HTTP 416")
+                }
+                var append = false
                 var downloaded = 0L
-                FileOutputStream(tmp).use { out ->
+                var total: Long? = null
+                val body =
+                    if (resp.code == 206 && existing > 0) {
+                        val range = resp.header("Content-Range")?.trim() ?: return DownloadResult.Failed("missing Content-Range")
+                        val m = Regex("^bytes\\s+(\\d+)-(\\d+)/(\\d+|\\*)$").matchEntire(range)
+                        if (m == null) {
+                            tmp.delete()
+                            return DownloadResult.Failed("invalid Content-Range")
+                        }
+                        val start = m.groupValues[1].toLongOrNull() ?: 0L
+                        if (start != existing) {
+                            tmp.delete()
+                            return DownloadResult.Failed("range mismatch")
+                        }
+                        append = true
+                        downloaded = existing
+                        total =
+                            m.groupValues[3].toLongOrNull()?.takeIf { it > 0 }
+                                ?: resp.body?.contentLength()?.takeIf { it > 0 }?.let { existing + it }
+                        resp.body ?: return DownloadResult.Failed("empty body")
+                    } else if (resp.isSuccessful) {
+                        // Fresh download (200 or server ignored our Range header): truncate partial.
+                        existing = 0L
+                        downloaded = 0L
+                        total = resp.body?.contentLength()?.takeIf { it > 0 }
+                        resp.body ?: return DownloadResult.Failed("empty body")
+                    } else {
+                        return DownloadResult.Failed("HTTP ${resp.code}")
+                    }
+                FileOutputStream(tmp, append).use { out ->
                     body.byteStream().use { input ->
                         val buf = ByteArray(64 * 1024)
                         while (true) {
                             if (cancel.get()) {
-                                tmp.delete()
+                                if (tmp.length() == 0L) tmp.delete()
                                 return DownloadResult.Cancelled
                             }
                             val n = input.read(buf)
@@ -98,7 +141,7 @@ object UpdateDownloader {
                     }
                 }
                 if (cancel.get()) {
-                    tmp.delete()
+                    if (tmp.length() == 0L) tmp.delete()
                     return DownloadResult.Cancelled
                 }
                 val sha = sha256Hex(tmp)
@@ -114,7 +157,8 @@ object UpdateDownloader {
                 return DownloadResult.Ok(dest, sha)
             }
         } catch (e: Exception) {
-            tmp.delete()
+            // Keep a non-empty .part so the next attempt can resume with HTTP Range.
+            if (tmp.isFile && tmp.length() == 0L) tmp.delete()
             return DownloadResult.Failed(e.message ?: "download failed")
         }
     }

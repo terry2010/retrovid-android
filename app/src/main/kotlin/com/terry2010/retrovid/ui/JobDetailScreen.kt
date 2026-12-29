@@ -178,6 +178,7 @@ fun JobDetailScreen(
                         modifier = Modifier.weight(1f).height(6.dp).clip(CircleShape),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        drawStopIndicator = {},
                     )
                 }
             }

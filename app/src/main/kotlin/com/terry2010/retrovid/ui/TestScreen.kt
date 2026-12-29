@@ -425,7 +425,11 @@ fun TestConversionScreen(
 
             when (val st = state) {
                 is TestUiState.Running -> {
-                    LinearProgressIndicator(progress = { st.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                    LinearProgressIndicator(
+                        progress = { st.progress.coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                        drawStopIndicator = {},
+                    )
                     Text("${(st.progress * 100).toInt()}%", style = MaterialTheme.typography.bodySmall.tabular)
                 }
                 is TestUiState.Failed -> {

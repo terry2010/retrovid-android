@@ -319,18 +319,6 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp),
             )
-            if (settings.updateSkipVersion.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Text(
-                        tr("settings_skip_version", settings.updateSkipVersion),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = {
-                        container.scope.launch { container.settingsRepo.update { it.copy(updateSkipVersion = "") } }
-                    }) { Text(tr("sub_restore_default")) }
-                }
-            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -700,6 +688,7 @@ fun UpdateDialog(
                         LinearProgressIndicator(
                             progress = { if (st.progress >= 0) st.progress else 0f },
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            drawStopIndicator = {},
                         )
                     }
                 },

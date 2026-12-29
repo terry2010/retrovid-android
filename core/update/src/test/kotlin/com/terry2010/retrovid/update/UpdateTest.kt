@@ -2,6 +2,7 @@ package com.terry2010.retrovid.update
 
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -282,6 +283,49 @@ class UpdateTest {
             assertEquals(sha, UpdateDownloader.sha256Hex(bytes))
         } finally {
             server.shutdown()
+        }
+    }
+
+    @Test
+    fun downloaderResumesInterruptedPartWithRangeAndKeepsPartialOnFailure() {
+        val server = MockWebServer()
+        server.start()
+        val dir = java.nio.file.Files.createTempDirectory("upd-resume").toFile()
+        try {
+            val bytes = ByteArray(300_000) { (it % 239).toByte() }
+            val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            val dest = File(dir, "app.apk")
+            val part = File(dir, "app.apk.part")
+
+            server.enqueue(
+                MockResponse()
+                    .setResponseCode(200)
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+                    .setBody(okio.Buffer().write(bytes)),
+            )
+            val first = UpdateDownloader.download(server.url("/apk").toString(), dest, sha, UpdateProtocol.defaultClient(), AtomicBoolean(false))
+            assertTrue("first attempt should fail mid-stream", first is DownloadResult.Failed)
+            assertFalse(dest.exists())
+            assertTrue("partial file must be kept for resume", part.isFile && part.length() > 0)
+            val have = part.length().toInt()
+            assertNull(server.takeRequest().getHeader("Range"))
+
+            server.enqueue(
+                MockResponse()
+                    .setResponseCode(206)
+                    .setHeader("Content-Range", "bytes $have-${bytes.size - 1}/${bytes.size}")
+                    .setBody(okio.Buffer().write(bytes.copyOfRange(have, bytes.size))),
+            )
+            val progress = ArrayList<Long>()
+            val second = UpdateDownloader.download(server.url("/apk").toString(), dest, sha, UpdateProtocol.defaultClient(), AtomicBoolean(false)) { d, _ -> progress.add(d) }
+            assertTrue("second attempt should succeed", second is DownloadResult.Ok)
+            assertEquals("bytes=$have-", server.takeRequest().getHeader("Range"))
+            assertArrayEquals(bytes, dest.readBytes())
+            assertFalse(part.exists())
+            assertEquals(bytes.size.toLong(), progress.last())
+        } finally {
+            server.shutdown()
+            dir.deleteRecursively()
         }
     }
 }

@@ -393,7 +393,12 @@ class AppContainer(
     private fun cleanupUpdateDir() {
         try {
             val dir = File(context.cacheDir, "update")
-            if (dir.exists()) dir.listFiles()?.forEach { it.deleteRecursively() }
+            if (!dir.exists()) return
+            dir.walkBottomUp().forEach { f ->
+                // Keep interrupted .part files so a retry can resume via HTTP Range;
+                // completed APKs are re-downloadable cache and can be cleared.
+                if (f.isFile && !f.name.endsWith(".part")) f.delete()
+            }
         } catch (_: Exception) {
         }
     }
