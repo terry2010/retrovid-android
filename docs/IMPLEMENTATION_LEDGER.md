@@ -8,9 +8,10 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-29（正式版 1.2.2/10040 准备完成：修复缺少「安装未知应用」权限时的应用内升级跳转——自动打开系统授权页、授权返回自动拉起安装确认、授权页失败回退应用详情；本地门禁+仪器+签名 APK 校验通过，待 push/tag）
-- **当前阶段**：1.2.2 正式发布准备完成（用户已确认发布；待 push main + tag v1.2.2 触发 CI/Release/Pages 并核验更新 API）
-- **最终交付物（正式版 1.2.2，发布准备完成）**：
+- **最后更新**：2026-12-29（正式版 1.2.2/10040 已发布并核验：仅发布 sideload APK；Release run 52507294590/Android CI 52507288151/Pages 52507288021 均 success；更新 API latest=1.2.2 仅含 sideload APK + 三语公告；站点三语 softwareVersion=1.2.2）
+- **当前阶段**：v1.2.2 正式发布完成（仅 sideload）；后续日常开发从 1.2.2.1 / 10041 起
+- **最终交付物（正式版 v1.2.2 已发布，仅 sideload）**：
+  - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.2`：仅 `RetroVid-1.2.2-android.apk`（30,480,218 bytes，sha256 `01d17239cfe6b35032261167e1c25649a196c881c437ab5811a1b8d271ba3eae`）+ `SHA256SUMS.txt`；`shasum -c`、zipalign -P16、apksigner f989f7da…、aapt2 1.2.2/10040 通过；线上 API latest=1.2.2 仅 sideload asset + 三语公告；站点三语 softwareVersion=1.2.2
   - 本地构建 sideload：`dist/RetroVid-1.2.2-android.apk`（30,480,222 bytes，sha256 `fe1bdae784407d1955c32b1c6a7afb46376fe14f0fe00c782d5e2eadcc7d68fc`）；aapt2 1.2.2/10040，zipalign -P16/签名通过；`release-notes/v1.2.2.md` 三语 marker；site/CITATION 更新 1.2.2
   - 历史本地开发版 1.2.1.1：`dist/RetroVid-1.2.1.1-android.apk`（30,480,226 bytes，sha256 `b9278fb0…`）
 - **最终交付物（正式版 v1.2.1 已发布，仅 sideload）**：
@@ -36,7 +37,7 @@
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
   - **用户裁决（2026-12-29，硬性，同日修订）**：在用户明确要求发版之前禁止正式发版（不打 tag/推 tag、不触发 GitHub Release、不更新 site/CITATION 对外版本、不 push 发版提交）；日常只在本地编译末段 +0.0.0.1 的开发版 `sideloadRelease` APK 供验收，且**每次交付必须同步 git commit 本次改动**（本地提交，不 push/tag/发版）。发版时必须先呈报拟发版本号与发布内容（三语公告/变更摘要/门禁与 APK 校验/拟执行动作），用户明确确认后才可正式发版。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，当前版本 versionName 1.2.2 / versionCode 10040（上一线上正式版 1.2.1 / 10038）；不发布 play 版本，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前线上正式版 versionName 1.2.2 / versionCode 10040（下次本地开发版 1.2.2.1 / 10041）；不发布 play 版本，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
@@ -343,6 +344,8 @@
 | 2026-12-29 | 修复应用内升级权限跳转（本地开发版 1.2.1.1） | 现象：升级下载校验后仅弹「打开安装权限设置」对话框，未自动进入系统升级/授权界面；修复：UpdateController 进入 NeedsPermission 时自动调用 openInstallPermissionSettings（主 Intent ACTION_MANAGE_UNKNOWN_APP_SOURCES 失败回退 ACTION_APPLICATION_DETAILS_SETTINGS）；MainActivity.onResume 调 `onAppForeground()`，检测到已授权自动 retryInstall（状态切 Installing 后拉起系统安装确认）；retryInstall 遇 NeedsPermission 同样自动打开设置页；新增 appDetailsSettingsIntent 单测断言；升至 1.2.1.1/10039 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；APK 30,480,226 bytes sha256 `b9278fb0…`，zipalign -P16/签名（f989f7da…）/aapt2 1.2.1.1/10039 通过 | 交付本地 APK 给用户真机验证首次升级授权流；发版需用户确认 |
 
 | 2026-12-29 | 发布 1.2.2 准备 | 版本 `1.2.2/10040`；新增 `release-notes/v1.2.2.md` 三语 marker + 安装说明（公告：缺少「安装未知应用」权限时自动跳转系统授权页、授权返回自动继续拉起系统安装界面）；site 三语 softwareVersion=1.2.2、CITATION 1.2.2；包含升级权限跳转修复 baacb84 | 本地 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；本地 APK 30,480,222 bytes sha256 `fe1bdae7…`，zipalign -P16/签名/aapt2 1.2.2/10040 通过 | push main + tag v1.2.2；核验 CI/Release/Pages/更新 API |
+
+| 2026-12-29 | v1.2.2 发布验证（仅 sideload） | Release run 52507294590 success（5m42s，单包 `Build signed release APK`）、Android CI 52507288151 success、Pages 52507288021 success；Release 资产仅 `RetroVid-1.2.2-android.apk`（30,480,218 bytes sha256 `01d17239…`）+ `SHA256SUMS.txt`；下载校验 shasum -c OK、zipalign -P16、apksigner f989f7da…、aapt2 1.2.2/10040 通过；线上 API latest=1.2.2 assets 仅 `RetroVid-1.2.2-android.apk` + 三语公告；站点 en/zh/ja softwareVersion=1.2.2 | 发布完成 | 后续从 1.2.2.1/10041 起；继续不发布 play 版本 |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
