@@ -270,9 +270,27 @@ class AppContainer(
     val resolvingUrl: StateFlow<Boolean> = _resolvingUrl
     private val _urlError = MutableStateFlow<String?>(null)
     val urlError: StateFlow<String?> = _urlError
+    private val _pendingSharedUrl = MutableStateFlow<String?>(null)
+    val pendingSharedUrl: StateFlow<String?> = _pendingSharedUrl
 
     fun clearUrlError() {
         _urlError.value = null
+    }
+
+    /** Shared/action-view online link to prefill the Home paste dialog. */
+    fun setPendingSharedUrl(url: String) {
+        _pendingSharedUrl.value = url
+    }
+
+    /** Parse shared text and queue a supported link for the Home paste dialog. */
+    fun handleSharedText(text: String): Boolean {
+        val url = RemoteUrls.extractSupportedVideoUrl(text) ?: return false
+        setPendingSharedUrl(url)
+        return true
+    }
+
+    fun consumePendingSharedUrl() {
+        _pendingSharedUrl.value = null
     }
 
     private val bootstrapMutex = Mutex()

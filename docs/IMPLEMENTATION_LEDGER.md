@@ -1,3 +1,5 @@
+| 2026-12-29 | 2D 检测落定 + 粘贴自动预填（本地开发版 1.1.0.1） | 根因：StereoVote.result() 对 MONO 返回 null，RemoteDetect/LocalStereoDetector 只在立体格式时写 detected3d，普通 2D 片永久停在「检测中」；新增 StereoVote.mono()/detectedFormat()（MONO 多数→FLAT_2D）；RemoteDetect 对像素三分/未决/过短/解析失败统一落定 FLAT_2D（像素证据 source=pixel，其余 source=auto）；QueueController 本地 probe 无结果也落定 FLAT_2D；HomeScreen 顶部粘贴按钮打开弹层先读剪贴板，含受支持 B站/YouTube 链接或短链自动预填，普通文本留空；UiRegressionTest 更新自动预填/短链/清空覆盖 | 全量 ktlintCheck/detekt/lint/test/:app:assembleSideloadRelease SUCCESSFUL（首次 lint FIR 工具崩溃，--no-daemon 重跑绿）；connectedSideloadDebugAndroidTest 13/13 PASSED；BV1b7UQzYEkW 实际 6 帧全 MONO → detectedFormat=FLAT_2D（临时探针已删）；APK 30,475,002 bytes sha256 c0765f8c… zipalign -P16/签名/aapt2 1.1.0.1/10031 通过 | 交付本地开发版 APK 给用户验收；未经确认不发版（AGENTS 新规则已落盘） |
+| 2026-12-29 | 卡片箭头+分享链接弹层+交付即 commit 规则（本地开发版 1.1.0.2） | 卡片格式链 `->` 文本改 `Icons.AutoMirrored.Outlined.ArrowForward`（contentDescription 三语 `to/至/→`）；`AppContainer.pendingSharedUrl` + `handleSharedText`：MainActivity 收到 B站/YouTube `ACTION_SEND`/`ACTION_VIEW` 文本链接或短链 → 切回首页并打开粘贴弹层预填，与粘贴 URL 同解析/错误流程；规则改：未经确认不发版、每次交付必须本地 git commit（不 push/tag/发版）；本次同时提交 1.1.0.1 的 2D 检测落定与剪贴板粘贴预填 | 全量 ktlintCheck/detekt/lint/test/:app:assembleSideloadRelease SUCCESSFUL；connectedSideloadDebugAndroidTest 14/14 PASSED（新增分享链接弹层测试、粘贴自动预填更新、箭头图标语义几何断言）；APK 30,475,314 bytes sha256 caf31a88… zipalign -P16/签名/aapt2 1.1.0.2/10032 通过；本地 git commit 完成 | 交付本地开发版 APK 给用户验收；后续每版交付即 commit，发版须用户确认 |
 # 开发台账（上下文压缩恢复锚点）
 
 > **每开发一步立即更新本文件**：先改「当前快照」，再往「进展流水」追加一行；长操作前写计划、完成后写结果与证据。
@@ -6,11 +8,13 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-28（1.1.0 发布与更新 API 全链成功：用户更新 VPS ZK_RETROVID_PUBLISH_TOKEN 后重跑 release workflow，日志 `✅ 安卓更新 API 已发布: {"ok":true,"latest":"1.1.0"}`；线上 `/retrovid/android/v1/check` 返回 latest 1.1.0/三语公告/APK 双资产，资产 sha256 与重新下载的 Release 资产一致）
-- **当前阶段**：v1.1.0 GitHub Release 已发布且安卓更新 API 已上线
-- **最终交付物（1.1.0 发布）**：
-  - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.1.0`（重跑后覆盖的最终资产）：`RetroVid-1.1.0-android.apk`（30,474,874 bytes，sha256 `9530bd669c5604d0156871de5d0bfb63498569aa6ccf13a55cf92bc16e9c457d`）、`RetroVid-1.1.0-play-android.apk`（sha256 `4a430981ec46a347dc32dc47d898ba60623cc196c3836803bf665fa7cf757c49`）、`SHA256SUMS.txt`；下载后 `shasum -c`、zipalign -P16、apksigner 证书 `f989f7da…`、aapt2 1.1.0/10030 全通过；线上更新 API `assets` 哈希与最终 Release 资产一致
-  - 本地 sideload：`dist/RetroVid-1.1.0-android.apk`（30,474,874 bytes，sha256 `8462072694c2e5622f7e93727b4be94217ddb824275179c75528c21e4c9ff2d1`）；`UPDATE_ENDPOINT=https://api-site.zhuikan.com/retrovid/android/v1/check`
+- **最后更新**：2026-12-29（本地开发版 1.1.0.2：卡片 `->` 改正式 ArrowForward 图标；B 站/YouTube 分享文本链接改为打开首页粘贴弹层预填（与粘贴 URL 同流程），不再静默解析；规则新增「每次交付必须同步 git commit」，交付 1.1.0.1 的 2D 检测落定与粘贴剪贴板预填一并纳入本提交）
+- **当前阶段**：1.1.0.2 本地开发版 APK 已构建校验并本地提交（不 push/不发版；线上正式版仍为 1.1.0）
+- **最终交付物（本地开发版 1.1.0.2，未发版）**：
+  - `dist/RetroVid-1.1.0.2-android.apk`（sideload release，30,475,314 bytes，sha256 `caf31a8864b1846354cbd657ab0c0930477b5ed67fbab2dcb52dbfa3d691d6ad`）；aapt2 1.1.0.2/10032，zipalign -P16/签名通过；site/CITATION 保持对外正式版 1.1.0
+  - 历史本地开发版 1.1.0.1：`dist/RetroVid-1.1.0.1-android.apk`（30,475,002 bytes，sha256 `c0765f8c9a53207bbdfaf47be14833f21276a9375c5598745ba7ec5e3a720687`）
+  - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.1.0`（线上正式版）：`RetroVid-1.1.0-android.apk`（30,474,874 bytes，sha256 `9530bd669c5604d0156871de5d0bfb63498569aa6ccf13a55cf92bc16e9c457d`）、`RetroVid-1.1.0-play-android.apk`（sha256 `4a430981ec46a347dc32dc47d898ba60623cc196c3836803bf665fa7cf757c49`）；线上更新 API latest=1.1.0
+  - 本地 sideload（1.1.0）：`dist/RetroVid-1.1.0-android.apk`（30,474,874 bytes，sha256 `8462072694c2e5622f7e93727b4be94217ddb824275179c75528c21e4c9ff2d1`）；`UPDATE_ENDPOINT=https://api-site.zhuikan.com/retrovid/android/v1/check`
   - 历史本地 1.0.1.3：`dist/RetroVid-1.0.1.3-android.apk`（30,474,814 bytes，sha256 `99d2108036fc28c03182ab37cd95034233d1ed9f7a0ceebbe3dc6e4f47aa23a8`）
   - 历史本地重设计 1.0.1.2：`dist/RetroVid-1.0.1.2-android.apk`（30,474,690 bytes，sha256 `42e513eb9e6e4b80a7f46f0f81409ed854ef6cc1f83935f814e5e13d9df4ae3c`）
   - 历史本地修复 1.0.1.1：`dist/RetroVid-1.0.1.1-android.apk`（30,466,778 bytes，sha256 `645baec896a75fbe871528055fe8f6e5e424503b4447591f848ed38e43ed9be6`，已提交推送 2b48053）
@@ -18,8 +22,9 @@
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.0.1`（run 52285139232 success 8m59s）：`RetroVid-1.0.1-android.apk`（30,476,150 bytes，sha256 `c49acbc94a77e3c6480bfc7320dee361060d28698929ef2d816e842ffb0f8f52`）、`RetroVid-1.0.1-play-android.apk`（30,473,594 bytes，sha256 `3d97ee54eff66af7f2037aeb308878bc666042ff04b6d6d70d94fc34e365efc9`）、`SHA256SUMS.txt`；下载资产校验 `shasum -a 256 -c` 通过、sideload zipalign -P16/apksigner 证书 `f989f7da…`、aapt2 1.0.1/10026 通过；CI run 52285134683 success、Pages run 52285134617 success，线上站点 `softwareVersion="1.0.1"`
   - 历史本地交付（保留核对）：1.0.0.25 `30,476,182 bytes` sha256 `6c19a4aa…`；1.0.0.24 `30,461,266 bytes` sha256 `8092e368…`（本地无 play APK）
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
+  - **用户裁决（2026-12-29，硬性，同日修订）**：在用户明确要求发版之前禁止正式发版（不打 tag/推 tag、不触发 GitHub Release、不更新 site/CITATION 对外版本、不 push 发版提交）；日常只在本地编译末段 +0.0.0.1 的开发版 `sideloadRelease` APK 供验收，且**每次交付必须同步 git commit 本次改动**（本地提交，不 push/tag/发版）。发版时必须先呈报拟发版本号与发布内容（三语公告/变更摘要/门禁与 APK 校验/拟执行动作），用户明确确认后才可正式发版。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，当前 versionName 1.1.0 / versionCode 10030（已发布 1.0.1 / 10026），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前开发版 versionName 1.1.0.2 / versionCode 10032（线上正式版 1.1.0 / 10030），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：

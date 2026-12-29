@@ -384,8 +384,13 @@ class QueueController(
                 errorCode = if (latest.errorCode == "probe_failed") null else latest.errorCode,
                 errorMessage = if (latest.errorCode == "probe_failed") null else latest.errorMessage,
             )
-        if (det != null && latest.input3dEnum == Input3DFormat.AUTO && latest.detected3d == null) {
-            updated = updated.copy(detected3d = det.format.key, detectSource = det.source)
+        if (latest.input3dEnum == Input3DFormat.AUTO && latest.detected3d == null) {
+            // Detection always reaches a terminal UI state: pixel verdict when
+            // available, otherwise conservative 2D fallback ("auto") so a normal
+            // 2D source never stays stuck on "detecting…" and downgrades 3DS SBS
+            // presets to 3DS 2D via resolvedOutput3d.
+            val resolved = det ?: DetectResult(Input3DFormat.FLAT_2D, "auto")
+            updated = updated.copy(detected3d = resolved.format.key, detectSource = resolved.source)
             updated = updated.copy(interrupted = latest.interrupted)
         }
         persist(updated)

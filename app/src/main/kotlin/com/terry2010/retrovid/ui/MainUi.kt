@@ -228,6 +228,16 @@ fun MainUi(container: AppContainer) {
         var presetsOpen by remember { mutableStateOf(false) }
         var logsOpen by remember { mutableStateOf(false) }
         var presetTick by remember { mutableStateOf(0) }
+        val pendingSharedUrl by container.pendingSharedUrl.collectAsState()
+        LaunchedEffect(pendingSharedUrl) {
+            if (pendingSharedUrl != null) {
+                tab = "home"
+                detailJobId = null
+                testJobId = null
+                presetsOpen = false
+                logsOpen = false
+            }
+        }
 
         // One-shot permission prompts.
         val notifLauncher =

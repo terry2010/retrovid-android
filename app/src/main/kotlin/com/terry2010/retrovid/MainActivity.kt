@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
-import com.terry2010.retrovid.model.RemoteUrls
 import com.terry2010.retrovid.ui.MainUi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -54,8 +53,7 @@ class MainActivity : ComponentActivity() {
                     val type = intent.type ?: ""
                     if (type.startsWith("text/")) {
                         val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
-                        val url = RemoteUrls.extractFirstUrl(text) ?: return
-                        if (RemoteUrls.isAllowed(url)) container.addUrlToQueue(url)
+                        container.handleSharedText(text)
                     } else {
                         val uri = streamUri(intent)
                         if (uri != null) container.importUris(listOf(uri))
@@ -74,9 +72,7 @@ class MainActivity : ComponentActivity() {
                     if (type.startsWith("video/")) {
                         container.importUris(listOf(data))
                     } else {
-                        val text = data.toString()
-                        val url = RemoteUrls.extractFirstUrl(text) ?: return
-                        if (RemoteUrls.isAllowed(url)) container.addUrlToQueue(url)
+                        container.handleSharedText(data.toString())
                     }
                 }
                 else -> Unit

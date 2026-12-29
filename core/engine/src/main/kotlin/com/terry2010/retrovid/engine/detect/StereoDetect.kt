@@ -633,6 +633,20 @@ class StereoVote {
         }
     }
 
+    /** Enough samples voted and MONO is the strict winner (negative stereo evidence). */
+    fun mono(): Boolean {
+        if (!sufficient()) return false
+        return counts[0] >= VOTE_MIN && counts[0] > counts[1] && counts[0] > counts[2]
+    }
+
+    /**
+     * Concrete input format for UI state: stereo format when proven, FLAT_2D when
+     * enough frames voted MONO, null when inconclusive/insufficient. Keeps
+     * [result] stereo-only for backwards compatibility while letting callers
+     * finalise normal 2D videos instead of leaving them "detecting…" forever.
+     */
+    fun detectedFormat(): Input3DFormat? = result() ?: if (mono()) Input3DFormat.FLAT_2D else null
+
     companion object {
         const val VOTE_MIN = 3
     }

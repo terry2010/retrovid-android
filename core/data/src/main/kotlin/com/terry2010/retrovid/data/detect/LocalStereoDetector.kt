@@ -65,7 +65,7 @@ class LocalStereoDetector(
             vote.add(analysis)
             if (vote.sufficient() && vote.unanimous()) break
         }
-        val fmt = vote.result() ?: return null
+        val fmt = vote.detectedFormat() ?: return null
         return DetectResult(fmt, "pixel")
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -119,10 +120,22 @@ fun HomeScreen(
     val jobs by container.queueController.jobs.collectAsState()
     val resolving by container.resolvingUrl.collectAsState()
     val urlError by container.urlError.collectAsState()
+    val pendingSharedUrl by container.pendingSharedUrl.collectAsState()
     var urlText by remember { mutableStateOf("") }
     var showUrlDialog by remember { mutableStateOf(false) }
     val revealedJobIdState = remember { mutableStateOf<Long?>(null) }
     val revealedJobId = revealedJobIdState.value
+
+    // Shared Bilibili/YouTube links from other apps open the same paste dialog
+    // prefilled, so resolution/errors match the paste-URL flow.
+    LaunchedEffect(pendingSharedUrl) {
+        val shared = pendingSharedUrl ?: return@LaunchedEffect
+        revealedJobIdState.value = null
+        container.clearUrlError()
+        container.consumePendingSharedUrl()
+        urlText = shared
+        showUrlDialog = true
+    }
 
     fun pickFiles() {
         revealedJobIdState.value = null
@@ -142,14 +155,7 @@ fun HomeScreen(
         }
     }
 
-    fun openUrlDialog() {
-        revealedJobIdState.value = null
-        container.clearUrlError()
-        urlText = ""
-        showUrlDialog = true
-    }
-
-    fun pasteFromClipboard() {
+    fun clipboardSupportedUrl(): String? {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val txt =
             cm
@@ -157,10 +163,21 @@ fun HomeScreen(
                 ?.getItemAt(0)
                 ?.coerceToText(context)
                 ?.toString()
-        if (!txt.isNullOrBlank()) {
-            val supported = RemoteUrls.extractSupportedVideoUrl(txt)
-            if (supported != null) urlText = supported
-        }
+        if (txt.isNullOrBlank()) return null
+        return RemoteUrls.extractSupportedVideoUrl(txt)
+    }
+
+    fun openUrlDialog() {
+        revealedJobIdState.value = null
+        container.clearUrlError()
+        // Top "Paste video URL" entry: if the clipboard already holds a supported
+        // Bilibili/YouTube link or short link, prefill it when the dialog opens.
+        urlText = clipboardSupportedUrl() ?: ""
+        showUrlDialog = true
+    }
+
+    fun pasteFromClipboard() {
+        clipboardSupportedUrl()?.let { urlText = it }
     }
 
     Column(
@@ -755,10 +772,11 @@ private fun JobCard(
                         }
                     },
                 )
-                Text(
-                    "->",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.outline,
+                Icon(
+                    Icons.AutoMirrored.Outlined.ArrowForward,
+                    contentDescription = tr("card_format_arrow"),
+                    tint = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.size(16.dp),
                 )
                 OptionChip(
                     text = outputFormatLabel,

@@ -455,6 +455,15 @@ class QueueControllerTest {
         }
 
     @Test
+    fun probeJobFallsBackToFlat2dWhenPixelDetectionInconclusive() =
+        runBlocking {
+            val id = enqueueProbed("inconclusive.mp4")
+            val j = job(id)
+            assertEquals("flat2d", j.detected3d)
+            assertEquals("auto", j.detectSource)
+        }
+
+    @Test
     fun flat2dInputOnSbsPresetStays2dWithoutStereoMetadata() =
         runBlocking {
             settings.update { it.copy(defaultPreset = "3ds-sbs") }

@@ -119,48 +119,54 @@ class AppLogicTest {
         assertTrue("untranslated literal keys: $missing", missing.isEmpty())
     }
 
+    private fun texturedFrame(
+        width: Int,
+        height: Int,
+        seed0: Long,
+    ): ByteArray {
+        var s = seed0
+
+        fun next(): Long {
+            s = s * 6364136223846793005L + 1442695040888963407L
+            return s ushr 33
+        }
+        var img = FloatArray(width * height) { (next() and 0xFF).toFloat() }
+        repeat(2) {
+            val n = FloatArray(width * height)
+            for (y in 0 until height) {
+                for (x in 0 until width) {
+                    var acc = 0f
+                    var c = 0
+                    for (dy in -1..1) {
+                        for (dx in -1..1) {
+                            val xx = x + dx
+                            val yy = y + dy
+                            if (xx in 0 until width && yy in 0 until height) {
+                                acc += img[yy * width + xx]
+                                c++
+                            }
+                        }
+                    }
+                    n[y * width + x] = acc / c
+                }
+            }
+            img = n
+        }
+        return ByteArray(width * height) { i -> (img[i] + ((next() % 24).toFloat() - 12f)).coerceIn(0f, 255f).toInt().toByte() }
+    }
+
+    private fun monoFrameBytes(
+        w: Int = 320,
+        h: Int = 180,
+    ): ByteArray = texturedFrame(w, h, 42L)
+
     private fun sbsFrameBytes(
         w: Int = 320,
         h: Int = 180,
         shift: Int = 4,
     ): ByteArray {
-        fun textured(
-            width: Int,
-            height: Int,
-            seed0: Long,
-        ): ByteArray {
-            var s = seed0
-
-            fun next(): Long {
-                s = s * 6364136223846793005L + 1442695040888963407L
-                return s ushr 33
-            }
-            var img = FloatArray(width * height) { (next() and 0xFF).toFloat() }
-            repeat(2) {
-                val n = FloatArray(width * height)
-                for (y in 0 until height) {
-                    for (x in 0 until width) {
-                        var acc = 0f
-                        var c = 0
-                        for (dy in -1..1) {
-                            for (dx in -1..1) {
-                                val xx = x + dx
-                                val yy = y + dy
-                                if (xx in 0 until width && yy in 0 until height) {
-                                    acc += img[yy * width + xx]
-                                    c++
-                                }
-                            }
-                        }
-                        n[y * width + x] = acc / c
-                    }
-                }
-                img = n
-            }
-            return ByteArray(width * height) { i -> (img[i] + ((next() % 24).toFloat() - 12f)).coerceIn(0f, 255f).toInt().toByte() }
-        }
         val half = w / 2
-        val base = textured(half, h, 7L)
+        val base = texturedFrame(half, h, 7L)
         val out = ByteArray(w * h)
         for (y in 0 until h) {
             for (x in 0 until half) {
@@ -259,7 +265,7 @@ class AppLogicTest {
                     }
                 val bridge = UpstreamBridge(ProxyClientFactory())
                 val loopback = LoopbackBridgeServer(bridge)
-                val frame = sbsFrameBytes()
+                var frame: ByteArray? = sbsFrameBytes()
                 val coordinator =
                     RemoteDetectCoordinator(
                         jobStore = store,
@@ -340,7 +346,52 @@ class AppLogicTest {
                 assertTrue(coordinator.detectJob(shortId))
                 val shortJob = store.get(shortId)!!
                 assertNotNull(shortJob.remoteRvJson)
-                assertNull(shortJob.detected3d)
+                assertEquals("flat2d", shortJob.detected3d)
+                assertEquals("auto", shortJob.detectSource)
+
+                // Mono frames finalise as 2D (pixel evidence) instead of staying detecting.
+                duration = 20L
+                frame = monoFrameBytes()
+                val monoId =
+                    store.insert(
+                        Job(
+                            kind = JobKind.REMOTE,
+                            displayName = "Mono",
+                            sourceKey = "bilibili:BVmono",
+                            remoteSite = "bilibili",
+                            remoteVid = "BVmono",
+                            remotePageUrl = rvEntry.url,
+                            remoteDurationSecs = 20,
+                            input3d = "auto",
+                            orderKey = 5,
+                        ),
+                    )
+                assertTrue(coordinator.detectJob(monoId))
+                val monoJob = store.get(monoId)!!
+                assertEquals("flat2d", monoJob.detected3d)
+                assertEquals("pixel", monoJob.detectSource)
+                assertEquals(Output3DFormat.MONO2D, monoJob.resolvedOutput3d(true))
+
+                // No usable frames still finalise as conservative 2D fallback ("auto").
+                frame = null
+                val fallbackId =
+                    store.insert(
+                        Job(
+                            kind = JobKind.REMOTE,
+                            displayName = "Fallback",
+                            sourceKey = "bilibili:BVfallback",
+                            remoteSite = "bilibili",
+                            remoteVid = "BVfallback",
+                            remotePageUrl = rvEntry.url,
+                            remoteDurationSecs = 20,
+                            input3d = "auto",
+                            orderKey = 6,
+                        ),
+                    )
+                assertTrue(coordinator.detectJob(fallbackId))
+                val fallbackJob = store.get(fallbackId)!!
+                assertEquals("flat2d", fallbackJob.detected3d)
+                assertEquals("auto", fallbackJob.detectSource)
 
                 // Async request path records attempted ids
                 val asyncId =

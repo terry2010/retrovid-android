@@ -349,15 +349,16 @@ class UiRegressionTest {
     }
 
     @Test
-    fun pasteDialogFiltersClipboardClearsOnReopenAndUsesSingleButtonRow() {
+    fun pasteDialogPrefillsClipboardOnOpenFiltersAndClears() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val url = "https://youtu.be/hjWq65eqlFg?si=-xIgCXvqor2vnNbh"
+        val shortUrl = "https://b23.tv/uVWAubx"
         cm.setPrimaryClip(ClipData.newPlainText("clip", "看看这个视频 $url 很好看"))
         waitForText("Paste video URL")
         rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
         waitForText("Cancel")
-        rule.onNodeWithText("Paste").performClick()
+        // Top button opening the dialog auto-prefills a supported clipboard link.
         rule.waitUntil(4_000) { rule.onAllNodesWithText(url).fetchSemanticsNodes().isNotEmpty() }
 
         val pasteBounds = rule.onNodeWithText("Paste").fetchSemanticsNode().boundsInRoot
@@ -378,20 +379,41 @@ class UiRegressionTest {
         Thread.sleep(200)
         assertTrue(rule.onAllNodesWithText("hello world not a link").fetchSemanticsNodes().isEmpty())
 
-        cm.setPrimaryClip(ClipData.newPlainText("clip", url))
+        // Explicit Paste button still accepts Bilibili short links.
+        cm.setPrimaryClip(ClipData.newPlainText("clip", shortUrl))
         rule.onNodeWithText("Paste").performClick()
-        rule.waitUntil(4_000) { rule.onAllNodesWithText(url).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(4_000) { rule.onAllNodesWithText(shortUrl).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Cancel").performClick()
         waitForNoText("Cancel")
 
-        // Reopening the dialog must not auto-fill the previously pasted URL.
+        // Reopening via the top button prefills the supported clipboard link again.
         rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
         waitForText("Paste")
-        assertTrue(
-            "reopened dialog must start empty",
-            rule.onAllNodesWithText(url).fetchSemanticsNodes().isEmpty(),
-        )
+        rule.waitUntil(4_000) { rule.onAllNodesWithText(shortUrl).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Cancel").performClick()
+        waitForNoText("Cancel")
+
+        // Plain clipboard text leaves the reopened input empty.
+        cm.setPrimaryClip(ClipData.newPlainText("clip", "no link in clipboard"))
+        rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
+        waitForText("Paste")
+        Thread.sleep(200)
+        assertTrue(rule.onAllNodesWithText(shortUrl).fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("no link in clipboard").fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithText("Cancel").performClick()
+    }
+
+    @Test
+    fun sharedVideoLinkOpensPasteDialogPrefilled() {
+        waitForText("Paste video URL")
+        val shared = "【苹果的折叠屏】 https://b23.tv/uVWAubx"
+        rule.runOnUiThread { container.handleSharedText(shared) }
+        waitForText("Paste")
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText("https://b23.tv/uVWAubx").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Cancel").performClick()
+        waitForNoText("Cancel")
     }
 
     @Test
@@ -408,7 +430,7 @@ class UiRegressionTest {
         waitForText("Auto (3D SBS)")
         // Card layout regression: source -> target stay on one row; audio/subtitle on next row.
         val inBounds = rule.onAllNodesWithText("Auto (3D SBS)").onFirst().fetchSemanticsNode().boundsInRoot
-        val arrowBounds = rule.onAllNodesWithText("->").onFirst().fetchSemanticsNode().boundsInRoot
+        val arrowBounds = rule.onAllNodes(hasContentDescription("to")).onFirst().fetchSemanticsNode().boundsInRoot
         val outBounds = rule.onAllNodesWithText("3DS SBS").onFirst().fetchSemanticsNode().boundsInRoot
         assertTrue("source/target chips must share one row", abs(inBounds.center.y - outBounds.center.y) < 8f)
         assertTrue("source/target chips must not overlap", inBounds.right <= outBounds.left + 1f)

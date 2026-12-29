@@ -371,6 +371,16 @@ class DataSupportTest {
             assertEquals("/in.mp4", spec.args[5])
             assertEquals(mapOf("K" to "V"), spec.env)
 
+            // Mono frames vote FLAT_2D with pixel source (normal 2D source resolves).
+            val mono = texturedBase(320, 180, 42L)
+            val monoFrames = ArrayDeque<CaptureBytesResult>()
+            repeat(3) { monoFrames.add(CaptureBytesResult(0, mono, "")) }
+            sup.handler = { if (monoFrames.isEmpty()) CaptureBytesResult(1, ByteArray(0), "") else monoFrames.removeFirst() }
+            val monoRes = detector.detect("plain.mp4", eligible, "/in.mp4")
+            assertNotNull(monoRes)
+            assertEquals(Input3DFormat.FLAT_2D, monoRes!!.format)
+            assertEquals("pixel", monoRes.source)
+
             // All captures unusable -> null result, and client gets no bogus format.
             val badSup = FakeBytesSup()
             val nullable = LocalStereoDetector(badSup, "/ffmpeg", emptyMap()).detect("plain.mp4", eligible, "/in.mp4")

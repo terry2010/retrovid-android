@@ -191,7 +191,7 @@
 
 ## 8. Intent 接收、分享与通知动作
 
-- `MainActivity` `launchMode="singleTop"`；`onNewIntent` 处理：`ACTION_SEND`（`EXTRA_TEXT` 在线 URL → URL 入队；`EXTRA_STREAM` 视频/字幕 → 入队）、`ACTION_SEND_MULTIPLE`（多个流）、`ACTION_VIEW`（`video/*`/`text/plain` URL）。
+- `MainActivity` `launchMode="singleTop"`；`onNewIntent` 处理：`ACTION_SEND` 文本中的受支持 B 站/YouTube 链接或短链（`RemoteUrls.extractSupportedVideoUrl`）→ 写入 `pendingSharedUrl`，切回首页并打开「粘贴视频网址」弹层预填，与粘贴 URL 同一解析/错误/确认流程（不静默后台解析）；`EXTRA_STREAM` 视频/字幕 → 直接入队、`ACTION_SEND_MULTIPLE`（多个流）、`ACTION_VIEW`（`video/*` 文件入队 / `text/plain` URL 同样进粘贴弹层）。
   - 流 URI 读取：立即复制到 inbox（带临时读授权 `FLAG_GRANT_READ_URI_PERMISSION` 在 Intent 内有效）；大批量在协程；复制中 UI 显示入队占位/进度通知（大文件）。类型按 `contentResolver.getType(uri)` + 显示名后缀判定：字幕文件→作为字幕附加到本次视频（或提示选择目标）；视频→Job。
   - `EXTRA_TEXT` 仅当地址能解析为白名单站点 URL 才入队；非 URL 文本忽略/提示。
 - Manifest intent-filter（MainActivity）：`VIEW`（`content`/`file` scheme；`video/*`；`text/plain` 可选——只处理白名单 URL，不处理任意文本）、`SEND`（`video/*`、`text/plain`、`application/octet-stream`? 保守：`video/*` + `text/plain`）、`SEND_MULTIPLE`（`video/*` 或 `*/*`? 保守 `video/*` + 文档选择兜底）。不抢默认打开所有文件（避免系统「打开方式」噪音）。

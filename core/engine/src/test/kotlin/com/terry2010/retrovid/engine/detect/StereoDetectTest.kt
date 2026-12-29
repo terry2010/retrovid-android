@@ -159,6 +159,7 @@ class StereoDetectTest {
         vote.add(sbsFrameAnalysis)
         assertFalse(vote.sufficient())
         assertNull(vote.result())
+        assertNull(vote.detectedFormat())
         vote.add(sbsFrameAnalysis)
         assertTrue(vote.sufficient())
         assertTrue(vote.unanimous())
@@ -170,6 +171,8 @@ class StereoDetectTest {
         repeat(4) { monoVote.add(monoAnalysis) }
         assertTrue(monoVote.sufficient())
         assertNull("mono result is null (undetected)", monoVote.result())
+        assertTrue(monoVote.mono())
+        assertEquals(Input3DFormat.FLAT_2D, monoVote.detectedFormat())
     }
 
     @Test

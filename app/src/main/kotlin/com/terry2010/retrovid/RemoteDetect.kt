@@ -239,6 +239,19 @@ class RemoteDetectCoordinator(
         }
     }
 
+    /** Persist a terminal Auto-detection result; never overwrite manual input. */
+    private suspend fun finalizeDetection(
+        jobId: Long,
+        format: Input3DFormat,
+        source: String,
+    ): Boolean {
+        val fresh = jobStore.get(jobId) ?: return false
+        if (fresh.input3dEnum != Input3DFormat.AUTO || fresh.detected3d != null) return false
+        jobStore.update(fresh.copy(detected3d = format.key, detectSource = source))
+        notifyUpdated()
+        return true
+    }
+
     private suspend fun detectJobInternal(
         jobId: Long,
         force: Boolean = false,
@@ -255,14 +268,20 @@ class RemoteDetectCoordinator(
             if (!force && preResolved != null) {
                 preResolved
             } else {
-                val resolver = resolverProvider() ?: return false
+                val resolver = resolverProvider()
+                if (resolver == null) {
+                    if (needDetect) finalizeDetection(jobId, Input3DFormat.FLAT_2D, "auto")
+                    return false
+                }
                 try {
                     resolver.resolve(remoteUrl)
                 } catch (e: RemoteException) {
                     log.warn("remote-detect", "resolve job=$jobId failed: ${e.kind.code}")
+                    if (needDetect) finalizeDetection(jobId, Input3DFormat.FLAT_2D, "auto")
                     return false
                 } catch (e: Exception) {
                     log.warn("remote-detect", "resolve job=$jobId failed: ${e.message}")
+                    if (needDetect) finalizeDetection(jobId, Input3DFormat.FLAT_2D, "auto")
                     return false
                 }
             }
@@ -287,7 +306,10 @@ class RemoteDetectCoordinator(
                 .toDouble()
                 .takeIf { it > 0 }
                 ?: job.remoteDurationSecs?.toDouble() ?: 0.0
-        if (!DetectPolicy.remoteEligible(duration)) return true
+        if (!DetectPolicy.remoteEligible(duration)) {
+            finalizeDetection(jobId, Input3DFormat.FLAT_2D, "auto")
+            return true
+        }
 
         val settings = settingsProvider()
         val site = rv.entry.site
@@ -298,31 +320,32 @@ class RemoteDetectCoordinator(
             val port = loopback.start()
             val localUrl = loopback.url(key)
             val vote = StereoVote()
-            for (t in DetectPolicy.sampleTimes(duration)) {
-                val gray =
-                    if (frameExtractor != null) {
-                        frameExtractor(localUrl, t, env)
-                    } else {
-                        extractFrame(localUrl, t)
-                    } ?: continue
-                val w = 320
-                val h = gray.size / w
-                if (h < 4 || h * w != gray.size) continue
-                val analysis = StereoDetect.analyzeFrame(gray, w, h)
-                vote.add(analysis)
-                if (vote.sufficient() && vote.unanimous()) break
-            }
-            val fmt = vote.result()
-            if (fmt != null) {
-                val fresh = jobStore.get(jobId) ?: return true
-                // Manual selection always wins; only write while still Auto and undetected.
-                if (fresh.input3dEnum == Input3DFormat.AUTO &&
-                    fresh.detected3d == null &&
-                    fmt in setOf(Input3DFormat.SBS, Input3DFormat.SBS_HALF, Input3DFormat.OU, Input3DFormat.OU_HALF)
-                ) {
-                    jobStore.update(fresh.copy(detected3d = fmt.key, detectSource = "pixel"))
-                    notifyUpdated()
+            try {
+                for (t in DetectPolicy.sampleTimes(duration)) {
+                    val gray =
+                        if (frameExtractor != null) {
+                            frameExtractor(localUrl, t, env)
+                        } else {
+                            extractFrame(localUrl, t)
+                        } ?: continue
+                    val w = 320
+                    val h = gray.size / w
+                    if (h < 4 || h * w != gray.size) continue
+                    val analysis = StereoDetect.analyzeFrame(gray, w, h)
+                    vote.add(analysis)
+                    if (vote.sufficient() && vote.unanimous()) break
                 }
+            } catch (e: Exception) {
+                log.warn("remote-detect", "frame sampling job=$jobId failed: ${e.message}")
+            }
+            val detected = vote.detectedFormat()
+            if (detected != null) {
+                // Stereo formats or pixel-confirmed mono (FLAT_2D) both carry pixel evidence.
+                finalizeDetection(jobId, detected, "pixel")
+            } else {
+                // Inconclusive / no usable frames: conservative 2D fallback so the
+                // card never stays on "detecting…" and 3DS SBS degrades to 3DS 2D.
+                finalizeDetection(jobId, Input3DFormat.FLAT_2D, "auto")
             }
             return true
         } finally {

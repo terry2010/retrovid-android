@@ -67,6 +67,7 @@ object I18n {
             "demo_badge" to I18nEntry("DEMO", "试转", "DEMO"),
             "remaining" to I18nEntry("Remaining ~{}", "剩余 ~{}", "残り ~{}"),
             "card_format_chain" to I18nEntry("{} -> {}", "{} -> {}", "{} -> {}"),
+            "card_format_arrow" to I18nEntry("to", "至", "→"),
             "clear_input" to I18nEntry("Clear", "清空", "クリア"),
             "card_audio" to I18nEntry("Audio: {}", "音频：{}", "音声：{}"),
             "card_subtitle" to I18nEntry("Subtitles: {}", "字幕：{}", "字幕：{}"),
