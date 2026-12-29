@@ -103,6 +103,11 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric boots the real AppContainer in StreamLifecycleTest; never
+            // let unit tests send real update-check traffic to production stats.
+            it.systemProperty("retrovid.disableUpdateCheck", "true")
+        }
     }
 }
 

@@ -376,10 +376,14 @@ class AppContainer(
             registerNetworkCallback()
             _latestCrash.value = listCrashFiles().firstOrNull()
             // Automatic update check (once per UTC day, silent on failure).
-            scope.launch {
-                try {
-                    updateController.maybeAutoCheckOnStart()
-                } catch (_: Exception) {
+            // Unit tests boot this container under Robolectric with a fresh
+            // install id per test; keep their traffic out of production stats.
+            if (System.getProperty("retrovid.disableUpdateCheck") != "true") {
+                scope.launch {
+                    try {
+                        updateController.maybeAutoCheckOnStart()
+                    } catch (_: Exception) {
+                    }
                 }
             }
             bootstrapped = true
