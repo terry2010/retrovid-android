@@ -8,10 +8,11 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-29（本地开发版 1.2.0.1/10037：实现 Android Auto Backup 仅备份 install_id 文件，重装走系统云备份恢复后 UUID 不变；用户 SQL 实证 1.1.0.x/1.2.0 大量记录来自本机测试/CI 测试（222.129.35.212 与 GCP runner IP），真实设备仅 120.84.9.75 同一 iid 出现 1.1.0.1→1.1.0.3）
-- **当前阶段**：v1.2.0 已发布；本地开发版 1.2.0.1 已构建校验并本地提交（未 push；线上正式版仍 1.2.0，site/CITATION 保持 1.2.0）
-- **最新本地开发版（1.2.0.1，未发版）**：
-  - `dist/RetroVid-1.2.0.1-android.apk`（sideload release，30,479,522 bytes，sha256 `e20fd8742973868691106fe1ba05af0b2c50e53178f65af1dcb7c48bcd9e0ebb`）；aapt2 1.2.0.1/10037，zipalign -P16/签名通过；manifest allowBackup=true + fullBackupContent/dataExtractionRules 仅备份 install_id.txt（device-transfer 全排除）
+- **最后更新**：2026-12-29（正式版 1.2.1/10038 准备完成：按用户指定公告「修复特定情况无法正常升级的问题」；包含 Auto Backup 重装 UUID 恢复与测试统计污染修复；本地门禁+仪器+签名 APK 校验通过，待 push/tag）
+- **当前阶段**：1.2.1 正式发布准备完成（用户已要求发布；待 push main + tag v1.2.1 触发 CI/Release/Pages 并核验更新 API）
+- **最终交付物（正式版 1.2.1，发布准备完成）**：
+  - 本地构建 sideload：`dist/RetroVid-1.2.1-android.apk`（30,479,482 bytes，sha256 `3b147a460bcac25d3917646d68c40a3f39f54e2358c412c7ad7f69db436dd74e`）；aapt2 1.2.1/10038，zipalign -P16/签名通过；manifest allowBackup=true + fullBackupContent/dataExtractionRules 仅备份 install_id.txt（device-transfer 全排除）；`release-notes/v1.2.1.md` 三语 marker（公告：修复特定情况无法正常升级的问题）；site/CITATION 已更新 1.2.1
+  - 历史本地开发版 1.2.0.1：`dist/RetroVid-1.2.0.1-android.apk`（30,479,522 bytes，sha256 `e20fd874…`）
 - **最终交付物（正式版 v1.2.0 已发布）**：
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.0`：`RetroVid-1.2.0-android.apk`（30,477,386 bytes，sha256 `f536cf7c83f7ab3ee08ea3338387c64622e1ea41587e125d29a05860cf61a56c`）、`RetroVid-1.2.0-play-android.apk`（30,475,190 bytes，sha256 `536fa2177737cf2a893357c615a27a4cd27907b63ce93d7673aa2f119df893ea`）、`SHA256SUMS.txt`；下载校验 shasum -c OK、zipalign -P16/签名 f989f7da…/aapt2 1.2.0/10036 通过；线上更新 API latest=1.2.0（notes_i18n en/zh/ja + 两 APK 资产）；站点三语 softwareVersion=1.2.0
   - 本地构建 sideload：`dist/RetroVid-1.2.0-android.apk`（30,477,250 bytes，sha256 `35c52b761bf465400d7f6b1d3b9cc9daffbeca2aa9820265d473670345b0ef03`）；aapt2 1.2.0/10036，zipalign -P16/签名通过；`release-notes/v1.2.0.md` 三语 marker；site/CITATION 已更新 1.2.0
@@ -31,7 +32,7 @@
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
   - **用户裁决（2026-12-29，硬性，同日修订）**：在用户明确要求发版之前禁止正式发版（不打 tag/推 tag、不触发 GitHub Release、不更新 site/CITATION 对外版本、不 push 发版提交）；日常只在本地编译末段 +0.0.0.1 的开发版 `sideloadRelease` APK 供验收，且**每次交付必须同步 git commit 本次改动**（本地提交，不 push/tag/发版）。发版时必须先呈报拟发版本号与发布内容（三语公告/变更摘要/门禁与 APK 校验/拟执行动作），用户明确确认后才可正式发版。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，当前线上正式版 versionName 1.2.0 / versionCode 10036（下次本地开发版 1.2.0.1 / 10037），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前版本 versionName 1.2.1 / versionCode 10038（上一线上正式版 1.2.0 / 10036），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
@@ -330,6 +331,8 @@
 | 2026-12-29 | 修复测试污染生产统计（test-only + 保护闸） | 根因：JVM 单元测试 `StreamLifecycleTest` 使用 `@Config(application = RetroVidApp::class)` 启动真实 AppContainer，boot 时自动调用生产更新检查端点；Robolectric 每测试新建 App 数据生成新 UUID iid，`./gradlew test` 4 变体 × 4 测试最多产生 16 条“新装”上报，导致 zhuikan-stats 出现 1.1.0.1–1.1.0.5 等未发布版本的虚假安装统计；修复：`app/build.gradle.kts` 的 `testOptions.unitTests.all` 注入 `-Dretrovid.disableUpdateCheck=true`，`AppContainer` boot 自动检查前检查该属性并跳过；全量门禁+test 复跑 SUCCESSFUL | 阻断单元测试对生产统计的上报 | 待用户核对服务器 `retrovid_android_checks` 当日 ip/ua 进一步实证 |
 | 2026-12-29 | 统计异常实证核对（用户服务器 SQL） | 用户提供 `retrovid_android_checks` 当日行：1.1.0.1–1.1.0.5 全部来自本机 IP 222.129.35.212 且时间成批（00:27/12:18/12:59/13:19/13:35 对应本地门禁 test 变体×StreamLifecycleTest 启动真实 AppContainer）；1.2.0 本地 18:03/18:04 来自同 IP，18:08 批量来自 4.242.198.76 / 3.42.157.94（GitHub Actions runner）；真实手机仅 120.84.9.75 的 iid `363aaf31-58ed-4040-a02d-0c530eb14d46` 在 1.1.0.1/1.1.0.3 各一次 | 确认 51 新装=测试污染；非真实下载 | 后续修复 push 后不再产生 |
 | 2026-12-29 | 重装保持 UUID：Android Auto Backup（本地开发版 1.2.0.1） | 用户选择 Auto Backup 方案；`SettingsRepository` 新增专用 `files/install_id.txt`（create 绑 context filesDir；forFile 用同目录兄弟文件），ensureInstallId 迁移旧 DataStore installId 到文件、load/save/update 合并文件、reset 同步文件；manifest `allowBackup=true` + `fullBackupContent=@xml/backup_rules` + `dataExtractionRules=@xml/data_extraction_rules`：cloud-backup 仅 include domain=file path=install_id.txt，device-transfer 全排除；新增单测 installIdSurvivesSettingsLossViaDedicatedBackupFile；docs/04/09 同步 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；APK 30,479,522 bytes sha256 `e20fd874…`，aapt2 1.2.0.1/10037 + manifest allowBackup/rules 校验通过 | 交付本地开发版验收；提醒 Auto Backup 依赖用户系统云备份且需先运行过新版让旧 iid 迁移进文件 |
+| 2026-12-29 | 发布 1.2.1 准备（用户指定公告：修复特定情况无法正常升级的问题） | 版本 `1.2.1/10038`；新增 `release-notes/v1.2.1.md` 三语 marker + 安装说明（公告：修复特定情况无法正常升级的问题）；更新 site 三语 `softwareVersion=1.2.1` 与 `CITATION.cff version=1.2.1`；包含 Auto Backup 重装 UUID 恢复与测试统计污染修复 | 本地 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；本地 APK 30,479,482 bytes sha256 `3b147a46…`，zipalign -P16/签名（f989f7da…）/aapt2 1.2.1/10038 通过 | push main + tag v1.2.1；核验 CI/Release/Pages/更新 API |
+
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。
