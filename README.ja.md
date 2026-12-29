@@ -47,7 +47,7 @@
 2. Android でブラウザ/ファイルマネージャーに「不明なアプリのインストール」を許可し、APK を開いてインストール。
 3. **Android 8.0+（API 26+）、arm64-v8a 専用**。各リリースに SHA-256 チェックサムを添付します。
 
-> `play` フレーバー（自動更新なし / `REQUEST_INSTALL_PACKAGES` なし）も CI でビルドされます。sideload APK は設定からアップデート確認に対応します。
+> GitHub Releases では自動更新対応の sideload APK のみを公開し、Play 版は公開しません。sideload APK は設定からアップデート確認に対応します。
 
 ## クイックスタート
 

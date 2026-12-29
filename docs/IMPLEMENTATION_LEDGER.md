@@ -8,8 +8,8 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-29（正式版 1.2.1/10038 准备完成：按用户指定公告「修复特定情况无法正常升级的问题」；包含 Auto Backup 重装 UUID 恢复与测试统计污染修复；本地门禁+仪器+签名 APK 校验通过，待 push/tag）
-- **当前阶段**：1.2.1 正式发布准备完成（用户已要求发布；待 push main + tag v1.2.1 触发 CI/Release/Pages 并核验更新 API）
+- **最后更新**：2026-12-29（正式版 1.2.1/10038：用户裁决「从现在开始不发布 play 版本」——Release workflow 只构建/发布 sideload APK，README 三语/发布安装说明/脚本同步；v1.2.1 首次 Release run 在发布前手动取消并重打 tag 以应用新 workflow）
+- **当前阶段**：1.2.1 正式发布重触发中（no-play workflow；待 Release/CI/Pages 完成并核验更新 API）
 - **最终交付物（正式版 1.2.1，发布准备完成）**：
   - 本地构建 sideload：`dist/RetroVid-1.2.1-android.apk`（30,479,482 bytes，sha256 `3b147a460bcac25d3917646d68c40a3f39f54e2358c412c7ad7f69db436dd74e`）；aapt2 1.2.1/10038，zipalign -P16/签名通过；manifest allowBackup=true + fullBackupContent/dataExtractionRules 仅备份 install_id.txt（device-transfer 全排除）；`release-notes/v1.2.1.md` 三语 marker（公告：修复特定情况无法正常升级的问题）；site/CITATION 已更新 1.2.1
   - 历史本地开发版 1.2.0.1：`dist/RetroVid-1.2.0.1-android.apk`（30,479,522 bytes，sha256 `e20fd874…`）
@@ -333,6 +333,7 @@
 | 2026-12-29 | 重装保持 UUID：Android Auto Backup（本地开发版 1.2.0.1） | 用户选择 Auto Backup 方案；`SettingsRepository` 新增专用 `files/install_id.txt`（create 绑 context filesDir；forFile 用同目录兄弟文件），ensureInstallId 迁移旧 DataStore installId 到文件、load/save/update 合并文件、reset 同步文件；manifest `allowBackup=true` + `fullBackupContent=@xml/backup_rules` + `dataExtractionRules=@xml/data_extraction_rules`：cloud-backup 仅 include domain=file path=install_id.txt，device-transfer 全排除；新增单测 installIdSurvivesSettingsLossViaDedicatedBackupFile；docs/04/09 同步 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；APK 30,479,522 bytes sha256 `e20fd874…`，aapt2 1.2.0.1/10037 + manifest allowBackup/rules 校验通过 | 交付本地开发版验收；提醒 Auto Backup 依赖用户系统云备份且需先运行过新版让旧 iid 迁移进文件 |
 | 2026-12-29 | 发布 1.2.1 准备（用户指定公告：修复特定情况无法正常升级的问题） | 版本 `1.2.1/10038`；新增 `release-notes/v1.2.1.md` 三语 marker + 安装说明（公告：修复特定情况无法正常升级的问题）；更新 site 三语 `softwareVersion=1.2.1` 与 `CITATION.cff version=1.2.1`；包含 Auto Backup 重装 UUID 恢复与测试统计污染修复 | 本地 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；本地 APK 30,479,482 bytes sha256 `3b147a46…`，zipalign -P16/签名（f989f7da…）/aapt2 1.2.1/10038 通过 | push main + tag v1.2.1；核验 CI/Release/Pages/更新 API |
 
+| 2026-12-29 | 用户裁决：从现在起不发布 play 版本 | Release workflow 删除 `:app:assemblePlayRelease` 与 play 资产拷贝/校验（只构建并发布 `RetroVid-<ver>-android.apk` + `SHA256SUMS.txt`）；`scripts/publish_update_api.sh` 注释更新；README en/zh/ja 去掉 play 构建说明改为仅发布 sideload APK；release-notes/v1.2.1.md 安装说明去掉 play；docs/09 同步；AGENTS 规则更新；v1.2.1 首次 Release run 52503963294 在 publish 前取消（未产生 GitHub Release/API 变更），随后重打 tag v1.2.1 到新提交再触发 | 本地 diff 确认 workflow 仅剩 `assembleSideloadRelease`；待新 Release run 核验资产仅 sideload | 后续版本持续不发布 play 版本 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。

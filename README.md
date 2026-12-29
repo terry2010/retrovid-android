@@ -60,7 +60,7 @@ English · [简体中文](https://github.com/terry2010/retrovid-android/blob/mai
 2. On Android, allow installing unknown apps for your browser/file manager, then open the APK.
 3. Android 8.0+ (API 26+), **arm64-v8a** only. Release APKs are built and signed by GitHub Actions; SHA-256 checksums are published with every release.
 
-> The `play` flavor (no self-update / no `REQUEST_INSTALL_PACKAGES`) is also built in CI for store-style distribution. The sideload APK supports optional in-app update checks.
+> Only the self-updating sideload APK is published in GitHub Releases; there is no Play Store build. The sideload APK supports optional in-app update checks.
 
 ## Quick start
 

@@ -36,7 +36,7 @@
 <!-- 仅运行期需要（保活） -->
 <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-<!-- 自更新安装（sideload flavor 才声明；play flavor 用 manifest placeholder 移除） -->
+<!-- 自更新安装（仅发布 sideload flavor；play flavor 已停止发布） -->
 <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
 <!-- 运行时权限：仅通知（API 33+ 请求） -->

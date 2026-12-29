@@ -47,7 +47,7 @@
 2. 在 Android 上允许浏览器/文件管理器“安装未知应用”，然后打开 APK 安装。
 3. 要求 **Android 8.0+（API 26+）、arm64-v8a**；每个 release 同时发布 SHA-256 校验文件。
 
-> `play` flavor（关闭自升级 / 无 `REQUEST_INSTALL_PACKAGES`）也会在 CI 中构建；sideload APK 支持应用内检查更新。
+> GitHub Releases 仅发布支持自更新的 sideload APK，不再发布 Play 版本；sideload APK 支持应用内检查更新。
 
 ## 快速上手
 

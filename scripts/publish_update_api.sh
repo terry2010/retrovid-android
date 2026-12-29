@@ -12,7 +12,7 @@ VERSION="${TAG#v}"
 
 [ -n "${PUSH_TOKEN:-}" ] || { echo "PUSH_TOKEN 未配置——跳过（不阻塞发布）"; exit 0; }
 
-# 资产 sha256 汇总（只收 APK；sideload + play 都上行，由客户端过滤 play 变体）
+# 资产 sha256 汇总（只收 APK；发布资产仅 sideload 自更新包）
 assets_json=$(python3 - "$DIST" << 'PYEOF'
 import hashlib, json, os, sys
 out = {}
