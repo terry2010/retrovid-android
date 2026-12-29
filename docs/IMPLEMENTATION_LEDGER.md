@@ -8,9 +8,10 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-29（正式版 1.2.0/10036 准备完成：汇总 1.1.0.1–1.1.0.5 的界面美化与测试问题修复（2D 检测落定、粘贴/分享预填、矢量格式箭头、stringers 风格 UI 整理、左滑抖动/重影修复）；本地全门禁+仪器+签名 APK 校验通过，待 push/tag 触发 Release/CI/Pages 与更新 API）
-- **当前阶段**：1.2.0 正式发布准备完成（已获用户明确批准发布 1.2.0；待 push main + tag v1.2.0 触发 CI/Release/Pages 并核验更新 API）
-- **最终交付物（正式版 1.2.0，发布准备完成）**：
+- **最后更新**：2026-12-29（正式版 1.2.0/10036 已发布并核验：GitHub Release v1.2.0/CI/Pages 全绿，线上更新 API 返回 latest=1.2.0 + 三语公告 + 双 APK 资产；同时修复 JVM 单元测试启动真实 AppContainer 自动更新检查污染生产统计的问题）
+- **当前阶段**：v1.2.0 正式发布完成；后续日常开发从 `1.2.0.1 / 10037` 起递增
+- **最终交付物（正式版 v1.2.0 已发布）**：
+  - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.0`：`RetroVid-1.2.0-android.apk`（30,477,386 bytes，sha256 `f536cf7c83f7ab3ee08ea3338387c64622e1ea41587e125d29a05860cf61a56c`）、`RetroVid-1.2.0-play-android.apk`（30,475,190 bytes，sha256 `536fa2177737cf2a893357c615a27a4cd27907b63ce93d7673aa2f119df893ea`）、`SHA256SUMS.txt`；下载校验 shasum -c OK、zipalign -P16/签名 f989f7da…/aapt2 1.2.0/10036 通过；线上更新 API latest=1.2.0（notes_i18n en/zh/ja + 两 APK 资产）；站点三语 softwareVersion=1.2.0
   - 本地构建 sideload：`dist/RetroVid-1.2.0-android.apk`（30,477,250 bytes，sha256 `35c52b761bf465400d7f6b1d3b9cc9daffbeca2aa9820265d473670345b0ef03`）；aapt2 1.2.0/10036，zipalign -P16/签名通过；`release-notes/v1.2.0.md` 三语 marker；site/CITATION 已更新 1.2.0
   - 历史本地开发版 1.1.0.5：`dist/RetroVid-1.1.0.5-android.apk`（30,477,342 bytes，sha256 `b3f2b9b2…`）
   - 历史本地开发版 1.1.0.4：`dist/RetroVid-1.1.0.4-android.apk`（30,476,970 bytes，sha256 `0f6a3fc9…`）
@@ -28,7 +29,7 @@
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
   - **用户裁决（2026-12-29，硬性，同日修订）**：在用户明确要求发版之前禁止正式发版（不打 tag/推 tag、不触发 GitHub Release、不更新 site/CITATION 对外版本、不 push 发版提交）；日常只在本地编译末段 +0.0.0.1 的开发版 `sideloadRelease` APK 供验收，且**每次交付必须同步 git commit 本次改动**（本地提交，不 push/tag/发版）。发版时必须先呈报拟发版本号与发布内容（三语公告/变更摘要/门禁与 APK 校验/拟执行动作），用户明确确认后才可正式发版。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，当前版本 versionName 1.2.0 / versionCode 10036（上一线上正式版 1.1.0 / 10030），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前线上正式版 versionName 1.2.0 / versionCode 10036（下次本地开发版 1.2.0.1 / 10037），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
@@ -323,6 +324,8 @@
 
 | 2026-12-29 | 发布 1.2.0 准备（用户明确批准） | 版本 `1.2.0/10036`；新增 `release-notes/v1.2.0.md` 三语 announcement marker/安装说明（内容：美化 App 界面 + 修复测试中发现的问题）；更新 `site/` 三语 JSON-LD `softwareVersion=1.2.0` 与 `CITATION.cff version=1.2.0`；汇总 1.1.0.1–1.1.0.5 变更（2D 检测落定、粘贴/分享链接预填、矢量格式箭头、stringers 风格 UI 整理、左滑抖动/重影修复） | 本地 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；本地 APK 30,477,250 bytes sha256 `35c52b76…`，zipalign -P16/签名（f989f7da…）/aapt2 1.2.0/10036 通过 | 本地 commit → push main + tag v1.2.0；核验 CI/Release/Pages/更新 API |
 
+| 2026-12-29 | 发布 v1.2.0 并核验 | push main `1bb617b` + tag `v1.2.0`；Android CI run 52497393994 success、Pages run 52497394077 success、Release run 52497400768 success（7m57s）；Release 资产 `RetroVid-1.2.0-android.apk` 30,477,386 bytes sha256 `f536cf7c…` / play 30,475,190 bytes sha256 `536fa217…`，下载 `shasum -c`、zipalign -P16、apksigner（f989f7da…）、aapt2 1.2.0/10036 全通过；线上 `/retrovid/android/v1/check` latest=1.2.0 + 三语 notes_i18n + 两 APK 资产；站点 en/zh/ja softwareVersion=1.2.0 | 发布完成 | 后续从 1.2.0.1 / 10037 起 |
+| 2026-12-29 | 修复测试污染生产统计（test-only + 保护闸） | 根因：JVM 单元测试 `StreamLifecycleTest` 使用 `@Config(application = RetroVidApp::class)` 启动真实 AppContainer，boot 时自动调用生产更新检查端点；Robolectric 每测试新建 App 数据生成新 UUID iid，`./gradlew test` 4 变体 × 4 测试最多产生 16 条“新装”上报，导致 zhuikan-stats 出现 1.1.0.1–1.1.0.5 等未发布版本的虚假安装统计；修复：`app/build.gradle.kts` 的 `testOptions.unitTests.all` 注入 `-Dretrovid.disableUpdateCheck=true`，`AppContainer` boot 自动检查前检查该属性并跳过；全量门禁+test 复跑 SUCCESSFUL | 阻断单元测试对生产统计的上报 | 待用户核对服务器 `retrovid_android_checks` 当日 ip/ua 进一步实证 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。
