@@ -8,10 +8,11 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-29（本地开发版 1.1.0.3：按 stringers craft-floor/Linear/Letterboxd/Criterion 原则完成界面整理——安静分区标题+发丝线、去嵌套/重复卡片与彩色图标块、详情属性 chips+元数据细线表+单一进度焦点、首页空态/主次按钮、设置/串流列表行化、等宽数字、48dp 自定义芯片触控目标、减弱动效与完成触觉反馈；未改发版配置/未 push）
-- **当前阶段**：1.1.0.3 本地开发版 APK 已构建校验并本地提交（不 push/不发版；线上正式版仍为 1.1.0）
-- **最终交付物（本地开发版 1.1.0.3，未发版）**：
-  - `dist/RetroVid-1.1.0.3-android.apk`（sideload release，30,475,822 bytes，sha256 `ff2fdc96306f5be791ccbf07c8e8d41be0a9aa5ae95bf72e91df8639a3be9d52`）；aapt2 1.1.0.3/10033，zipalign -P16/签名通过；site/CITATION 保持对外正式版 1.1.0
+- **最后更新**：2026-12-29（本地开发版 1.1.0.4：修复首页卡片左滑半途松手反复闪动/重影——统一 offset 动画入口并阻止释放后外部 effect 二次启动动画，新增半程/超阈值滑动手势回归测试；同时包含 1.1.0.3 的 stringers 风格 UI 整理）
+- **当前阶段**：1.1.0.4 本地开发版 APK 已构建校验并本地提交（不 push/不发版；线上正式版仍为 1.1.0）
+- **最终交付物（本地开发版 1.1.0.4，未发版）**：
+  - `dist/RetroVid-1.1.0.4-android.apk`（sideload release，30,476,970 bytes，sha256 `0f6a3fc9f5e7c98182d65092cb814f6653cc6a5acb061ff077d06a59d7b94b02`）；aapt2 1.1.0.4/10034，zipalign -P16/签名通过；site/CITATION 保持对外正式版 1.1.0
+  - 历史本地开发版 1.1.0.3：`dist/RetroVid-1.1.0.3-android.apk`（30,475,822 bytes，sha256 `ff2fdc96…`）
   - 历史本地开发版 1.1.0.2：`dist/RetroVid-1.1.0.2-android.apk`（sideload release，30,475,314 bytes，sha256 `caf31a8864b1846354cbd657ab0c0930477b5ed67fbab2dcb52dbfa3d691d6ad`）；aapt2 1.1.0.2/10032，zipalign -P16/签名通过；site/CITATION 保持对外正式版 1.1.0
   - 历史本地开发版 1.1.0.1：`dist/RetroVid-1.1.0.1-android.apk`（30,475,002 bytes，sha256 `c0765f8c9a53207bbdfaf47be14833f21276a9375c5598745ba7ec5e3a720687`）
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.1.0`（线上正式版）：`RetroVid-1.1.0-android.apk`（30,474,874 bytes，sha256 `9530bd669c5604d0156871de5d0bfb63498569aa6ccf13a55cf92bc16e9c457d`）、`RetroVid-1.1.0-play-android.apk`（sha256 `4a430981ec46a347dc32dc47d898ba60623cc196c3836803bf665fa7cf757c49`）；线上更新 API latest=1.1.0
@@ -25,7 +26,7 @@
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
   - **用户裁决（2026-12-29，硬性，同日修订）**：在用户明确要求发版之前禁止正式发版（不打 tag/推 tag、不触发 GitHub Release、不更新 site/CITATION 对外版本、不 push 发版提交）；日常只在本地编译末段 +0.0.0.1 的开发版 `sideloadRelease` APK 供验收，且**每次交付必须同步 git commit 本次改动**（本地提交，不 push/tag/发版）。发版时必须先呈报拟发版本号与发布内容（三语公告/变更摘要/门禁与 APK 校验/拟执行动作），用户明确确认后才可正式发版。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，当前开发版 versionName 1.1.0.3 / versionCode 10033（线上正式版 1.1.0 / 10030），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前开发版 versionName 1.1.0.4 / versionCode 10034（线上正式版 1.1.0 / 10030），minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
@@ -313,6 +314,8 @@
 | 2026-12-28 | v1.1.0 更新 API 发布成功 | 用户更新 VPS `.env` 的 `ZK_RETROVID_PUBLISH_TOKEN` 并重启；GitHub 两仓 secret 同步新 token；重跑 run 52321690063 success（5m57s），publish 日志 `✅ 安卓更新 API 已发布`；线上 Android check 返回 latest 1.1.0 + 三语公告 + `RetroVid-1.1.0-android.apk`/play APK sha256；重新下载 Release 资产 `shasum -c` OK，哈希与 API 一致；PC 接口仍返回 1.2.2 正常 | 重跑最终资产 sha256：sideload `9530bd66…`、play `4a430981…`；本地 dist 仍为 `84620726…`（本地构建独立哈希） | v1.1.0 发布完成；后续发版直接由 CI publish |
 
 | 2026-12-29 | stringers 设计原则 UI 整理（本地开发版 1.1.0.3） | 依据 stringers craft-floor + Linear/Letterboxd/Criterion 分析落地：Theme 降低 CJK 标题字重/字号、新增 `tabular` 等宽数字与 `hairline`、圆角层级收拢（卡 18/弹层 24）；Common `SectionTitle` 去掉蓝色竖条改弱化标签+发丝线并支持尾部动作，新增 `StatusDot`/`Hairline`/`PropertyChip`，`OptionChip` 48dp 触控目标，`PickerSheet`/下拉/卡片简化；Home 空态去彩色大图标改中性圆环+tagline+主 CTA/次按钮，任务卡去彩色图标块、状态焦点收敛为小点/低面积容器、完成触觉反馈、自定义左滑尊重系统减弱动效；MainUi 顶栏/导航选中态降强调面积；Detail 顶部状态点+格式属性 chips+运行进度大数字，输入/输出/预设元数据由多张卡片改为细线表/plain 分区，底部动作保留；Settings 组内行发丝线、预设管理去重复卡片改列表行；Stream 状态点用语义绿/灰、Now Playing 改细线列表行；Test 时间/百分比等宽数字 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 14/14 PASSED；APK 30,475,822 bytes sha256 `ff2fdc96…`，zipalign -P16/签名（f989f7da…）/aapt2 1.1.0.3/10033 通过 | 交付本地开发版 APK 给用户验收；未经确认不发版，每版交付即本地 commit |
+
+| 2026-12-29 | 修复左滑半途松手闪动重影（本地开发版 1.1.0.4） | 根因：卡片 offsetX 存在两条独立动画路径（`settleOffset` 与 `LaunchedEffect(revealedJobId)` 各起一次 `animate`），释放/收起竞态会取消重启互相抢写 `offsetX` 造成反复闪动；修复：新增 `targetOffset` 目标状态，所有动画只走 `settleOffset`（取消旧 job+同一目标去重），`LaunchedEffect` 仅在外部收起且无拖动/无在途目标时调用同一入口，pointerInput 增加 `draggingActive` + finally 清理，拖动中同步 targetOffset；新增 `partialSwipeSettlesBackCleanlyAndFullSwipeStillOpens` Compose 仪器回归测试 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 15/15 PASSED；APK 30,476,970 bytes sha256 `0f6a3fc9…`，zipalign -P16/签名（f989f7da…）/aapt2 1.1.0.4/10034 通过 | 交付本地开发版 APK 给用户验收；PC 端 UI 评估见文档/回复（已有自定义设计系统，无需整体重做） |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 

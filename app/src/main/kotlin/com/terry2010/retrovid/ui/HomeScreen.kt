@@ -452,6 +452,8 @@ private fun JobCard(
     val actionPanelWidth = 168.dp
     val actionWidthPx = with(LocalDensity.current) { actionPanelWidth.toPx() }
     var offsetX by remember(job.id) { mutableFloatStateOf(0f) }
+    var targetOffset by remember(job.id) { mutableFloatStateOf(0f) }
+    var draggingActive by remember(job.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val view = LocalView.current
     val animatorsEnabled = remember { ValueAnimator.areAnimatorsEnabled() }
@@ -473,7 +475,8 @@ private fun JobCard(
 
     fun settleOffset(target: Float) {
         animationJob.value?.cancel()
-        if (!animatorsEnabled) {
+        targetOffset = target
+        if (!animatorsEnabled || abs(offsetX - target) < 0.5f) {
             offsetX = target
             return
         }
@@ -488,17 +491,11 @@ private fun JobCard(
     }
 
     LaunchedEffect(revealedJobId, job.id) {
-        if (revealedJobId != job.id && offsetX != 0f) {
-            animationJob.value?.cancel()
-            if (!animatorsEnabled) {
-                offsetX = 0f
-            } else {
-                animate(
-                    initialValue = offsetX,
-                    targetValue = 0f,
-                    animationSpec = revealSpring,
-                ) { value, _ -> offsetX = value }
-            }
+        // External close (blank tap / another card) is the only path here; the
+        // owning gesture already settles its own target. Never launch a second
+        // animation against an in-flight one or the card oscillates/ghosts.
+        if (!draggingActive && revealedJobId != job.id && offsetX != 0f && targetOffset != 0f) {
+            settleOffset(0f)
         }
     }
 
@@ -635,82 +632,91 @@ private fun JobCard(
                     .offset { IntOffset(offsetX.roundToInt(), 0) }
                     .pointerInput(job.id, actionWidthPx) {
                         awaitEachGesture {
-                            val down = awaitFirstDown()
-                            val startMs = System.nanoTime() / 1_000_000L
-                            val longPressMs = viewConfiguration.longPressTimeoutMillis
-                            val touchSlop = viewConfiguration.touchSlop
-                            var lastX = down.position.x
-                            var dragging = false
-                            var longPressed = false
-                            var cancelled = false
-                            while (true) {
-                                val event =
-                                    if (!dragging && !longPressed && !cancelled) {
-                                        val elapsed = (System.nanoTime() / 1_000_000L) - startMs
-                                        val remaining = longPressMs - elapsed
-                                        if (remaining > 0L) {
-                                            withTimeoutOrNull(remaining) { awaitPointerEvent() }
+                            draggingActive = false
+                            try {
+                                val down = awaitFirstDown()
+                                val startMs = System.nanoTime() / 1_000_000L
+                                val longPressMs = viewConfiguration.longPressTimeoutMillis
+                                val touchSlop = viewConfiguration.touchSlop
+                                var lastX = down.position.x
+                                var dragging = false
+                                var longPressed = false
+                                var cancelled = false
+                                while (true) {
+                                    val event =
+                                        if (!dragging && !longPressed && !cancelled) {
+                                            val elapsed = (System.nanoTime() / 1_000_000L) - startMs
+                                            val remaining = longPressMs - elapsed
+                                            if (remaining > 0L) {
+                                                withTimeoutOrNull(remaining) { awaitPointerEvent() }
+                                            } else {
+                                                null
+                                            }
                                         } else {
-                                            null
+                                            awaitPointerEvent()
                                         }
-                                    } else {
-                                        awaitPointerEvent()
+                                    if (event == null) {
+                                        if (!dragging && !longPressed && !cancelled) {
+                                            longPressed = true
+                                            currentOnReveal(job.id)
+                                            settleOffset(-actionWidthPx)
+                                        }
+                                        continue
                                     }
-                                if (event == null) {
-                                    if (!dragging && !longPressed && !cancelled) {
-                                        longPressed = true
-                                        currentOnReveal(job.id)
-                                        settleOffset(-actionWidthPx)
-                                    }
-                                    continue
-                                }
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) {
-                                    if (longPressed) {
-                                        settleOffset(0f)
-                                        currentOnReveal(null)
-                                    } else if (dragging) {
-                                        val target = if (offsetX < -actionWidthPx * 0.35f) -actionWidthPx else 0f
-                                        settleOffset(target)
-                                        currentOnReveal(if (target < -1f) job.id else null)
-                                    } else if (!cancelled && !change.isConsumed) {
-                                        if (currentRevealedJobId != null || offsetX < -1f) {
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) {
+                                        draggingActive = false
+                                        if (longPressed) {
                                             settleOffset(0f)
                                             currentOnReveal(null)
-                                        } else {
-                                            currentOnOpenDetail()
+                                        } else if (dragging) {
+                                            val target = if (offsetX < -actionWidthPx * 0.35f) -actionWidthPx else 0f
+                                            settleOffset(target)
+                                            currentOnReveal(if (target < -1f) job.id else null)
+                                        } else if (!cancelled && !change.isConsumed) {
+                                            if (currentRevealedJobId != null || offsetX < -1f) {
+                                                settleOffset(0f)
+                                                currentOnReveal(null)
+                                            } else {
+                                                currentOnOpenDetail()
+                                            }
                                         }
+                                        break
                                     }
-                                    break
+                                    if (change.isConsumed) {
+                                        cancelled = true
+                                        continue
+                                    }
+                                    if (cancelled) continue
+                                    if (longPressed) {
+                                        change.consume()
+                                        continue
+                                    }
+                                    if (dragging) {
+                                        val dx = change.position.x - lastX
+                                        lastX = change.position.x
+                                        change.consume()
+                                        offsetX = (offsetX + dx).coerceIn(-actionWidthPx, 0f)
+                                        targetOffset = offsetX
+                                        continue
+                                    }
+                                    val totalDx = change.position.x - down.position.x
+                                    val totalDy = change.position.y - down.position.y
+                                    if (abs(totalDx) > touchSlop && abs(totalDx) > abs(totalDy)) {
+                                        dragging = true
+                                        draggingActive = true
+                                        lastX = change.position.x
+                                        animationJob.value?.cancel()
+                                        currentOnReveal(job.id)
+                                        change.consume()
+                                        offsetX = (offsetX + totalDx).coerceIn(-actionWidthPx, 0f)
+                                        targetOffset = offsetX
+                                    } else if (abs(totalDy) > touchSlop && abs(totalDy) > abs(totalDx)) {
+                                        cancelled = true
+                                    }
                                 }
-                                if (change.isConsumed) {
-                                    cancelled = true
-                                    continue
-                                }
-                                if (cancelled) continue
-                                if (longPressed) {
-                                    change.consume()
-                                    continue
-                                }
-                                if (dragging) {
-                                    val dx = change.position.x - lastX
-                                    lastX = change.position.x
-                                    change.consume()
-                                    offsetX = (offsetX + dx).coerceIn(-actionWidthPx, 0f)
-                                    continue
-                                }
-                                val totalDx = change.position.x - down.position.x
-                                val totalDy = change.position.y - down.position.y
-                                if (abs(totalDx) > touchSlop && abs(totalDx) > abs(totalDy)) {
-                                    dragging = true
-                                    lastX = change.position.x
-                                    animationJob.value?.cancel()
-                                    currentOnReveal(job.id)
-                                    change.consume()
-                                    offsetX = (offsetX + totalDx).coerceIn(-actionWidthPx, 0f)
-                                } else if (abs(totalDy) > touchSlop && abs(totalDy) > abs(totalDx)) {
-                                    cancelled = true
-                                }
+                            } finally {
+                                draggingActive = false
                             }
                         }
                     },

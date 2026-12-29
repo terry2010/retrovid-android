@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.moveBy
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -249,6 +250,33 @@ class UiRegressionTest {
 
         rule.onNodeWithText("hold.mp4").performTouchInput { up() }
         rule.waitUntil(4_000) { abs(rowBounds("hold.mp4").left - before.left) < 4f }
+    }
+
+    @Test
+    fun partialSwipeSettlesBackCleanlyAndFullSwipeStillOpens() {
+        insertJob("partial.mp4")
+        waitForText("partial.mp4")
+        val before = rowBounds("partial.mp4")
+        val density = rule.activity.resources.displayMetrics.density
+        // Halfway drag (30dp, below the 35% open threshold) must spring closed,
+        // not stay half-open or oscillate between two offsets.
+        rule.onNodeWithText("partial.mp4").performTouchInput {
+            down(center)
+            moveBy(Offset(-30f * density, 0f))
+            up()
+        }
+        rule.waitUntil(4_000) { abs(rowBounds("partial.mp4").left - before.left) < 4f }
+        rule.onNodeWithText("Default output").assertExists()
+
+        // Past-threshold drag still snaps fully open, and blank tap closes it.
+        rule.onNodeWithText("partial.mp4").performTouchInput {
+            down(center)
+            moveBy(Offset(-120f * density, 0f))
+            up()
+        }
+        rule.waitUntil(4_000) { rowBounds("partial.mp4").left < before.left - 30f }
+        rule.onRoot().performTouchInput { click(Offset(center.x, height * 0.70f)) }
+        rule.waitUntil(4_000) { abs(rowBounds("partial.mp4").left - before.left) < 4f }
     }
 
     @Test
