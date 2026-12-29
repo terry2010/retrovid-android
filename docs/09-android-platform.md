@@ -53,7 +53,9 @@
 ```xml
 <application
     android:name=".RetroVidApp"
-    android:allowBackup="false"                 <!-- 队列/设置不含敏感但避免恢复混乱；P2 可 selective -->
+    android:allowBackup="true"                  <!-- v1.2.0.1 selective Auto Backup：仅备份 files/install_id.txt（重装恢复 UUID）；device-transfer 全排除 -->
+    android:fullBackupContent="@xml/backup_rules"          <!-- API 23–30：只 include domain=file path=install_id.txt -->
+    android:dataExtractionRules="@xml/data_extraction_rules" <!-- API 31+：cloud-backup 只 include install_id.txt；device-transfer 全 exclude -->
     android:usesCleartextTraffic="false"         <!-- 仅本机 127.0.0.1 桥与 LAN HTTP 服务端不需要客户端明文；配合 networkSecurityConfig 放行 loopback 明文 -->
     android:extractNativeLibs="true">            <!-- 或 packaging.jniLibs.useLegacyPackaging=true；ffmpeg 可执行 .so 必须解压到 nativeLibraryDir -->
 

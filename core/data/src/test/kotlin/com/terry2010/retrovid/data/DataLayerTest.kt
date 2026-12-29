@@ -175,6 +175,29 @@ class DataLayerTest {
         }
 
     @Test
+    fun installIdSurvivesSettingsLossViaDedicatedBackupFile() =
+        runBlocking {
+            val dir = tempDir()
+            val settingsFile = File(dir, "settings.preferences_pb")
+            val scope1 = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            val scope2 = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            try {
+                val iid = SettingsRepository.forFile(settingsFile, scope1).ensureInstallId()
+                assertTrue(File(dir, "install_id.txt").isFile)
+                // Simulate uninstall + Auto Backup restore of only install_id.txt:
+                // a fresh settings DataStore exists, the dedicated file carries the id.
+                val restoredFile = File(dir, "settings_restored.preferences_pb")
+                val restored = SettingsRepository.forFile(restoredFile, scope2)
+                assertEquals(iid, restored.ensureInstallId())
+                assertEquals(iid, restored.load().installId)
+            } finally {
+                scope1.cancel()
+                scope2.cancel()
+                dir.deleteRecursively()
+            }
+        }
+
+    @Test
     fun presetRegistryBuiltinsOverrideImportAndValidation() {
         val root = tempDir()
         val userDir = File(root, "presets")

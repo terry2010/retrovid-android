@@ -32,6 +32,7 @@ import java.util.UUID
 class SettingsRepository(
     private val dataStore: DataStore<Preferences>,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val installIdFile: File? = null,
 ) : SettingsStore {
     private val json =
         Json {
@@ -128,40 +129,90 @@ class SettingsRepository(
     override suspend fun load(): Settings =
         mutex.withLock {
             val s = decode(dataStore.data.first())
-            _state.value = s
-            s
+            val effective = s.copy(installId = readInstallIdFile() ?: s.installId)
+            _state.value = effective
+            effective
         }
 
     override suspend fun save(settings: Settings) =
         mutex.withLock {
             dataStore.edit { prefs -> write(prefs, settings) }
-            _state.value = settings
+            syncInstallIdFile(settings.installId)
+            _state.value = settings.copy(installId = readInstallIdFile() ?: settings.installId)
         }
 
     override suspend fun update(transform: (Settings) -> Settings) =
         mutex.withLock {
             var result = Settings()
             dataStore.edit { prefs ->
-                result = transform(decode(prefs))
+                result = transform(decode(prefs).copy(installId = readInstallIdFile() ?: decode(prefs).installId))
                 write(prefs, result)
             }
-            _state.value = result
+            syncInstallIdFile(result.installId)
+            _state.value = result.copy(installId = readInstallIdFile() ?: result.installId)
         }
 
-    /** Generate install id on first launch (random UUID only; no device identifiers). */
-    suspend fun ensureInstallId(): String {
-        val cur = load()
-        val existing = cur.installId
-        if (!existing.isNullOrEmpty()) return existing
-        val id = UUID.randomUUID().toString()
-        update { it.copy(installId = id) }
-        return id
+    /**
+     * Generate install id on first launch (random UUID only; no device identifiers).
+     *
+     * Stored in a dedicated file so Android Auto Backup can restore ONLY this id:
+     * after uninstall+reinstall with system backup/restore enabled the same id comes
+     * back. Existing installs migrate their legacy DataStore id into the file once.
+     */
+    suspend fun ensureInstallId(): String =
+        mutex.withLock {
+            val prefs = dataStore.data.first()
+            val stored = decode(prefs)
+            val fileId = readInstallIdFile()
+            val existing = fileId ?: stored.installId?.takeIf { it.isNotBlank() }
+            if (!existing.isNullOrEmpty()) {
+                if (fileId != existing) writeInstallIdFile(existing)
+                if (stored.installId != existing) {
+                    dataStore.edit { p -> p[Keys.installId] = existing }
+                }
+                _state.value = stored.copy(installId = existing)
+                return existing
+            }
+            val id = UUID.randomUUID().toString()
+            writeInstallIdFile(id)
+            dataStore.edit { p -> p[Keys.installId] = id }
+            _state.value = stored.copy(installId = id)
+            id
+        }
+
+    suspend fun resetInstallId(): String =
+        mutex.withLock {
+            val id = UUID.randomUUID().toString()
+            writeInstallIdFile(id)
+            dataStore.edit { p -> p[Keys.installId] = id }
+            _state.value = _state.value.copy(installId = id)
+            id
+        }
+
+    private fun readInstallIdFile(): String? =
+        try {
+            installIdFile?.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
+        } catch (_: Exception) {
+            null
+        }
+
+    private fun writeInstallIdFile(id: String) {
+        val file = installIdFile ?: return
+        try {
+            file.parentFile?.mkdirs()
+            val tmp = File(file.parentFile, "${file.name}.tmp")
+            tmp.writeText(id.trim().take(48))
+            if (!tmp.renameTo(file)) {
+                file.writeText(id.trim().take(48))
+                tmp.delete()
+            }
+        } catch (_: Exception) {
+        }
     }
 
-    suspend fun resetInstallId(): String {
-        val id = UUID.randomUUID().toString()
-        update { it.copy(installId = id) }
-        return id
+    private fun syncInstallIdFile(id: String?) {
+        val clean = id?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        if (readInstallIdFile() != clean) writeInstallIdFile(clean)
     }
 
     fun launchInitialLoad() {
@@ -175,10 +226,11 @@ class SettingsRepository(
             context: android.content.Context,
             name: String = "settings",
         ): SettingsRepository {
-            val file = context.applicationContext.preferencesDataStoreFile(name)
+            val app = context.applicationContext
+            val file = app.preferencesDataStoreFile(name)
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val ds = PreferenceDataStoreFactory.create(scope = scope) { file }
-            return SettingsRepository(ds, scope)
+            return SettingsRepository(ds, scope, File(app.filesDir, "install_id.txt"))
         }
 
         fun forFile(
@@ -186,7 +238,8 @@ class SettingsRepository(
             scope: CoroutineScope,
         ): SettingsRepository {
             val ds = PreferenceDataStoreFactory.create(scope = scope) { file }
-            return SettingsRepository(ds, scope)
+            val iidFile = File(file.parentFile ?: file, "install_id.txt")
+            return SettingsRepository(ds, scope, iidFile)
         }
     }
 }

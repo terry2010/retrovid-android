@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ Auto Backup: restore only install_id from cloud backup;
+     never transfer it device-to-device (different device must get a new id). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="install_id.txt" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>
