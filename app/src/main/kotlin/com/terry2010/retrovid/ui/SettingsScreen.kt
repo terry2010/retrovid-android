@@ -169,7 +169,7 @@ fun SettingsScreen(
                     ),
                 onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(language = v) } } },
             )
-            Spacer(Modifier.height(10.dp))
+            Hairline(modifier = Modifier.padding(vertical = 10.dp))
             DropdownSelect(
                 label = tr("settings_theme"),
                 selectedKey = settings.theme,
@@ -191,7 +191,7 @@ fun SettingsScreen(
                 options = container.presets.list().map { it.id to (it.meta.name.ifEmpty { it.id }) },
                 onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(defaultPreset = v) } } },
             )
-            Spacer(Modifier.height(12.dp))
+            Hairline(modifier = Modifier.padding(vertical = 12.dp))
             Text(tr("settings_output"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 tr("settings_output_desc"),
@@ -265,6 +265,7 @@ fun SettingsScreen(
                 shape = CircleShape,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) { Text(tr("proxy")) }
+            Hairline(modifier = Modifier.padding(top = 12.dp))
 
             OutlinedTextField(
                 value = ytTerms,
@@ -504,62 +505,61 @@ fun PresetManagerScreen(
         )
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
             for (p in list) {
-                AppCard(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), contentPadding = PaddingValues(14.dp)) {
-                    run {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(p.meta.name.ifEmpty { p.meta.id }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            Text(
-                                if (p.isUser) tr("settings_preset_user") else tr("settings_preset_builtin"),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(p.meta.name.ifEmpty { p.meta.id }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         Text(
-                            "${p.meta.id} · ${p.container.extension} → ${p.output.subdir}",
+                            if (p.isUser) tr("settings_preset_user") else tr("settings_preset_builtin"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        "${p.meta.id} · ${p.container.extension} → ${p.output.subdir}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                    if (p.meta.description.isNotBlank()) {
+                        Text(
+                            p.meta.description,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp),
+                            modifier = Modifier.padding(top = 4.dp),
                         )
-                        if (p.meta.description.isNotBlank()) {
-                            Text(
-                                p.meta.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
-                            TextButton(onClick = { detailId = p.id }) { Text(tr("settings_preset_details")) }
-                            TextButton(onClick = {
-                                val raw = container.presets.rawText(p.id)
-                                if (raw != null) {
-                                    try {
-                                        val exportDir = java.io.File(context.cacheDir, "exports").apply { mkdirs() }
-                                        val file = java.io.File(exportDir, "${p.id}.toml")
-                                        file.writeText(raw)
-                                        val uri =
-                                            androidx.core.content.FileProvider.getUriForFile(
-                                                context,
-                                                "${context.packageName}.fileprovider",
-                                                file,
-                                            )
-                                        val i =
-                                            Intent(Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(Intent.EXTRA_STREAM, uri)
-                                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                                            }
-                                        context.startActivity(Intent.createChooser(i, p.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    } catch (_: Exception) {
-                                    }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        TextButton(onClick = { detailId = p.id }) { Text(tr("settings_preset_details")) }
+                        TextButton(onClick = {
+                            val raw = container.presets.rawText(p.id)
+                            if (raw != null) {
+                                try {
+                                    val exportDir = java.io.File(context.cacheDir, "exports").apply { mkdirs() }
+                                    val file = java.io.File(exportDir, "${p.id}.toml")
+                                    file.writeText(raw)
+                                    val uri =
+                                        androidx.core.content.FileProvider.getUriForFile(
+                                            context,
+                                            "${context.packageName}.fileprovider",
+                                            file,
+                                        )
+                                    val i =
+                                        Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_STREAM, uri)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        }
+                                    context.startActivity(Intent.createChooser(i, p.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                } catch (_: Exception) {
                                 }
-                            }) { Text(tr("settings_preset_export")) }
-                            if (p.isUser) {
-                                TextButton(onClick = { deleteId = p.id }) { Text(tr("settings_preset_delete")) }
                             }
+                        }) { Text(tr("settings_preset_export")) }
+                        if (p.isUser) {
+                            TextButton(onClick = { deleteId = p.id }) { Text(tr("settings_preset_delete")) }
                         }
                     }
                 }
+                Hairline()
             }
         }
     }

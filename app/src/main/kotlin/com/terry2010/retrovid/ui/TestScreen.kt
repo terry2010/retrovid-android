@@ -156,7 +156,7 @@ private fun TestVideoPane(
                         }
                         Text(
                             formatClock(player.currentPosition),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.tabular,
                             maxLines = 1,
                             modifier = Modifier.padding(start = 4.dp),
                         )
@@ -368,7 +368,7 @@ fun TestConversionScreen(
 
             Spacer(Modifier.height(8.dp))
             val clampedStart = startSecs.coerceIn(0f, maxStart)
-            Text("${tr("test_start")}: ${formatClock((clampedStart * 1000).toLong())}", style = MaterialTheme.typography.bodySmall)
+            Text("${tr("test_start")}: ${formatClock((clampedStart * 1000).toLong())}", style = MaterialTheme.typography.bodySmall.tabular)
             Slider(
                 value = clampedStart,
                 onValueChange = { startSecs = it },
@@ -426,7 +426,7 @@ fun TestConversionScreen(
             when (val st = state) {
                 is TestUiState.Running -> {
                     LinearProgressIndicator(progress = { st.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                    Text("${(st.progress * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+                    Text("${(st.progress * 100).toInt()}%", style = MaterialTheme.typography.bodySmall.tabular)
                 }
                 is TestUiState.Failed -> {
                     Text(st.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

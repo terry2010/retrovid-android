@@ -1,6 +1,7 @@
 package com.terry2010.retrovid.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Share
@@ -23,11 +25,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.terry2010.retrovid.AppContainer
@@ -137,34 +140,82 @@ fun JobDetailScreen(
                     JobStatus.FAILED -> tr("status_failed")
                     JobStatus.CANCELLED -> tr("status_cancelled")
                 }
-            Surface(
-                shape = CircleShape,
-                color =
-                    when (job.status) {
-                        JobStatus.FAILED -> MaterialTheme.colorScheme.errorContainer
-                        JobStatus.DONE -> MaterialTheme.colorScheme.success.copy(alpha = 0.16f)
-                        JobStatus.RUNNING -> MaterialTheme.colorScheme.primaryContainer
-                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
-                contentColor =
-                    when (job.status) {
-                        JobStatus.FAILED -> MaterialTheme.colorScheme.onErrorContainer
-                        JobStatus.DONE -> MaterialTheme.colorScheme.success
-                        JobStatus.RUNNING -> MaterialTheme.colorScheme.onPrimaryContainer
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+            val statusTone =
+                when (job.status) {
+                    JobStatus.FAILED -> MaterialTheme.colorScheme.error
+                    JobStatus.DONE -> MaterialTheme.colorScheme.success
+                    JobStatus.RUNNING -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                StatusDot(statusTone)
+                Spacer(Modifier.width(8.dp))
                 Text(
-                    statusText + (if (job.interrupted) " · ${tr("interrupted")}" else ""),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    statusText,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
                 )
+                if (job.interrupted) InfoTag(tr("interrupted"))
+            }
+            if (job.status == JobStatus.RUNNING) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        "${(job.progress * 100).toInt()}%",
+                        style = MaterialTheme.typography.headlineLarge.tabular,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                    )
+                    LinearProgressIndicator(
+                        progress = { job.progress.coerceIn(0f, 1f) },
+                        modifier = Modifier.weight(1f).height(6.dp).clip(CircleShape),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    )
+                }
+            }
+            val presetNameForChips = preset?.meta?.name?.ifEmpty { job.presetId } ?: job.presetId
+            val inputChipText =
+                if (job.input3dEnum == Input3DFormat.AUTO) {
+                    I18n.autoInputLabel(lang, job.detected3dEnum)
+                } else {
+                    I18n.cardInputFormatLabel(lang, job.input3dEnum)
+                }
+            val outputChipText =
+                if (job.input3dEnum == Input3DFormat.AUTO && job.detected3dEnum == null) {
+                    tr("detecting")
+                } else {
+                    I18n.outputTargetLabel(lang, presetNameForChips, job.resolvedOutput3d(preset?.meta?.requiresSbs ?: false))
+                }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PropertyChip(inputChipText)
+                Icon(
+                    Icons.AutoMirrored.Outlined.ArrowForward,
+                    contentDescription = tr("card_format_arrow"),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+                PropertyChip(outputChipText)
+                PropertyChip(presetNameForChips)
             }
 
             SectionTitle(tr("detail_input"))
-            AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 KeyValueRow("File", job.displayName)
+                Hairline()
                 KeyValueRow("Size", formatBytes(job.sizeBytes))
+                Hairline()
                 if (probe != null) {
                     KeyValueRow(
                         "Video",
@@ -172,11 +223,16 @@ fun JobDetailScreen(
                             probe.fps,
                         )}fps · ${probe.videoCodec} · ${probe.videoPixFmt}",
                     )
+                    Hairline()
                     KeyValueRow("Duration", formatDuration(probe.durationSecs))
+                    Hairline()
                     KeyValueRow("Audio", "${probe.audioStreams.size} · " + probe.audioStreams.joinToString("; ") { it.label() })
+                    Hairline()
                     KeyValueRow("Subtitles", "${probe.subtitleStreams.size} · " + probe.subtitleStreams.joinToString("; ") { it.label() })
+                    Hairline()
                 } else {
                     KeyValueRow("Probe", if (job.errorCode == "probe_failed") tr("probe_failed") else tr("probe_loading"))
+                    Hairline()
                 }
                 val inputStatusText =
                     when {
@@ -191,7 +247,7 @@ fun JobDetailScreen(
                         else -> tr("detail_input_auto_pending_status")
                     }
                 KeyValueRow("3D", inputStatusText)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                     OutlinedButton(
                         onClick = {
                             container.scope.launch { container.reprobeJob(jobId) }
@@ -212,7 +268,7 @@ fun JobDetailScreen(
             }
 
             SectionTitle(tr("detail_input_format_section"))
-            AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     tr("detail_input_format_help"),
                     style = MaterialTheme.typography.bodySmall,
@@ -247,28 +303,36 @@ fun JobDetailScreen(
                 ) { Text(tr("detail_redetect_auto")) }
             }
 
-            SectionTitle(tr("detail_output"))
+            SectionTitle(
+                tr("detail_output"),
+                action = {
+                    TextButton(
+                        onClick = onManagePresets,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    ) { Text(tr("detail_manage_presets")) }
+                },
+            )
             if (preset != null) {
-                TextButton(
-                    onClick = onManagePresets,
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                ) { Text(tr("detail_manage_presets")) }
-                AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     KeyValueRow("Container", "${preset.container.format.uppercase()} (.${preset.container.extension})")
+                    Hairline()
                     KeyValueRow(
                         "Video",
                         "${preset.video.codec} ${preset.video.profile ?: ""}@${preset.video.level ?: ""} · ${preset.video.width}×${preset.video.height} · ${preset.video.fps}fps",
                     )
+                    Hairline()
                     KeyValueRow(
                         "Quality",
                         (if (preset.video.crf != null) "CRF/q ${preset.video.crf}" else preset.video.bitrate ?: "-") +
                             (if (preset.video.preset != null) " · ${preset.video.preset}" else ""),
                     )
+                    Hairline()
                     KeyValueRow(
                         "Audio",
                         "${preset.audio.codec} ${preset.audio.bitrate} ${preset.audio.sampleRate}Hz ${preset.audio.channels}ch" +
                             if (preset.audio.loudnorm) " · loudnorm" else "",
                     )
+                    Hairline()
                     val est = probe?.durationSecs?.let { OutputNaming.estimateOutputSizeBytes(it, preset) }
                     KeyValueRow("Estimate", est?.let { "~${formatBytes(it)}" } ?: "—")
                 }
@@ -298,7 +362,7 @@ fun JobDetailScreen(
                     }
 
                 SectionTitle(tr("detail_output_format_section"))
-                AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     run {
                         Text(
                             tr("detail_output_current", outputTargetText),
@@ -550,7 +614,7 @@ fun JobDetailScreen(
             }
 
             Spacer(Modifier.height(8.dp))
-            SectionTitle(tr("detail_input"))
+            SectionTitle(tr("detail_title"))
             val working = job.status == JobStatus.RUNNING
             val inputAvailable =
                 job.kind != JobKind.LOCAL ||

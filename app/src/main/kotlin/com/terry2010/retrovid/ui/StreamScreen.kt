@@ -153,15 +153,10 @@ fun StreamScreen(
             SectionTitle(tr("stream_server"))
             AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .padding(end = 10.dp)
-                                .size(10.dp)
-                                .background(
-                                    if (status.running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                                    CircleShape,
-                                ),
+                    StatusDot(
+                        color = if (status.running) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.outline,
+                        size = 10.dp,
+                        modifier = Modifier.padding(end = 10.dp),
                     )
                     Text(
                         if (status.running) tr("stream_running") else tr("stream_stopped"),
@@ -369,23 +364,41 @@ fun StreamScreen(
                             s.done -> tr("session_done")
                             else -> tr("session_transcoding")
                         }
-                    AppCard(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                        contentPadding = PaddingValues(12.dp),
+                    val tone =
+                        when {
+                            s.failed -> MaterialTheme.colorScheme.error
+                            s.suspended -> MaterialTheme.colorScheme.onSurfaceVariant
+                            s.done -> MaterialTheme.colorScheme.success
+                            else -> MaterialTheme.colorScheme.primary
+                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatusDot(tone)
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "${job?.displayName ?: "#${s.itemId}"} · ${s.device.label} · $stateText",
+                                job?.displayName ?: "#${s.itemId}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                tr("session_last_seg", s.lastRequestSeq),
+                                "${s.device.label} · $stateText",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
+                        Text(
+                            tr("session_last_seg", s.lastRequestSeq),
+                            style = MaterialTheme.typography.labelSmall.tabular,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
+                    Hairline()
                 }
             }
 

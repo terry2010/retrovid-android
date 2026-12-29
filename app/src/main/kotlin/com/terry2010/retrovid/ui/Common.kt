@@ -37,6 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +64,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.terry2010.retrovid.OutputShareProvider
 import com.terry2010.retrovid.i18n.I18n
@@ -112,7 +114,7 @@ private fun PickerSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         if (title.isNotEmpty()) {
             Text(
@@ -140,7 +142,7 @@ private fun PickerSheet(
                             .clip(MaterialTheme.shapes.small)
                             .background(
                                 if (selected) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                                 } else {
                                     Color.Transparent
                                 },
@@ -181,7 +183,7 @@ fun DropdownSelect(
     OutlinedButton(
         onClick = { if (enabled) expanded = true },
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = if (compact) 40.dp else 52.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = if (compact) 48.dp else 52.dp),
         shape = MaterialTheme.shapes.small,
         border =
             BorderStroke(
@@ -264,8 +266,8 @@ fun OptionChip(
                 Modifier
                     .fillMaxWidth()
                     .clickable { expanded = true }
-                    .heightIn(min = 34.dp)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -306,7 +308,7 @@ fun AppCard(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
         tonalElevation = 0.dp,
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -334,24 +336,63 @@ fun ConfirmDialog(
 }
 
 @Composable
-fun SectionTitle(text: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+fun SectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
+    Column(modifier = modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.4.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            action?.invoke()
+        }
+        Spacer(Modifier.height(6.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.hairline)
+    }
+}
+
+/** Small semantic status glyph: colour lives in a dot, not a full-width band. */
+@Composable
+fun StatusDot(
+    color: Color,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 8.dp,
+) {
+    Box(modifier = modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(color))
+}
+
+/** Quiet inset separator between metadata rows. */
+@Composable
+fun Hairline(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier = modifier, color = MaterialTheme.colorScheme.hairline)
+}
+
+/** Non-interactive property chip used in detail headers. */
+@Composable
+fun PropertyChip(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
+        modifier = modifier,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(width = 4.dp, height = 15.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-        )
-        Spacer(Modifier.width(8.dp))
         Text(
             text,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
         )
     }
 }
@@ -413,12 +454,12 @@ fun KeyValueRow(
     key: String,
     value: String,
 ) {
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
         Text(
             key,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(96.dp),
+            modifier = Modifier.width(90.dp).padding(top = 1.dp),
         )
         Text(
             value,

@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -115,8 +116,9 @@ private fun MainTopBar(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                             modifier = Modifier.size(34.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -195,8 +197,9 @@ fun MainUi(container: AppContainer) {
                 ) {
                     Surface(
                         shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                         modifier = Modifier.size(64.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -366,9 +369,9 @@ fun MainUi(container: AppContainer) {
                                                 onClick = { tab = id },
                                                 colors =
                                                     NavigationRailItemDefaults.colors(
-                                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                        selectedIconColor = MaterialTheme.colorScheme.primary,
                                                         selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     ),
@@ -434,9 +437,9 @@ fun MainUi(container: AppContainer) {
                                                     onClick = { tab = id },
                                                     colors =
                                                         NavigationBarItemDefaults.colors(
-                                                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                            selectedIconColor = MaterialTheme.colorScheme.primary,
                                                             selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         ),

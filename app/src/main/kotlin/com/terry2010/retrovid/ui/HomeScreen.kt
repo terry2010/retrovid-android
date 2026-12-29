@@ -1,7 +1,9 @@
 package com.terry2010.retrovid.ui
 
+import android.animation.ValueAnimator
 import android.content.ClipboardManager
 import android.content.Context
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -78,6 +80,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -220,7 +223,7 @@ fun HomeScreen(
                         focusManager.clearFocus()
                         openUrlDialog()
                     },
-                    modifier = Modifier.weight(1f).height(46.dp),
+                    modifier = Modifier.weight(1f).height(48.dp),
                     shape = CircleShape,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
@@ -232,7 +235,7 @@ fun HomeScreen(
                 }
                 Button(
                     onClick = { pickFiles() },
-                    modifier = Modifier.weight(1f).height(46.dp),
+                    modifier = Modifier.weight(1f).height(48.dp),
                     shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 ) {
@@ -245,64 +248,67 @@ fun HomeScreen(
         if (jobs.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Surface(
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(92.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
+                        modifier = Modifier.size(72.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Outlined.VideoLibrary,
                                 contentDescription = null,
-                                modifier = Modifier.size(42.dp),
+                                modifier = Modifier.size(32.dp),
                             )
                         }
                     }
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(18.dp))
                     Text(
                         tr("empty_title"),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        tr("app_tagline"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
                     Spacer(Modifier.height(24.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Button(
+                        onClick = {
+                            focusManager.clearFocus()
+                            onPickFiles()
+                        },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     ) {
-                        OutlinedButton(
-                            onClick = {
-                                focusManager.clearFocus()
-                                openUrlDialog()
-                            },
-                            modifier = Modifier.weight(1f).height(46.dp),
-                            shape = CircleShape,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                        ) {
-                            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Button(
-                            onClick = {
-                                focusManager.clearFocus()
-                                onPickFiles()
-                            },
-                            modifier = Modifier.weight(1f).height(46.dp),
-                            shape = CircleShape,
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = {
+                            focusManager.clearFocus()
+                            openUrlDialog()
+                        },
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    ) {
+                        Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -447,7 +453,16 @@ private fun JobCard(
     val actionWidthPx = with(LocalDensity.current) { actionPanelWidth.toPx() }
     var offsetX by remember(job.id) { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    val animatorsEnabled = remember { ValueAnimator.areAnimatorsEnabled() }
     val animationJob = remember(job.id) { mutableStateOf<CoroutineJob?>(null) }
+    var previousStatus by remember(job.id) { mutableStateOf(job.status) }
+    LaunchedEffect(job.status) {
+        if (job.status == JobStatus.DONE && previousStatus != JobStatus.DONE) {
+            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        }
+        previousStatus = job.status
+    }
     val revealSpring =
         remember {
             spring<Float>(
@@ -458,6 +473,10 @@ private fun JobCard(
 
     fun settleOffset(target: Float) {
         animationJob.value?.cancel()
+        if (!animatorsEnabled) {
+            offsetX = target
+            return
+        }
         animationJob.value =
             scope.launch {
                 animate(
@@ -471,11 +490,15 @@ private fun JobCard(
     LaunchedEffect(revealedJobId, job.id) {
         if (revealedJobId != job.id && offsetX != 0f) {
             animationJob.value?.cancel()
-            animate(
-                initialValue = offsetX,
-                targetValue = 0f,
-                animationSpec = revealSpring,
-            ) { value, _ -> offsetX = value }
+            if (!animatorsEnabled) {
+                offsetX = 0f
+            } else {
+                animate(
+                    initialValue = offsetX,
+                    targetValue = 0f,
+                    animationSpec = revealSpring,
+                ) { value, _ -> offsetX = value }
+            }
         }
     }
 
@@ -490,7 +513,7 @@ private fun JobCard(
     val statusColor =
         when (job.status) {
             JobStatus.RUNNING -> MaterialTheme.colorScheme.primary
-            JobStatus.DONE -> Color(0xFF4CAF50)
+            JobStatus.DONE -> MaterialTheme.colorScheme.success
             JobStatus.FAILED -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
@@ -695,25 +718,12 @@ private fun JobCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val isRemote = job.kind == JobKind.REMOTE
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = if (isRemote) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
-                    contentColor =
-                        if (isRemote) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        },
-                    modifier = Modifier.size(38.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            if (isRemote) Icons.Outlined.Language else Icons.Outlined.Movie,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
+                Icon(
+                    if (isRemote) Icons.Outlined.Language else Icons.Outlined.Movie,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
                 Spacer(Modifier.width(10.dp))
                 Text(
                     job.displayName,
@@ -746,9 +756,9 @@ private fun JobCard(
                         text = statusLabel,
                         containerColor =
                             when (job.status) {
-                                JobStatus.RUNNING -> MaterialTheme.colorScheme.primaryContainer
-                                JobStatus.DONE -> MaterialTheme.colorScheme.success.copy(alpha = 0.16f)
-                                JobStatus.FAILED -> MaterialTheme.colorScheme.errorContainer
+                                JobStatus.RUNNING -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                JobStatus.DONE -> MaterialTheme.colorScheme.success.copy(alpha = 0.14f)
+                                JobStatus.FAILED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
                                 else -> MaterialTheme.colorScheme.surfaceContainerHigh
                             },
                         contentColor = statusColor,
@@ -985,7 +995,7 @@ private fun StatusPill(
                         .background(contentColor),
             )
             Spacer(Modifier.width(6.dp))
-            Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            Text(text, style = MaterialTheme.typography.labelMedium.tabular, maxLines = 1)
         }
     }
 }
