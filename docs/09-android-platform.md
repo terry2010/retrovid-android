@@ -53,7 +53,7 @@
 ```xml
 <application
     android:name=".RetroVidApp"
-    android:allowBackup="true"                  <!-- v1.2.0.1 selective Auto Backup：仅备份 files/install_id.txt（重装恢复 UUID）；device-transfer 全排除 -->
+    android:allowBackup="true"                  <!-- v1.2.4.1 起 iid 由 Android ID 单向哈希确定性派生（主路径）；selective Auto Backup 仅作 ANDROID_ID 不可用时兜底，仅备份 files/install_id.txt，device-transfer 全排除 -->
     android:fullBackupContent="@xml/backup_rules"          <!-- API 23–30：只 include domain=file path=install_id.txt -->
     android:dataExtractionRules="@xml/data_extraction_rules" <!-- API 31+：cloud-backup 只 include install_id.txt；device-transfer 全 exclude -->
     android:usesCleartextTraffic="false"         <!-- 仅本机 127.0.0.1 桥与 LAN HTTP 服务端不需要客户端明文；配合 networkSecurityConfig 放行 loopback 明文 -->

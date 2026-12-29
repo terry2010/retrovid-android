@@ -39,7 +39,7 @@
 - **3D 支持**：元数据、文件名与像素投票三层立体检测；2D 源始终保持 2D，不强行转 3D；支持 3DS HLS frame-packing SEI 与 MKV stereo_mode 元数据。
 - **字幕**：外挂/内嵌 SRT/ASS 转 WebVTT、libass 烧录或 MKV 封装。
 - **现代 Android**：SAF 导入、MediaStore 发布、Media3 预览、Room 队列、DataStore 设置、前台服务与恢复、可选自升级（sideload 包系统安装确认）。
-- **三语界面**：English / 简体中文 / 日本語；无遥测、无设备标识收集。
+- **三语界面**：English / 简体中文 / 日本語；无遥测。
 
 ## 下载安装
 
@@ -107,7 +107,7 @@ Android 8.0（API 26）及以上，仅 arm64-v8a；发布 APK 仅包含 arm64 �
 
 ### 应用会收集数据吗？
 
-无遥测、无设备标识。可选更新检查仅发送版本、系统、ABI、界面语言与随机安装 ID（带签名）。
+无遥测。可选更新检查仅发送版本、系统、ABI、界面语言与安装 ID（由设备 Android ID 经单向哈希派生并签名），不会上传原始 Android ID；同一设备卸载重装后安装 ID 保持不变。
 
 ### 如何更新应用？
 

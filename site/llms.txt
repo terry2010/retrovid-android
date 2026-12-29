@@ -21,7 +21,7 @@
 - Q: Does RetroVid Android need root or homebrew? A: No root on Android. New 3DS/2DS and PS Vita stream in stock browsers without homebrew. Old 3DS file playback needs a homebrew player; PSP streaming uses homebrew Tilefinch and PSP file playback needs a compatible player.
 - Q: Does it force 2D videos into 3D? A: No. 2D sources always resolve to 2D (Mono2D) output; stereo sources follow user selection and preset requirements.
 - Q: Are online videos downloaded permanently? A: No. Online relay is ephemeral and session directories evaporate after the idle TTL and are swept at startup.
-- Q: Is there telemetry? A: No analytics or device identifiers; optional update check sends version/OS/arch/language/random install ID only.
+- Q: Is there telemetry? A: No analytics; optional update check sends only version/OS/arch/language and a stable install ID derived from Android ID by one-way hash (raw Android ID never sent).
 - Q: How do I install? A: Download the latest APK from GitHub Releases, allow unknown-app installation on Android, and open it. APK is arm64-v8a only.
 - Q: Is RetroVid Android the same as RetroVid Desktop? A: No; they are sibling apps. Android is a Kotlin/Compose phone app (Apache-2.0), Desktop is Rust/egui for macOS/Windows/Linux (BSL-1.1). Both share presets and streaming behavior.
 - Q: Which RetroVid should I use? A: Choose RetroVid Android for no-PC/portable workflow on Android 8+ arm64; choose RetroVid Desktop for macOS/Windows/Linux or desktop batch conversion.

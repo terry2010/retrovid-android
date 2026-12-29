@@ -8,8 +8,9 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-29（正式版 1.2.4/10045 已发布并核验：仅发布 sideload APK；Release run 52521425979/Android CI 52521419569/Pages 52521419624 均 success；更新 API latest=1.2.4 仅含 sideload APK + 三语公告「优化升级逻辑，优化升级交互界面」；站点三语 softwareVersion=1.2.4）
-- **当前阶段**：v1.2.4 正式发布完成（仅 sideload）；后续日常开发从 1.2.4.1 / 10046 起
+- **最后更新**：2026-12-30（本地开发版 1.2.4.1/10046：安装 ID 改为 Android ID 经固定盐 SHA-256 单向派生的稳定 UUID，同设备卸载重装不变；未发布，对外正式版仍为 1.2.4）
+- **当前阶段**：v1.2.4 正式发布完成（仅 sideload）；本地开发版 1.2.4.1 待用户验收，后续从 1.2.5 / 10047 起
+- **本地开发版（1.2.4.1/10046，未发布，待验收）**：`dist/RetroVid-1.2.4.1-android.apk`（30,480,578 bytes，sha256 `7bfb514e67edb817ecc0453c38946db1edea7ff305f6a14640a863ea5960751e`）；aapt2 1.2.4.1/10046，zipalign -P16/签名通过
 - **最终交付物（正式版 v1.2.4 已发布，仅 sideload）**：
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.4`：仅 `RetroVid-1.2.4-android.apk`（30,481,654 bytes，sha256 `693cc48e32074b6b506bafaa10ea26b39dd830d1a3db01c4cbf55dab78103622`）+ `SHA256SUMS.txt`；`shasum -c`、zipalign -P16、apksigner f989f7da…、aapt2 1.2.4/10045 通过；线上 API latest=1.2.4 仅 sideload asset + 三语公告；站点三语 softwareVersion=1.2.4
   - 本地构建 sideload：`dist/RetroVid-1.2.4-android.apk`（30,481,654 bytes，sha256 `1621d7c548aefa4741edebb7b82e638c6ce1a9a97787baac07a64571d4a56f6c`）；aapt2 1.2.4/10045，zipalign -P16/签名通过；`release-notes/v1.2.4.md` 三语 marker；site/CITATION 更新 1.2.4
@@ -369,6 +370,8 @@
 | 2026-12-29 | 发布 1.2.4 准备（用户指定公告：优化升级逻辑，优化升级交互界面） | 版本 `1.2.4/10045`；新增 `release-notes/v1.2.4.md` 三语 marker + 安装说明；更新 site 三语 softwareVersion=1.2.4、CITATION 1.2.4；包含 d715f6c（断点续传/去进度蓝点/隐藏已跳过版本） | 本地 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED；本地 APK 30,481,654 bytes sha256 `1621d7c5…`，zipalign -P16/签名/aapt2 1.2.4/10045 通过 | push main + tag v1.2.4；核验 CI/Release/Pages/更新 API |
 
 | 2026-12-29 | v1.2.4 发布验证（仅 sideload） | Release run 52521425979 success（5m53s，单包 `Build signed release APK`）、Android CI 52521419569 success、Pages 52521419624 success；Release 资产仅 `RetroVid-1.2.4-android.apk`（30,481,654 bytes sha256 `693cc48e…`）+ `SHA256SUMS.txt`；下载校验 shasum -c OK、zipalign -P16、apksigner f989f7da…、aapt2 1.2.4/10045 通过；线上 API latest=1.2.4 assets 仅 sideload + 三语公告「优化升级逻辑，优化升级交互界面」；站点三语 softwareVersion=1.2.4 | 发布完成 | 后续从 1.2.4.1/10046 起；继续不发布 play 版本 |
+
+| 2026-12-30 | 稳定安装 ID：Android ID 单向哈希派生（本地开发版 1.2.4.1） | 用户需求：不需要真实手机 ID，能区分用户的 hash 即可，且卸载重装不变；`SettingsRepository` 注入 `deviceSeed`（`Settings.Secure.ANDROID_ID`），主路径用 `deriveInstallId` = SHA-256("retrovid-install-id-v1|" + seed) 前 16 字节转 UUID 形式；原始 Android ID 不上传、不落盘；同设备卸载重装确定性得到同一 ID；`load/save/update/ensureInstallId` 统一以派生值覆盖；`resetInstallId` 对稳定 ID 变 no-op；Settings 关于页移除「重置安装 ID」按钮并更新三语隐私文案；Auto Backup 保留为 Android ID 不可用时的兜底；同步 README/FAQ/site/内部文档；新增单测 `installIdDerivedFromDeviceSeedIsStableAcrossUninstallReinstall` | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED；APK 30,480,578 bytes sha256 `7bfb514e…`，zipalign -P16/签名/aapt2 1.2.4.1/10046 通过 | 交付本地 APK 给用户验收；发版需确认 |
 
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 

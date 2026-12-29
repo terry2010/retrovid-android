@@ -461,12 +461,10 @@ object I18n {
             "settings_privacy" to I18nEntry("Privacy", "隐私", "プライバシー"),
             "settings_privacy_text" to
                 I18nEntry(
-                    "No telemetry or device identifiers. Update check sends only version, OS, arch, language and a random install ID (signed).",
-                    "不采集设备标识、无遥测。更新检查仅上报版本、系统、架构、语言与随机安装 ID（带签名）。",
-                    "テレメトリや端末識別子は収集しません。更新確認はバージョン・OS・アーキテクチャ・言語・ランダムなインストール ID のみ送信します（署名付き）。",
+                    "No telemetry. Update check sends only version, OS, arch, language and a stable install ID derived from Android ID by one-way hash (signed); the raw Android ID is never sent. Reinstalling on the same device keeps the ID.",
+                    "无遥测。更新检查仅上报版本、系统、架构、语言与安装 ID（由设备 Android ID 经单向哈希派生并签名），不会上传原始 Android ID；同一设备卸载重装后安装 ID 不变。",
+                    "テレメトリはありません。更新確認はバージョン・OS・アーキテクチャ・言語と、端末の Android ID を一方向ハッシュで派生したインストール ID のみを署名付きで送信します。元の Android ID は送信されず、同じ端末では再インストールしても ID は変わりません。",
                 ),
-            "settings_reset_iid" to I18nEntry("Reset install ID", "重置安装 ID", "インストール ID をリセット"),
-            "settings_iid_reset" to I18nEntry("Install ID reset", "安装 ID 已重置", "インストール ID をリセットしました"),
             "settings_diagnostics" to I18nEntry("Logs & diagnostics", "日志与诊断", "ログと診断"),
             "settings_crash_logs" to I18nEntry("Crash logs", "崩溃日志", "クラッシュログ"),
             "settings_no_crash" to I18nEntry("No crash logs", "无崩溃记录", "クラッシュログはありません"),

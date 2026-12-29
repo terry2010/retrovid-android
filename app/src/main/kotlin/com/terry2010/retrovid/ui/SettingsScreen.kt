@@ -377,17 +377,6 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(tr("settings_privacy_text"), style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(
-                onClick = {
-                    container.scope.launch {
-                        container.settingsRepo.resetInstallId()
-                        container.showToast(tr("settings_iid_reset"))
-                    }
-                },
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.padding(top = 8.dp),
-            ) { Text(tr("settings_reset_iid")) }
         }
 
         SectionTitle(tr("settings_diagnostics"))

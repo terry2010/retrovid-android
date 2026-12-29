@@ -175,6 +175,48 @@ class DataLayerTest {
         }
 
     @Test
+    fun installIdDerivedFromDeviceSeedIsStableAcrossUninstallReinstall() =
+        runBlocking {
+            val dir = tempDir()
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            try {
+                val seed = "android-id-test-seed-123"
+                val expected = SettingsRepository.deriveInstallId(seed)
+                assertTrue(expected.matches(Regex("[0-9a-f-]{36}")))
+                val repo1 =
+                    SettingsRepository.forFile(
+                        File(dir, "settings.preferences_pb"),
+                        scope,
+                        deviceSeed = seed,
+                    )
+                assertEquals(expected, repo1.ensureInstallId())
+                // Simulate uninstall+reinstall: fresh settings + fresh install_id file,
+                // same device seed should derive the exact same id.
+                val repo2 =
+                    SettingsRepository.forFile(
+                        File(dir, "reinstalled.preferences_pb"),
+                        scope,
+                        deviceSeed = seed,
+                    )
+                assertEquals(expected, repo2.ensureInstallId())
+                assertEquals(expected, repo2.load().installId)
+                // Reset cannot break deterministic id stability.
+                assertEquals(expected, repo2.resetInstallId())
+                // Different device seed must produce a different id.
+                val other =
+                    SettingsRepository.forFile(
+                        File(dir, "other.preferences_pb"),
+                        scope,
+                        deviceSeed = "android-id-other-device",
+                    )
+                assertFalse(expected == other.ensureInstallId())
+            } finally {
+                scope.cancel()
+                dir.deleteRecursively()
+            }
+        }
+
+    @Test
     fun installIdSurvivesSettingsLossViaDedicatedBackupFile() =
         runBlocking {
             val dir = tempDir()

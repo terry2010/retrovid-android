@@ -136,7 +136,7 @@ No. Online relay uses ephemeral cache directories and loopback range bridging; s
 
 ### Does the app collect analytics?
 
-No telemetry or device identifiers. The optional update check sends only app version, OS, ABI, language and a random install ID, signed with the update protocol key.
+No telemetry. The optional update check sends only app version, OS, ABI, language and a stable install ID derived from Android ID by one-way hash, signed with the update protocol key. The raw Android ID is never sent; reinstalling on the same device keeps the ID.
 
 ### How do I update the app?
 

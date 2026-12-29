@@ -164,7 +164,7 @@ CREATE UNIQUE INDEX idx_jobs_remote_key ON jobs(source_key) WHERE kind='REMOTE';
 | `quick_terms_youtube` | String[] | `[]` | 快捷词（每行一词） |
 | `quick_terms_bilibili` | String[] | `[]` | 同上 |
 | `custom_subtitle_styles` | JSON | `[]` | `[{name, primary_color:"&HAABBGGRR", outline_color}]` |
-| `install_id` | String? | null→首启生成 UUID | 仅更新统计去重；可重置；v1.2.0.1 起同步落盘到专用文件 `files/install_id.txt` 供 Android Auto Backup 仅备份/恢复该文件（同设备云备份恢复后 UUID 不变，device-transfer 排除） |
+| `install_id` | String? | Android ID 经单向哈希派生的稳定 UUID | 仅更新统计去重；v1.2.4.1 起由 Android ID（固定盐 SHA-256）确定性派生，同设备卸载重装不变；原始 Android ID 不上传；仍落盘到专用文件 `files/install_id.txt`（Auto Backup 作为兜底），device-transfer 排除 |
 | `update_last_attempt_day` | String | `""` | UTC `YYYY-MM-DD`；每日至多一次（成败都计） |
 | `update_skip_version` | String | `""` | 跳过版本（空=无） |
 | `update_auto_check` | Bool? | true | 可选（桌面无开关；若加需三语） |
