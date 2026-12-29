@@ -43,9 +43,11 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -76,6 +78,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -454,6 +457,7 @@ private fun JobCard(
     var offsetX by remember(job.id) { mutableFloatStateOf(0f) }
     var targetOffset by remember(job.id) { mutableFloatStateOf(0f) }
     var draggingActive by remember(job.id) { mutableStateOf(false) }
+    var longPressedActive by remember(job.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val view = LocalView.current
     val animatorsEnabled = remember { ValueAnimator.areAnimatorsEnabled() }
@@ -599,72 +603,36 @@ private fun JobCard(
         modifier =
             Modifier
                 .fillMaxWidth()
+                // Initial-pass drag handler: wins horizontal drags that start on
+                // clickable chips/buttons without consuming taps or vertical scrolls.
                 .pointerInput(job.id, actionWidthPx) {
                     awaitEachGesture {
                         draggingActive = false
+                        longPressedActive = false
                         try {
-                            val down = awaitFirstDown()
-                            // The pointerInput lives on the stationary outer Box, not
-                            // the translated AppCard, so drag deltas stay in a stable
-                            // coordinate space. Skip touches on the exposed action panel.
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                             if (offsetX < -0.5f && down.position.x >= size.width + offsetX - 0.5f) {
                                 return@awaitEachGesture
                             }
-                            val startMs = System.nanoTime() / 1_000_000L
-                            val longPressMs = viewConfiguration.longPressTimeoutMillis
                             val touchSlop = viewConfiguration.touchSlop
                             var lastX = down.position.x
                             var dragging = false
-                            var longPressed = false
-                            var cancelled = false
+                            var ignored = false
                             while (true) {
-                                val event =
-                                    if (!dragging && !longPressed && !cancelled) {
-                                        val elapsed = (System.nanoTime() / 1_000_000L) - startMs
-                                        val remaining = longPressMs - elapsed
-                                        if (remaining > 0L) {
-                                            withTimeoutOrNull(remaining) { awaitPointerEvent() }
-                                        } else {
-                                            null
-                                        }
-                                    } else {
-                                        awaitPointerEvent()
-                                    }
-                                if (event == null) {
-                                    if (!dragging && !longPressed && !cancelled) {
-                                        longPressed = true
-                                        currentOnReveal(job.id)
-                                        settleOffset(-actionWidthPx)
-                                    }
-                                    continue
-                                }
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                 if (!change.pressed) {
-                                    draggingActive = false
-                                    if (longPressed) {
-                                        settleOffset(0f)
-                                        currentOnReveal(null)
-                                    } else if (dragging) {
+                                    if (dragging) {
+                                        change.consume()
+                                        draggingActive = false
                                         val target = if (offsetX < -actionWidthPx * 0.35f) -actionWidthPx else 0f
                                         settleOffset(target)
                                         currentOnReveal(if (target < -1f) job.id else null)
-                                    } else if (!cancelled && !change.isConsumed) {
-                                        if (currentRevealedJobId != null || offsetX < -1f) {
-                                            settleOffset(0f)
-                                            currentOnReveal(null)
-                                        } else {
-                                            currentOnOpenDetail()
-                                        }
                                     }
                                     break
                                 }
-                                if (change.isConsumed) {
-                                    cancelled = true
-                                    continue
-                                }
-                                if (cancelled) continue
-                                if (longPressed) {
-                                    change.consume()
+                                if (longPressedActive || ignored || change.isConsumed) {
+                                    if (dragging) change.consume()
                                     continue
                                 }
                                 if (dragging) {
@@ -687,11 +655,82 @@ private fun JobCard(
                                     offsetX = (offsetX + totalDx).coerceIn(-actionWidthPx, 0f)
                                     targetOffset = offsetX
                                 } else if (abs(totalDy) > touchSlop && abs(totalDy) > abs(totalDx)) {
-                                    cancelled = true
+                                    ignored = true
                                 }
                             }
                         } finally {
                             draggingActive = false
+                        }
+                    }
+                }
+                // Main-pass handler: taps open detail, long-press reveals actions.
+                .pointerInput(job.id, actionWidthPx) {
+                    awaitEachGesture {
+                        longPressedActive = false
+                        try {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (offsetX < -0.5f && down.position.x >= size.width + offsetX - 0.5f) {
+                                return@awaitEachGesture
+                            }
+                            val startMs = System.nanoTime() / 1_000_000L
+                            val longPressMs = viewConfiguration.longPressTimeoutMillis
+                            val touchSlop = viewConfiguration.touchSlop
+                            var longPressed = false
+                            var cancelled = false
+                            while (true) {
+                                val event =
+                                    if (!longPressed && !cancelled) {
+                                        val elapsed = (System.nanoTime() / 1_000_000L) - startMs
+                                        val remaining = longPressMs - elapsed
+                                        if (remaining > 0L) {
+                                            withTimeoutOrNull(remaining) { awaitPointerEvent() }
+                                        } else {
+                                            null
+                                        }
+                                    } else {
+                                        awaitPointerEvent()
+                                    }
+                                if (event == null) {
+                                    if (!longPressed && !cancelled) {
+                                        longPressed = true
+                                        longPressedActive = true
+                                        currentOnReveal(job.id)
+                                        settleOffset(-actionWidthPx)
+                                    }
+                                    continue
+                                }
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    if (longPressed) {
+                                        settleOffset(0f)
+                                        currentOnReveal(null)
+                                    } else if (!cancelled && !change.isConsumed) {
+                                        if (currentRevealedJobId != null || offsetX < -1f) {
+                                            settleOffset(0f)
+                                            currentOnReveal(null)
+                                        } else {
+                                            currentOnOpenDetail()
+                                        }
+                                    }
+                                    break
+                                }
+                                if (change.isConsumed) {
+                                    cancelled = true
+                                    continue
+                                }
+                                if (cancelled) continue
+                                if (longPressed) {
+                                    change.consume()
+                                    continue
+                                }
+                                val totalDx = change.position.x - down.position.x
+                                val totalDy = change.position.y - down.position.y
+                                if (abs(totalDy) > touchSlop && abs(totalDy) > abs(totalDx)) {
+                                    cancelled = true
+                                }
+                            }
+                        } finally {
+                            longPressedActive = false
                         }
                     }
                 },
@@ -733,9 +772,15 @@ private fun JobCard(
             contentPadding = PaddingValues(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val isRemote = job.kind == JobKind.REMOTE
+                val sourceIcon =
+                    when {
+                        job.kind != JobKind.REMOTE -> Icons.Outlined.Movie
+                        job.remoteSite.equals("bilibili", ignoreCase = true) -> Icons.Outlined.LiveTv
+                        job.remoteSite.equals("youtube", ignoreCase = true) -> Icons.Outlined.SmartDisplay
+                        else -> Icons.Outlined.Language
+                    }
                 Icon(
-                    if (isRemote) Icons.Outlined.Language else Icons.Outlined.Movie,
+                    sourceIcon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
@@ -748,33 +793,14 @@ private fun JobCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(8.dp))
-                if (job.status == JobStatus.QUEUED ||
-                    job.status == JobStatus.FAILED ||
-                    job.status == JobStatus.CANCELLED
-                ) {
-                    Button(
-                        onClick = {
-                            container.scope.launch {
-                                container.queueController.startJob(job.id)
-                                ConversionService.start(context)
-                            }
-                        },
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(start = 10.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
-                    ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(2.dp))
-                        Text(tr("start"), maxLines = 1)
-                    }
-                } else {
+                if (job.status == JobStatus.RUNNING || job.status == JobStatus.DONE) {
+                    Spacer(Modifier.width(8.dp))
                     StatusPill(
                         text = statusLabel,
                         containerColor =
                             when (job.status) {
                                 JobStatus.RUNNING -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                                 JobStatus.DONE -> MaterialTheme.colorScheme.success.copy(alpha = 0.14f)
-                                JobStatus.FAILED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
                                 else -> MaterialTheme.colorScheme.surfaceContainerHigh
                             },
                         contentColor = statusColor,
@@ -956,7 +982,22 @@ private fun JobCard(
                             }
                         }
                     }
-                    else -> Unit
+                    JobStatus.QUEUED, JobStatus.FAILED, JobStatus.CANCELLED -> {
+                        Button(
+                            onClick = {
+                                container.scope.launch {
+                                    container.queueController.startJob(job.id)
+                                    ConversionService.start(context)
+                                }
+                            },
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(start = 10.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                        ) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(2.dp))
+                            Text(tr("start"), maxLines = 1)
+                        }
+                    }
                 }
             }
         }

@@ -280,6 +280,24 @@ class UiRegressionTest {
     }
 
     @Test
+    fun swipeStartingOnOptionChipStillRevealsCardActions() {
+        insertJob("chipswipe.mp4", detected3d = "sbs")
+        waitForText("chipswipe.mp4")
+        waitForText("Audio: Auto")
+        val before = rowBounds("chipswipe.mp4")
+        val density = rule.activity.resources.displayMetrics.density
+        // Drag past the 35% open threshold while starting directly on a clickable chip.
+        rule.onAllNodesWithText("Audio: Auto").onFirst().performTouchInput {
+            down(center)
+            moveBy(Offset(-120f * density, 0f))
+            up()
+        }
+        rule.waitUntil(4_000) { rowBounds("chipswipe.mp4").left < before.left - 30f }
+        rule.onRoot().performTouchInput { click(Offset(center.x, height * 0.70f)) }
+        rule.waitUntil(4_000) { abs(rowBounds("chipswipe.mp4").left - before.left) < 4f }
+    }
+
+    @Test
     fun detailSettingsManualInputLinkedOutputAndSourceButtons() {
         insertJob(
             "online.mp4",
