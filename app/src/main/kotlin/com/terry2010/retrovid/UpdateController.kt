@@ -221,6 +221,9 @@ class UpdateController(
                                 InstallOutcome.NeedsPermission -> {
                                     notifier.cancel(NotificationHelper.ID_UPDATE)
                                     _state.value = UpdateUiState.NeedsPermission(info)
+                                    // Jump straight to the per-app "install unknown apps"
+                                    // settings page; returning after granting auto-retries.
+                                    withContext(Dispatchers.Main) { openInstallPermissionSettings() }
                                 }
                                 is InstallOutcome.Failed -> {
                                     notifier.cancel(NotificationHelper.ID_UPDATE)
@@ -245,6 +248,18 @@ class UpdateController(
         try {
             context.startActivity(inst.unknownSourcesSettingsIntent())
         } catch (_: Exception) {
+            try {
+                context.startActivity(inst.appDetailsSettingsIntent())
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** Resume hook: after the user grants install permission in system settings, retry automatically. */
+    fun onAppForeground() {
+        val st = _state.value
+        if (st is UpdateUiState.NeedsPermission && installer?.canInstallPackages() == true) {
+            retryInstall()
         }
     }
 
@@ -266,10 +281,14 @@ class UpdateController(
         val file = if (name != null) File(File(File(context.cacheDir, "update"), info.latest), name) else null
         val inst = installer
         if (file != null && file.exists() && inst != null) {
+            _state.value = UpdateUiState.Installing(info)
             scope.launch(Dispatchers.Main) {
                 when (val o = inst.install(file)) {
                     InstallOutcome.Started -> _state.value = UpdateUiState.Idle
-                    InstallOutcome.NeedsPermission -> _state.value = UpdateUiState.NeedsPermission(info)
+                    InstallOutcome.NeedsPermission -> {
+                        _state.value = UpdateUiState.NeedsPermission(info)
+                        openInstallPermissionSettings()
+                    }
                     is InstallOutcome.Failed -> _state.value = UpdateUiState.Failed(o.reason, info)
                 }
             }

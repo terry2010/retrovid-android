@@ -230,6 +230,9 @@ class PlatformTest {
                     .toString()
                     .startsWith("package:"),
             )
+            val details = installer.appDetailsSettingsIntent()
+            assertTrue(details.data.toString().startsWith("package:"))
+            assertTrue(details.action == android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             val can = installer.canInstallPackages()
             assertTrue(can || !can)
             // installing invalid apk fails validation before permission check

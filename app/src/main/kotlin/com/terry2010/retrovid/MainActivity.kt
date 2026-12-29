@@ -29,6 +29,14 @@ class MainActivity : ComponentActivity() {
         handleIntentAsync(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        try {
+            container.updateController.onAppForeground()
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onDestroy() {
         if (isFinishing) {
             // Exiting the app must stop LAN streaming; it is never left behind
