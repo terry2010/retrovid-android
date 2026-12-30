@@ -379,6 +379,7 @@ object I18n {
                 ),
             "hotspot_open_settings" to
                 I18nEntry("Open personal hotspot settings", "打开系统个人热点设置", "システムのテザリング設定を開く"),
+            "hotspot_launch" to I18nEntry("Start hotspot", "启动手机热点", "テザリングを開始"),
             "hotspot_settings_unavailable" to
                 I18nEntry("Unable to open hotspot settings", "无法打开系统热点设置", "ホットスポット設定を開けません"),
             "vpn_warning" to

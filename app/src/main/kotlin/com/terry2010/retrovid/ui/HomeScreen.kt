@@ -98,6 +98,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -119,6 +120,7 @@ import com.terry2010.retrovid.model.RemoteUrls
 import com.terry2010.retrovid.model.Site
 import com.terry2010.retrovid.model.SubtitleSource
 import com.terry2010.retrovid.model.allowedOutput3dFormats
+import com.terry2010.retrovid.platform.hotspot.HotspotGuidance
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -1125,10 +1127,8 @@ private fun HomeStreamPanel(
                 Box(
                     modifier =
                         Modifier
-                            .size(132.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(Color.White)
-                            .padding(4.dp),
+                            .size(120.dp)
+                            .clip(MaterialTheme.shapes.small),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (qr != null) {
@@ -1174,11 +1174,42 @@ private fun HomeStreamPanel(
                             )
                         }
                     }
-                    Text(
-                        tr("stream_step1_title"),
-                        style = MaterialTheme.typography.labelSmall,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(top = 4.dp),
-                    )
+                    ) {
+                        Text(
+                            tr("stream_step1_title"),
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier =
+                                Modifier
+                                    .height(24.dp)
+                                    .clickable(role = Role.Button) {
+                                        if (!HotspotGuidance.openHotspotSettings(context)) {
+                                            container.showToast(tr("hotspot_settings_unavailable"))
+                                        }
+                                    },
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(horizontal = 6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    tr("hotspot_launch"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
                     Text(
                         tr("stream_step2_title"),
                         style = MaterialTheme.typography.labelSmall,

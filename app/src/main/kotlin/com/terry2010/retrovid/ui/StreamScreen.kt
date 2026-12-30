@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -461,9 +460,7 @@ private fun AddressQrBlock(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.small)
-                            .background(Color.White)
-                            .padding(6.dp),
+                            .clip(MaterialTheme.shapes.small),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(

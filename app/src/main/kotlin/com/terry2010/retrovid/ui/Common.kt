@@ -266,13 +266,13 @@ fun OptionChip(
                 Modifier
                     .fillMaxWidth()
                     .clickable { expanded = true }
-                    .heightIn(min = 32.dp)
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                    .heightIn(min = 24.dp)
+                    .padding(horizontal = 4.dp, vertical = 0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.copy(lineHeight = 14.sp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -281,7 +281,7 @@ fun OptionChip(
                 Icons.Default.ArrowDropDown,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(14.dp),
             )
         }
     }

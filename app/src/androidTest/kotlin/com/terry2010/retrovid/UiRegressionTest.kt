@@ -444,6 +444,7 @@ class UiRegressionTest {
         // QR panel sits above the job list (not as a prepended lazy item hidden
         // above the current scroll anchor), so it is visible immediately.
         waitForText("1. Connect to the same network")
+        waitForText("Start hotspot")
         waitForText("2. Scan the QR code or enter the address")
         waitForText("Stop streaming")
         val rootHeight = rule.onRoot().fetchSemanticsNode().boundsInRoot.height
@@ -580,8 +581,8 @@ class UiRegressionTest {
         assertTrue("audio/subtitle row must sit below format row", audioBounds.top >= maxOf(inBounds.bottom, outBounds.bottom) - 1f)
         val density = rule.activity.resources.displayMetrics.density
         assertTrue(
-            "option chips must be compact (<= 36dp tall), was ${audioBounds.height / density}dp",
-            audioBounds.height / density <= 36f,
+            "option chips must be compact (<= 28dp tall), was ${audioBounds.height / density}dp",
+            audioBounds.height / density <= 28f,
         )
 
         // Input format picker
