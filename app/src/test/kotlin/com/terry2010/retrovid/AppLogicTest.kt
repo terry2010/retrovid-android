@@ -562,12 +562,23 @@ class AppLogicTest {
     fun outputShareProviderUriCarriesRealFilenameForOemSharesheets() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val target = android.net.Uri.parse("content://media/external/video/media/123456")
+        OutputShareProvider.clearEntriesForTest()
         val uri = OutputShareProvider.uri(ctx, target, "我的视频 第1集.mkv", "video/x-matroska")
         assertEquals("我的视频 第1集.mkv", uri.lastPathSegment)
-        assertEquals("video/x-matroska", uri.getQueryParameter("mime"))
-        assertEquals(target.toString(), uri.getQueryParameter("target"))
+        val segments = uri.pathSegments
+        assertEquals(listOf("v"), segments.take(1))
+        assertEquals(3, segments.size)
+        assertEquals(32, segments[1].length)
+        assertEquals(target, OutputShareProvider.targetForTest(uri))
+        // No client-controlled target/mime query params on the granted URI.
+        assertNull(uri.query)
+        assertFalse(uri.toString().contains("123456"))
         assertTrue(uri.toString().startsWith("content://"))
         assertEquals(ctx.packageName + ".outshare", uri.authority)
+        // A rewritten path/query cannot resolve to any other target.
+        val tampered = uri.buildUpon().appendQueryParameter("target", "file:///data/data/x").build()
+        assertEquals(target, OutputShareProvider.targetForTest(tampered))
+        assertNull(OutputShareProvider.targetForTest(uri.buildUpon().path("/v/deadbeef/other.mkv").build()))
     }
 
     @Test

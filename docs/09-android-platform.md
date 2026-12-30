@@ -142,7 +142,7 @@
   - **备选优化 [spike S0-07]**：`insert` 后拿 `openFileDescriptor("rw")` 的 FD，ffmpeg 输出直接用 `/proc/self/fd/<fd>` 路径 + `-f`（若各机型 MediaStore FD 可寻址且 `/proc/self/fd` 可被 ffmpeg 重开）——省去二次复制；不成立就保留上述暂存+复制（v1 默认）。**不把媒体库路径当真实文件路径传给 ffmpeg**（scoped storage 不保证）。
 - Android 8/9（API 26–28）回退：运行时请求 `WRITE_EXTERNAL_STORAGE`；写 `Environment.getExternalStoragePublicDirectory(DIRECTORY_MOVIES)/RetroVid/<subdir>/<name>`；写后 `MediaScannerConnection.scanFile`；去重/清理同语义；权限拒绝则提示仅可用应用私有目录/引导。
 - `output` 读取（LAN 服务、探测、打开/分享）：
-  - 分享/打开用 MediaStore `content://` URI（`ACTION_VIEW`/`ACTION_SEND` + `FLAG_GRANT_READ_URI_PERMISSION`）；FileProvider 仅用于自有 `filesDir/cache`（日志、APK、导出预设、websubs）。
+  - 分享/打开用 MediaStore `content://` URI（`ACTION_VIEW`/`ACTION_SEND` + `FLAG_GRANT_READ_URI_PERMISSION`）；FileProvider 仅用于自有 `filesDir/cache`（日志、APK、导出预设、websubs）。`OutputShareProvider`（v1.3.0.1 审计修复）用进程内不透明 token + 有界 LRU 映射保存 target/mime（URI 路径 `v/<32位token>/<安全文件名>`），忽略全部 query 参数、只允许 `mode == "r"`——防止获授权应用篡改旧 `target` query 造成 confused-deputy 任意 content/file 读取。
   - 串流/直发探测需要可寻址文件：方案 A **[spike S0-07]** `ContentResolver.openFileDescriptor(uri,"r")` 持 FD → 以 `/proc/self/fd/<fd>` 或 `FileInputStream/FileChannel` 供 ffprobe/ffmpeg/服务器 Range（验证 FFmpeg 能否读取/seek 该路径与 FD 生命周期）；方案 B 失败时：对**要串流的**已完成产物按需复制一份到 `cache/library/<jobId>.<ext>`（真实路径；按缓存清理；不复制到持久库），直发/实时转码/remux 全用该副本，删队列条目时清理。文档/实现二选一以 spike 为准。
 - 清理按钮「清理串流缓存」清 `cache/stream-cache`、`cache/library` 可重建文件；**不**删 MediaStore 输出。
 
@@ -209,7 +209,7 @@
 2. 下载 `assets` 表中 Android 资产（文件名如 `RetroVid-<ver>-android.apk`，由用户确认/服务端返回；选择规则：`.apk` + 与 `arch` 匹配且非 play；无匹配→失败回退浏览器）到 `cacheDir/update/<latest>/`；OkHttp 流式写 + 进度通知 + 可取消；断点续传可选（`Range` 若服务器支持，GitHub Release 支持重定向到 CDN；失败重下）。
 3. 下载完成 `sha256(file)` 与更新 API `assets[name]`（64 位小写 hex）比对；不符删除+失败。
 4. 安装：
-   - 首选 `PackageInstaller`：`createSession(SessionParams(MODE_FULL_INSTALL))` → `openWrite` 写入 APK（从下载文件流式复制）→ `commit(PendingIntent)`；系统弹出安装确认（用户点安装）→ 回调 `STATUS_PENDING_USER_ACTION` 会发 `Intent`（安装确认 Activity）→ `startActivity`；后续 `STATUS_SUCCESS`/`FAILURE` 广播/回调；失败映射原因。
+   - 首选 `PackageInstaller`：`createSession(SessionParams(MODE_FULL_INSTALL))` → `openWrite` 写入 APK（从下载文件流式复制）→ `commit(PendingIntent)`；系统弹出安装确认（用户点安装）→ 回调 `STATUS_PENDING_USER_ACTION` 会发 `Intent`（安装确认 Activity）→ `startActivity`；后续 `STATUS_SUCCESS`/`FAILURE` 广播/回调；失败映射原因。**结果回调防伪造（v1.3.0.1 审计修复）**：每次 `install` 生成随机 nonce 写入 mutable `PendingIntent` base intent，接收器校验 action + nonce（API 33+ 同时 `RECEIVER_NOT_EXPORTED`），拒绝外部伪造广播借 RetroVid 身份 `startActivity` 任意 Intent/URI 授权（API 26–32 防护）。
    - 备选：`Intent(ACTION_VIEW)` + `FileProvider.getUriForFile(cacheDir/update/...apk)` + `setDataAndType(uri, "application/vnd.android.package-archive")` + `FLAG_GRANT_READ_URI_PERMISSION`（部分 OEM 对 PackageInstaller 会话有差异，保留两条路径）。FileProvider 需配 `cache-path` + 只暴露 update 目录。
    - 权限：`canRequestPackageInstalls()`（API 26+；API 26 为 `allowInstallUnknownApps`）为 false → 引导 `ACTION_MANAGE_UNKNOWN_APP_SOURCES`（`package:` URI）并说明；返回后重试。
    - 校验版本：`versionCode`（`PackageManager.getPackageInfo` 自身 vs 解析 APK 的 `PackageManager.getPackageArchiveInfo`）必须大于或按服务端 allowDowngrade 规则；签名不一致由系统拒装（同签名键保证）；不降级。

@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
+import java.util.UUID
 
 sealed interface InstallOutcome {
     data object Started : InstallOutcome
@@ -32,6 +33,10 @@ class ApkInstaller(
     private val context: Context,
 ) {
     private var receiver: BroadcastReceiver? = null
+
+    /** Per-install nonce echoed back inside the mutable PackageInstaller result PendingIntent. */
+    internal var installNonce: String? = null
+        private set
 
     fun canInstallPackages(): Boolean =
         try {
@@ -89,12 +94,17 @@ class ApkInstaller(
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             params.setSize(apk.length())
             val sessionId = installer.createSession(params)
+            val nonce = UUID.randomUUID().toString()
+            installNonce = nonce
             installer.openSession(sessionId).use { session ->
                 session.openWrite("base.apk", 0, apk.length()).use { out ->
                     apk.inputStream().use { input -> input.copyTo(out) }
                     session.fsync(out)
                 }
-                val intent = Intent(ACTION_INSTALL_RESULT).setPackage(context.packageName)
+                val intent =
+                    Intent(ACTION_INSTALL_RESULT)
+                        .setPackage(context.packageName)
+                        .putExtra(EXTRA_INSTALL_NONCE, nonce)
                 val flags =
                     if (Build.VERSION.SDK_INT >= 31) {
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
@@ -102,7 +112,7 @@ class ApkInstaller(
                         PendingIntent.FLAG_UPDATE_CURRENT
                     }
                 val pending = PendingIntent.getBroadcast(context, sessionId, intent, flags)
-                registerReceiver { statusIntent ->
+                registerReceiver(nonce) { statusIntent ->
                     val status = statusIntent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
                     if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                         val confirm: Intent? =
@@ -129,7 +139,10 @@ class ApkInstaller(
         }
     }
 
-    private fun registerReceiver(onResult: (Intent) -> Unit) {
+    private fun registerReceiver(
+        nonce: String,
+        onResult: (Intent) -> Unit,
+    ) {
         unregisterReceiver()
         val r =
             object : BroadcastReceiver() {
@@ -137,7 +150,11 @@ class ApkInstaller(
                     ctx: Context?,
                     intent: Intent?,
                 ) {
-                    if (intent != null) onResult(intent)
+                    // On API < 33 a protected broadcast flag is unavailable, so only
+                    // accept the result carrying this install's unguessable nonce.
+                    if (intent == null || intent.action != ACTION_INSTALL_RESULT) return
+                    if (intent.getStringExtra(EXTRA_INSTALL_NONCE) != nonce) return
+                    onResult(intent)
                 }
             }
         val filter = IntentFilter(ACTION_INSTALL_RESULT)
@@ -182,5 +199,6 @@ class ApkInstaller(
 
     companion object {
         const val ACTION_INSTALL_RESULT = "com.terry2010.retrovid.INSTALL_RESULT"
+        internal const val EXTRA_INSTALL_NONCE = "com.terry2010.retrovid.extra.INSTALL_NONCE"
     }
 }

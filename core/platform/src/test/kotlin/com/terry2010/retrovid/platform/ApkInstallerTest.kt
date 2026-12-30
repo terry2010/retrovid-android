@@ -17,6 +17,7 @@ import com.terry2010.retrovid.platform.update.InstallOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -85,12 +86,24 @@ class ApkInstallerTest {
                     .lastOrNull { it.intentFilter.hasAction(ApkInstaller.ACTION_INSTALL_RESULT) }
             assertNotNull(wrapper)
             val receiver = wrapper!!.broadcastReceiver
+            val nonce = installer.installNonce
+            assertNotNull(nonce)
             val confirm = Intent("com.terry2010.retrovid.CONFIRM_INSTALL")
             val pending =
                 Intent(ApkInstaller.ACTION_INSTALL_RESULT)
                     .setPackage(app.packageName)
+                    .putExtra(ApkInstaller.EXTRA_INSTALL_NONCE, nonce)
                     .putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_PENDING_USER_ACTION)
                     .putExtra(Intent.EXTRA_INTENT, confirm)
+            // Spoofed/stale broadcasts without the current nonce are ignored.
+            val spoofed =
+                Intent(ApkInstaller.ACTION_INSTALL_RESULT)
+                    .setPackage(app.packageName)
+                    .putExtra(ApkInstaller.EXTRA_INSTALL_NONCE, "wrong")
+                    .putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_PENDING_USER_ACTION)
+                    .putExtra(Intent.EXTRA_INTENT, confirm)
+            receiver.onReceive(app, spoofed)
+            assertNull(shadowOf(app).nextStartedActivity)
             receiver.onReceive(app, pending)
             val started = shadowOf(app).nextStartedActivity
             assertNotNull(started)
@@ -100,6 +113,7 @@ class ApkInstallerTest {
             // Non-action statuses and null intent are ignored safely.
             val failure =
                 Intent(ApkInstaller.ACTION_INSTALL_RESULT)
+                    .putExtra(ApkInstaller.EXTRA_INSTALL_NONCE, nonce)
                     .putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
             receiver.onReceive(app, failure)
             receiver.onReceive(app, null)
@@ -241,6 +255,7 @@ class ApkInstallerTest {
             val confirm = Intent("legacy.CONFIRM")
             val pending =
                 Intent(ApkInstaller.ACTION_INSTALL_RESULT)
+                    .putExtra(ApkInstaller.EXTRA_INSTALL_NONCE, installer.installNonce)
                     .putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_PENDING_USER_ACTION)
                     .putExtra(Intent.EXTRA_INTENT, confirm)
             wrapper!!.broadcastReceiver.onReceive(app, pending)

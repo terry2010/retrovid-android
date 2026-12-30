@@ -645,7 +645,8 @@ fun Application.installRoutes(
             val root = File(deps.diagDir, "hls")
             generateDiagAsset(deps, "hls")
             val f = File(root, seg)
-            if (!f.canonicalPath.startsWith(root.canonicalPath)) {
+            val rootCanonical = root.canonicalPath + File.separator
+            if (!f.canonicalPath.startsWith(rootCanonical)) {
                 call.respondAscii(HttpStatusCode.BadRequest, "bad path")
                 return@get
             }
