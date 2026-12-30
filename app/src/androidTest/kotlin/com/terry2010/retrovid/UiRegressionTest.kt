@@ -447,6 +447,11 @@ class UiRegressionTest {
         waitForText("Start hotspot")
         waitForText("2. Scan the QR code or enter the address")
         waitForText("Stop streaming")
+        val addrBounds = rule.onNodeWithTag("home_stream_address_cycle").fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "address switcher must be a square button",
+            abs(addrBounds.width - addrBounds.height) <= 2f && addrBounds.width > 40f,
+        )
         val rootHeight = rule.onRoot().fetchSemanticsNode().boundsInRoot.height
         val qrNode =
             rule.onAllNodes(hasContentDescription("QR content:", substring = true), useUnmergedTree = true)

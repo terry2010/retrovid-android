@@ -75,6 +75,17 @@ fun streamAddressRoleLabel(
         else -> tr("stream_other_ip")
     }
 
+/** Next selectable address after [current], wrapping around like the Stream page selector. */
+fun nextStreamAddress(
+    current: IfaceAddress,
+    selectable: List<IfaceAddress>,
+): IfaceAddress {
+    if (selectable.isEmpty()) return current
+    val index = selectable.indexOfFirst { it.ip == current.ip }
+    if (index < 0) return selectable.first()
+    return selectable[(index + 1) % selectable.size]
+}
+
 fun generateQrBitmap(
     text: String,
     sizePx: Int = 640,

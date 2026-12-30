@@ -27,6 +27,7 @@ import com.terry2010.retrovid.relay.RemoteResolver
 import com.terry2010.retrovid.relay.ResolverVersion
 import com.terry2010.retrovid.relay.UpstreamBridge
 import com.terry2010.retrovid.ui.generateQrBitmap
+import com.terry2010.retrovid.ui.nextStreamAddress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -746,6 +747,20 @@ class AppLogicTest {
         assertTrue(wifiOnly.hotspotAddresses.isEmpty())
         assertEquals(listOf("192.168.1.23"), wifiOnly.wifiAddresses.map { it.ip })
         assertEquals("http://192.168.1.23:8741/", wifiOnly.primaryUrl)
+    }
+
+    @Test
+    fun nextStreamAddressCyclesThroughSelectableAddresses() {
+        val hotspot = NetworkClassifier.fromStringAddress("swlan0", "192.168.43.1")
+        val wifi = NetworkClassifier.fromStringAddress("wlan0", "192.168.1.23")
+        val other = NetworkClassifier.fromStringAddress("eth0", "10.0.0.2")
+        val selectable = listOf(hotspot, wifi, other)
+        assertEquals(wifi, nextStreamAddress(hotspot, selectable))
+        assertEquals(other, nextStreamAddress(wifi, selectable))
+        assertEquals(hotspot, nextStreamAddress(other, selectable))
+        assertEquals(hotspot, nextStreamAddress(hotspot, emptyList()))
+        val unknown = NetworkClassifier.fromStringAddress("wlan0", "1.2.3.4")
+        assertEquals(hotspot, nextStreamAddress(unknown, selectable))
     }
 
     @Test
