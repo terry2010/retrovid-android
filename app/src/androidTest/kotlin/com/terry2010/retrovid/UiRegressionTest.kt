@@ -16,6 +16,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.moveBy
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -416,8 +418,8 @@ class UiRegressionTest {
 
     @Test
     fun homeStreamToggleSameRowAsAddShowsQrAndStopsService() {
-        insertJob("stream-src.mp4", detected3d = "sbs")
-        waitForText("stream-src.mp4")
+        repeat(5) { insertJob("stream-src-$it.mp4", detected3d = "sbs") }
+        waitForText("stream-src-0.mp4")
         waitForText("Add videos")
         val addBounds = rule.onNodeWithText("Add videos").fetchSemanticsNode().boundsInRoot
         val toggleBounds = rule.onNodeWithTag("home_stream_toggle").fetchSemanticsNode().boundsInRoot
@@ -469,6 +471,14 @@ class UiRegressionTest {
             "home QR must be enlarged (>= 150dp), was ${qrNode.boundsInRoot.width / density}dp",
             qrNode.boundsInRoot.width / density >= 150f,
         )
+
+        // The QR panel is a normal list item: scrolling the video cards also scrolls it away.
+        val panelTopBefore = rule.onNodeWithTag("home_stream_panel").fetchSemanticsNode().boundsInRoot.top
+        rule.onNodeWithTag("home_stream_panel").performTouchInput { swipeUp() }
+        rule.waitUntil(5_000) {
+            val nodes = rule.onAllNodesWithTag("home_stream_panel").fetchSemanticsNodes()
+            nodes.isEmpty() || nodes.first().boundsInRoot.top < panelTopBefore - 20f
+        }
 
         // Calling the same button again stops the streaming service and hides the QR panel.
         rule.onNodeWithTag("home_stream_toggle").performClick()

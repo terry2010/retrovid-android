@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -152,6 +153,14 @@ fun HomeScreen(
     var showUrlDialog by remember { mutableStateOf(false) }
     val revealedJobIdState = remember { mutableStateOf<Long?>(null) }
     val revealedJobId = revealedJobIdState.value
+    val jobListState = rememberLazyListState()
+
+    // Starting the stream prepends the QR panel to the job list; scroll to the
+    // top so the panel is visible immediately instead of staying above the
+    // list's previous anchor. Afterwards it scrolls together with the cards.
+    LaunchedEffect(serverStatus.running) {
+        if (serverStatus.running) jobListState.scrollToItem(0)
+    }
 
     // Cancelled/Failed labels are transient: leaving the Home view clears them.
     DisposableEffect(Unit) {
@@ -264,13 +273,6 @@ fun HomeScreen(
                 onAdd = { pickFiles() },
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
             )
-            if (serverStatus.running) {
-                HomeStreamPanel(
-                    container = container,
-                    lang = lang,
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 2.dp),
-                )
-            }
         }
         if (jobs.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -334,10 +336,16 @@ fun HomeScreen(
             }
         } else {
             LazyColumn(
+                state = jobListState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (serverStatus.running) {
+                    item(key = "home_stream_panel") {
+                        HomeStreamPanel(container, lang, Modifier.fillMaxWidth())
+                    }
+                }
                 items(jobs, key = { it.id }) { job ->
                     JobCard(
                         container,
@@ -1121,7 +1129,10 @@ private fun HomeStreamPanel(
     val primary = status.primaryAddress
     val url = status.primaryUrl
     val qr = remember(url) { url?.let { generateQrBitmap(it, 512) } }
-    AppCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+    AppCard(
+        modifier = modifier.fillMaxWidth().testTag("home_stream_panel"),
+        contentPadding = PaddingValues(12.dp),
+    ) {
         if (primary != null && url != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
