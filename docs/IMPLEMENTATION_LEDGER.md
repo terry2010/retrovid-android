@@ -8,10 +8,12 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-30（本地开发版 1.2.5.4/10052 交付：首页二维码面板 WiFi IP 方形按钮循环切换地址/QR）
-- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.5.4 已交付
-- **最近本地交付（1.2.5.4 / 10052，未发布）**：`dist/RetroVid-1.2.5.4-android.apk`（30,486,474 bytes，sha256 `afd0ecce76b965f93b413b4b82690e10a35d4d2280a3c0c85c42248c7c033359`）；aapt2 1.2.5.4/10052，zipalign -P16 / apksigner 证书 `f989f7da…` 通过；全量门禁绿 + 仪器 19/19 PASSED；未发版、未 push
-  - 首页 QR 面板角色标签改为 56dp 方形按钮（显示 `类型 · 接口名`，如 WiFi IP / wlan0）；点击按串流页同顺序（hotspot+wifi+other）调用 `nextStreamAddress` + `container.selectAddress` 循环下一个地址，URL 与二维码同步刷新；单测 `nextStreamAddressCyclesThroughSelectableAddresses` + 仪器断言方形尺寸
+- **最后更新**：2026-12-30（本地开发版 1.2.5.5/10053 交付：二维码放大贴边无白边；WiFi IP 改单行长方形按钮）
+- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.5.5 已交付
+- **最近本地交付（1.2.5.5 / 10053，未发布）**：`dist/RetroVid-1.2.5.5-android.apk`（30,486,162 bytes，sha256 `a0455bdb95467a23572a083eb3284dddbdc7e2552ec1f0436efe2c9435f41324`）；aapt2 1.2.5.5/10053，zipalign -P16 / apksigner 证书 `f989f7da…` 通过；全量门禁绿 + 仪器 19/19 PASSED；未发版、未 push
+  - QR 位图 `generateQrBitmap` MARGIN 4→0（无静区白边），首页 QR 120→160dp，首页/串流页 QR 去掉圆角裁剪与容器内边距，图片贴边展示；ZXing 解码单测在无静区下仍 PASSED
+  - 首页 QR 面板地址切换按钮由 56dp 方形改为 30dp 高长方形（单行 `类型 · 接口名`，maxLines=1/softWrap=false 不换行），点击循环地址/QR 逻辑不变；仪器断言长方形/单行文字/QR 宽度 ≥150dp
+- **历史本地交付（1.2.5.4 / 10052）**：`dist/RetroVid-1.2.5.4-android.apk`（30,486,474 bytes，sha256 `afd0ecce76b965f93b413b4b82690e10a35d4d2280a3c0c85c42248c7c033359`）；首页二维码面板 WiFi IP 方形按钮循环切换地址/QR
 - **历史本地交付（1.2.5.3 / 10051）**：`dist/RetroVid-1.2.5.3-android.apk`（30,485,678 bytes，sha256 `f9d2d15bf46e5bc6793806173afc8f0b1463ca4be91e80e0673d1f2c5c7ffbec`）；QR 去额外白框、首页启动手机热点小按钮、OptionChip 24dp 紧凑
   - 首页 QR 面板与 Stream 页 AddressQrBlock 均去掉额外白底容器/内边距（仅保留 QR 位图自带静区）；首页 QR 120dp
   - 首页 QR 面板「1. 连接同一网络」右侧新增紧凑 24dp 小按钮「启动手机热点」（`hotspot_launch` 三语），点击复用 `HotspotGuidance.openHotspotSettings` 与串流页同一设置跳转；空态/缺失提示复用
@@ -392,6 +394,7 @@
 | 2026-12-30 | 首页三按钮同排+宽版串流+修复二维码不显示（本地开发版 1.2.5.2） | HomeScreen：粘贴/添加/串流合并同一 Row（weight 1.35/1/1，高 48dp，图标 16dp，串流运行中变停止串流 Outlined，空闲 FilledTonal）；删除串流帮助文字、onOpenStream 参数与 i18n stream_help；空态复用同一 HomeActionRow；根因修复：QR 面板由 LazyColumn 头部 item 移到按钮行与列表之间的普通 Column 子项（LazyList 按旧首项 key 锚定滚动位置导致新增头部 item 落在视口上方不可见）；UiRegressionTest 改断言串流与添加视频同一行/宽度≥80dp/无帮助文字/QR 在屏幕内可见 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 19/19 PASSED；release APK 模拟器实测首页三按钮同排，点串流后立即显示二维码+「1. 连接同一网络/2. 扫码或输入地址」；APK 30,485,322 bytes sha256 `8da9c623…`，zipalign -P16/签名/aapt2 1.2.5.2/10050 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.3/10051 起 |
 | 2026-12-30 | QR 去白框+热点快捷按钮+OptionChip 再紧凑（本地开发版 1.2.5.3） | HomeStreamPanel 与 StreamScreen AddressQrBlock 去掉额外白底容器/内边距（QR 位图自带静区），首页 QR 120dp；HomeStreamPanel「1. 连接同一网络」右侧加 24dp 小按钮 hotspot_launch（三语 启动手机热点/Start hotspot/テザリングを開始），点击调用 HotspotGuidance.openHotspotSettings（与串流页一致）失败 toast hotspot_settings_unavailable；Common OptionChip minHeight 32→24dp、padding 8×2→4×0dp、lineHeight 14sp、arrow 14dp；仪器断言 chip ≤28dp + 首页流面板出现 Start hotspot | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 19/19 PASSED；APK 30,485,678 bytes sha256 `f9d2d15b…`，zipalign -P16/签名/aapt2 1.2.5.3/10051 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.4/10052 起 |
 | 2026-12-30 | 首页 QR 面板 IP 方形按钮循环切换（本地开发版 1.2.5.4） | StreamScreen 提取顶层 `nextStreamAddress(current, selectable)` 按 hotspot+wifi+other 顺序循环；HomeStreamPanel 原 `类型 · 接口名` 纯文本改为 56dp 方形 Surface 按钮（testTag home_stream_address_cycle，显示 role + interfaceName），点击 `container.selectAddress(next.ip)` 同步刷新 primaryUrl/QR；AppLogicTest 新增循环单测（未知 IP 回退首个/空列表保持）；UiRegressionTest 新增方形尺寸断言 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 19/19 PASSED；APK 30,486,474 bytes sha256 `afd0ecce…`，zipalign -P16/签名/aapt2 1.2.5.4/10052 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.5/10053 起 |
+| 2026-12-30 | QR 放大贴边无白边+IP 按钮长方形单行（本地开发版 1.2.5.5） | StreamScreen.generateQrBitmap MARGIN 4→0（去掉位图静区白边）；首页 HomeStreamPanel QR 120→160dp、去掉 Box clip，StreamScreen AddressQrBlock 去掉 Box clip（QR 图片直接贴边无白边/内边距）；地址切换按钮 56dp 方形→30dp 高长方形（Surface + Box padding h8，Text `类型 · 接口名` maxLines=1 softWrap=false）；UiRegressionTest 断言地址按钮长方形/单行 `IP · ` 文本/QR 宽度 ≥150dp（修掉重复 density 声明的测试编译错误） | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 19/19 PASSED；ZXing 无静区 QR 解码单测 PASSED；APK 30,486,162 bytes sha256 `a0455bdb…`，zipalign -P16/签名/aapt2 1.2.5.5/10053 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.6/10054 起 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。

@@ -449,8 +449,12 @@ class UiRegressionTest {
         waitForText("Stop streaming")
         val addrBounds = rule.onNodeWithTag("home_stream_address_cycle").fetchSemanticsNode().boundsInRoot
         assertTrue(
-            "address switcher must be a square button",
-            abs(addrBounds.width - addrBounds.height) <= 2f && addrBounds.width > 40f,
+            "address switcher must be a single-line rectangle",
+            addrBounds.width > addrBounds.height && addrBounds.height / density <= 34f,
+        )
+        assertTrue(
+            "address button label must stay on one line",
+            rule.onAllNodesWithText("IP · ", substring = true).fetchSemanticsNodes().isNotEmpty(),
         )
         val rootHeight = rule.onRoot().fetchSemanticsNode().boundsInRoot.height
         val qrNode =
@@ -460,6 +464,10 @@ class UiRegressionTest {
         assertTrue(
             "QR must be visible inside the screen",
             qrNode.boundsInRoot.top >= 0f && qrNode.boundsInRoot.bottom <= rootHeight,
+        )
+        assertTrue(
+            "home QR must be enlarged (>= 150dp), was ${qrNode.boundsInRoot.width / density}dp",
+            qrNode.boundsInRoot.width / density >= 150f,
         )
 
         // Calling the same button again stops the streaming service and hides the QR panel.

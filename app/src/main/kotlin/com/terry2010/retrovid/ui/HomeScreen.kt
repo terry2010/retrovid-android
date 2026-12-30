@@ -1125,10 +1125,7 @@ private fun HomeStreamPanel(
         if (primary != null && url != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier =
-                        Modifier
-                            .size(120.dp)
-                            .clip(MaterialTheme.shapes.small),
+                    modifier = Modifier.size(160.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (qr != null) {
@@ -1151,29 +1148,21 @@ private fun HomeStreamPanel(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier =
                             Modifier
-                                .size(56.dp)
+                                .height(30.dp)
                                 .testTag("home_stream_address_cycle")
                                 .clickable(role = Role.Button) {
                                     container.selectAddress(nextStreamAddress(primary, selectable).ip)
                                 },
                     ) {
-                        Column(
-                            modifier = Modifier.padding(2.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
+                        Box(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                streamAddressRoleLabel(primary) { key -> tr(key) },
+                                "${streamAddressRoleLabel(primary) { key -> tr(key) }} · ${primary.interfaceName}",
                                 style = MaterialTheme.typography.labelSmall,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                primary.interfaceName,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }

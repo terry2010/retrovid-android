@@ -8,7 +8,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -98,7 +97,9 @@ fun generateQrBitmap(
         val hints =
             mapOf(
                 EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
-                EncodeHintType.MARGIN to 4,
+                // No quiet-zone border inside the bitmap: the UI displays the QR
+                // edge-to-edge without extra white margins (user requirement).
+                EncodeHintType.MARGIN to 0,
             )
         val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
         val w = matrix.width
@@ -467,21 +468,13 @@ private fun AddressQrBlock(
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
             if (qr != null) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.small),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(
-                        bitmap = qr.asImageBitmap(),
-                        contentDescription = contentLabel,
-                        contentScale = ContentScale.Fit,
-                        filterQuality = FilterQuality.None,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                    )
-                }
+                Image(
+                    bitmap = qr.asImageBitmap(),
+                    contentDescription = contentLabel,
+                    contentScale = ContentScale.Fit,
+                    filterQuality = FilterQuality.None,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                )
             }
             Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, start = 2.dp, end = 2.dp)) {
                 Text(roleLabel, style = MaterialTheme.typography.titleMedium)
