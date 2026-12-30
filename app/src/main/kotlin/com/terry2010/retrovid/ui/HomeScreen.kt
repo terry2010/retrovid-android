@@ -1080,26 +1080,26 @@ private fun HomeActionRow(
     ) {
         OutlinedButton(
             onClick = onPaste,
-            modifier = Modifier.weight(1.35f).height(48.dp),
+            modifier = Modifier.weight(0.9f).height(48.dp).testTag("home_paste_button"),
             shape = CircleShape,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         ) {
-            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
+            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(3.dp))
             Text(tr("paste_link"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = onAdd,
-            modifier = Modifier.weight(1f).height(48.dp),
+            modifier = Modifier.weight(1.25f).height(48.dp).testTag("home_add_button"),
             shape = CircleShape,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(3.dp))
             Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (running) {
@@ -1107,10 +1107,10 @@ private fun HomeActionRow(
                 onClick = { StreamServerService.stop(context) },
                 modifier = Modifier.weight(1f).height(48.dp).testTag("home_stream_toggle"),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
+                Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(3.dp))
                 Text(tr("stream_toggle_stop"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         } else {
@@ -1121,10 +1121,10 @@ private fun HomeActionRow(
                 },
                 modifier = Modifier.weight(1f).height(48.dp).testTag("home_stream_toggle"),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
+                Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(3.dp))
                 Text(tr("nav_stream"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

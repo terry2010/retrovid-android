@@ -24,8 +24,8 @@ android {
         targetSdk = 36
         // Rule: every compiled/released APK bumps versionName by 0.0.0.1
         // (last numeric segment; 1.0.0 -> 1.0.0.1 -> 1.0.0.2 ...) and versionCode by 1.
-        versionCode = 10056
-        versionName = "1.2.5.8"
+        versionCode = 10057
+        versionName = "1.2.5.9"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }

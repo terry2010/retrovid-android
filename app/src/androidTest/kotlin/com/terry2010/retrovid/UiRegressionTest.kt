@@ -427,6 +427,12 @@ class UiRegressionTest {
             "Stream button must sit on the same row as Add videos",
             abs(addBounds.center.y - toggleBounds.center.y) < 12f,
         )
+        val pasteButtonBounds = rule.onNodeWithTag("home_paste_button").fetchSemanticsNode().boundsInRoot
+        val addButtonBounds = rule.onNodeWithTag("home_add_button").fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Paste link button must be narrower than Add videos button",
+            pasteButtonBounds.width < addButtonBounds.width,
+        )
         val density = rule.activity.resources.displayMetrics.density
         assertTrue(
             "Stream button should be wide (>= 80dp), was ${toggleBounds.width / density}dp",
