@@ -8,9 +8,11 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-30（v1.2.5/10048 已获用户确认，正式发版进行中：公告「修复升级器的 bug」，包含稳定安装 ID 与宿主语言统计上报；site/CITATION 已更新 1.2.5）
-- **当前阶段**：v1.2.5 正式发版中（仅 sideload）；本地开发版 1.2.4.2 已交付
-- **最终交付物（正式版 v1.2.5 发版中）**：`dist/RetroVid-1.2.5-android.apk`（30,481,786 bytes，sha256 `127d26718c97d6e567a74467d5a689a3e166850edff908d80e9526fcfed43ea8`）；aapt2 1.2.5/10048，zipalign -P16/签名通过；`release-notes/v1.2.5.md` 三语 marker；site/CITATION 待确认后更新
+- **最后更新**：2026-12-30（v1.2.5/10048 正式发布完成，仅 sideload：公告「修复升级器的 bug」，包含稳定安装 ID 与宿主语言统计上报；site/CITATION 已更新 1.2.5）
+- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.4.2 已交付
+- **最终交付物（正式版 v1.2.5 已发布，仅 sideload）**：
+  - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.5`：仅 `RetroVid-1.2.5-android.apk`（30,481,786 bytes，sha256 `eb374f00076da40b4c858bde0cc5ca0a7cf0de2b111b22dc35dc421d3bb9be73`）+ `SHA256SUMS.txt`；`shasum -c`、zipalign -P16、apksigner f989f7da…、aapt2 1.2.5/10048 通过；线上 API latest=1.2.5 仅 sideload asset + 三语公告；站点三语 softwareVersion=1.2.5
+  - 本地构建 sideload：`dist/RetroVid-1.2.5-android.apk`（30,481,786 bytes，sha256 `127d26718c97d6e567a74467d5a689a3e166850edff908d80e9526fcfed43ea8`）；aapt2 1.2.5/10048，zipalign -P16/签名通过；`release-notes/v1.2.5.md` 三语 marker；site/CITATION 更新 1.2.5
   - 历史本地开发版 1.2.4.2：`dist/RetroVid-1.2.4.2-android.apk`（30,481,802 bytes，sha256 `ac5807ae…`）
   - 历史本地开发版 1.2.4.1：`dist/RetroVid-1.2.4.1-android.apk`（30,480,578 bytes，sha256 `7bfb514e…`）
 - **最终交付物（正式版 v1.2.4 已发布，仅 sideload）**：
@@ -49,7 +51,7 @@
   - 用户裁决（2026-12-28）：本地测试/交付只编译 sideloadRelease，不编译 play flavor（play 版仅由发布 CI 构建）；本次用户明确要求发布 1.0.1（语义版本跃迁，versionCode 仍 +1=10026；下次本地递增按 1.0.1 → 1.0.1.1 或后续裁决）。
   - **用户裁决（2026-12-29，硬性，同日修订）**：在用户明确要求发版之前禁止正式发版（不打 tag/推 tag、不触发 GitHub Release、不更新 site/CITATION 对外版本、不 push 发版提交）；日常只在本地编译末段 +0.0.0.1 的开发版 `sideloadRelease` APK 供验收，且**每次交付必须同步 git commit 本次改动**（本地提交，不 push/tag/发版）。发版时必须先呈报拟发版本号与发布内容（三语公告/变更摘要/门禁与 APK 校验/拟执行动作），用户明确确认后才可正式发版。
   - 版本递增规则（2026-12-27 用户裁决）：每次编译交付 APK `versionName` 加 `0.0.0.1`，`versionCode` 同步 +1；旧版本 APK 保留作历史核对；GitHub Release 历史为 `v1.0.0.23`。
-  - 包名 `com.terry2010.retrovid`，当前线上正式版 versionName 1.2.4 / versionCode 10045（下次本地开发版 1.2.4.1 / 10046）；不发布 play 版本，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
+  - 包名 `com.terry2010.retrovid`，当前线上正式版 versionName 1.2.5 / versionCode 10048（下次本地开发版 1.2.5.1 / 10049）；不发布 play 版本，minSdk 26 / target 36 / compile 36，仅 `arm64-v8a`
   - 签名证书 SHA-256 `f989f7da0f238e3b4fe4619b08859c498e8d5946216f8c1f85d14837ad88ee89`（dev keystore，不入库）
   - APK 门禁：本地 1.1.0 sideload `zipalign -c -P 16 -v 4` 通过；签名/`aapt2` 1.1.0/10030 校验通过；ffmpeg/ffprobe PT_LOAD align 0x10000/0x4000；native NEEDED 无 openssl；三语资源/7 内置预设已打入
 - **2026-12-28 1.0.0.25 修复（粘贴弹窗 + 卡片选项 + YouTube 误报地区/年龄）**：
@@ -377,6 +379,7 @@
 
 | 2026-12-30 | 更新统计上报宿主语言（本地开发版 1.2.4.2） | 问题：Android `UpdateController.runCheck` 使用 `currentLang()`（受设置 `language` 影响）同时作为统计上报 `lang` 与公告选择语言，用户手动切 UI 语言会把统计语言改掉；同时仅支持 en/zh/ja 三桶，其他宿主语言全部冒充 en。修复：新增 `I18n.hostLang(systemLang)` 规范化宿主系统语言主码（如 fr/ko/zh，忽略 UI 设置）；`UpdateController` 新增 `systemLang` 注入，上报用宿主语言，公告仍用 `currentLang()`；AppContainer 传 `systemLang()`；单测覆盖 UI=zh/宿主=fr 时请求 `lang=fr` 且公告仍中文；同步 README/FAQ/site/privacy 文案为 system language；升至 1.2.4.2/10047 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED；APK 30,481,802 bytes sha256 `ac5807ae…`，zipalign -P16/签名/aapt2 1.2.4.2/10047 通过 | 交付本地 APK 给用户验收；发版需确认 |
 | 2026-12-30 | 发布 1.2.5 准备（用户指定公告：修复升级器的 bug；待确认） | 版本 `1.2.5/10048`；新增 `release-notes/v1.2.5.md` 三语 marker + 安装说明（公告：修复升级器的 bug）；汇总 1.2.4 后更新相关修复：稳定安装 ID（64cf04e）+ 更新统计上报宿主语言（37dc767）；site/CITATION 按发版纪律待用户确认后更新 | 本地 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED；本地 APK 30,481,786 bytes sha256 `127d26718c97d6e567a74467d5a689a3e166850edff908d80e9526fcfed43ea8`，zipalign -P16/签名/aapt2 1.2.5/10048 通过 | 呈报用户确认后更新 site/CITATION、commit/push main + tag v1.2.5，核验 CI/Release/Pages/更新 API |
+| 2026-12-30 | v1.2.5 发布验证（仅 sideload） | Release run 52669265285 success（单包 `Build signed release APK`）、Android CI 52669260527 success、Pages 52669260662 success；Release 资产仅 `RetroVid-1.2.5-android.apk`（30,481,786 bytes sha256 `eb374f00…`）+ `SHA256SUMS.txt`；下载校验 shasum -c OK、zipalign -P16、apksigner f989f7da…、aapt2 1.2.5/10048 通过；线上 API latest=1.2.5 assets 仅 sideload + 三语公告「修复升级器的 bug」；站点三语 softwareVersion=1.2.5 | 发布完成 | 后续从 1.2.5.1/10049 起；继续不发布 play 版本 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。
