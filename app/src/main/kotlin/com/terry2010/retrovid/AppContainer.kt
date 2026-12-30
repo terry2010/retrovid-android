@@ -254,6 +254,7 @@ class AppContainer(
             selfUpdateEnabled = BuildConfig.SELF_UPDATE,
             notifier = notificationHelper,
             currentLang = { currentLang() },
+            systemLang = { systemLang() },
         )
 
     private val _ready = MutableStateFlow(false)
@@ -432,6 +433,14 @@ class AppContainer(
                 .language,
         )
     }
+
+    /** Host system language for stats reporting (ignores in-app UI language setting). */
+    fun systemLang(): String =
+        I18n.hostLang(
+            java.util.Locale
+                .getDefault()
+                .language,
+        )
 
     fun tr(
         key: String,

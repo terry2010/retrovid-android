@@ -67,6 +67,7 @@ class UpdateController(
     private val selfUpdateEnabled: Boolean,
     private val notifier: NotificationHelper,
     private val currentLang: () -> String,
+    private val systemLang: () -> String,
 ) {
     private val _state = MutableStateFlow<UpdateUiState>(UpdateUiState.Idle)
     val state: StateFlow<UpdateUiState> = _state
@@ -98,12 +99,13 @@ class UpdateController(
         _state.value = UpdateUiState.Checking
         val s = settings.state.value
         val iid = settings.ensureInstallId()
-        val lang = currentLang()
+        val uiLang = currentLang()
+        val reportLang = I18n.hostLang(systemLang())
         val info =
             withContext(Dispatchers.IO) {
                 UpdateProtocol.checkOnce(
                     version = versionName,
-                    lang = if (lang == "zh" || lang == "ja") lang else "en",
+                    lang = reportLang,
                     iid = iid,
                     day = UpdateProtocol.currentUtcDay(),
                     endpoint = endpoint,
@@ -122,7 +124,7 @@ class UpdateController(
         val cmp = UpdateProtocol.compareSemver(info.latest, versionName) ?: 0
         if (cmp > 0 && (info.latest != s.updateSkipVersion || !auto)) {
             currentInfo = info
-            val raw = UpdateProtocol.pickAnnouncement(info, lang)
+            val raw = UpdateProtocol.pickAnnouncement(info, uiLang)
             val announcement = raw?.let { Announcement.mdToPlain(it) }
             _state.value = UpdateUiState.Available(info, announcement)
         } else {

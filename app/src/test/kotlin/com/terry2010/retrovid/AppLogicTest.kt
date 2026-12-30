@@ -56,6 +56,11 @@ class AppLogicTest {
         assertEquals("ja", I18n.resolveLang("auto", "ja-JP"))
         assertEquals("en", I18n.resolveLang("auto", "fr-FR"))
         assertEquals("zh", I18n.resolveLang("zh", "en"))
+        assertEquals("zh", I18n.hostLang("zh-CN"))
+        assertEquals("fr", I18n.hostLang("fr-FR"))
+        assertEquals("ko", I18n.hostLang("ko_KR"))
+        assertEquals("en", I18n.hostLang("und"))
+        assertEquals("en", I18n.hostLang(""))
         assertEquals("Added 3 file(s)", I18n.translate("en", "added_jobs", 3))
         assertEquals("已添加 3 个文件", I18n.translate("zh", "added_jobs", 3))
         assertEquals("3 件のファイルを追加しました", I18n.translate("ja", "added_jobs", 3))
@@ -449,6 +454,7 @@ class AppLogicTest {
                         selfUpdateEnabled = true,
                         notifier = notifier,
                         currentLang = { "zh" },
+                        systemLang = { "fr-FR" },
                     )
                 server.enqueue(
                     MockResponse().setResponseCode(200).setBody(
@@ -468,7 +474,7 @@ class AppLogicTest {
                 val req = server.takeRequest()
                 assertTrue(req.path!!.contains("os=android"))
                 assertTrue(req.path!!.contains("arch=arm64"))
-                assertTrue(req.path!!.contains("lang=zh"))
+                assertTrue(req.path!!.contains("lang=fr"))
                 assertTrue(req.path!!.contains("t=rv1."))
                 assertTrue(req.path!!.contains("iid="))
                 // Skip version persists and suppresses automatic prompt
@@ -535,6 +541,7 @@ class AppLogicTest {
                         selfUpdateEnabled = false,
                         notifier = notifier,
                         currentLang = { "en" },
+                        systemLang = { "ja-JP" },
                     )
                 server.enqueue(MockResponse().setResponseCode(200).setBody("""{"latest":"3.0.0"}"""))
                 play.checkNow()

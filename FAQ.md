@@ -48,7 +48,7 @@ No. Streaming is watch-gated: transcoding starts on demand, freezes after idle t
 No. Online relay keeps ephemeral session directories that expire after the idle TTL and are swept at startup. The app uses a local loopback HTTP range bridge so FFmpeg only talks to localhost.
 
 ### Is there telemetry or tracking?
-No analytics or advertising SDKs. The optional update check sends only version, OS, ABI, UI language and a stable install ID derived from Android ID by one-way hash under the signed update protocol; the raw Android ID is never sent, and reinstalling on the same device keeps the ID.
+No analytics or advertising SDKs. The optional update check sends only version, OS, ABI, system language and a stable install ID derived from Android ID by one-way hash under the signed update protocol; the raw Android ID is never sent, and reinstalling on the same device keeps the ID.
 
 ## Troubleshooting
 

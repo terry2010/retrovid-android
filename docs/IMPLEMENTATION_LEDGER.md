@@ -8,9 +8,10 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-30（本地开发版 1.2.4.1/10046：安装 ID 改为 Android ID 经固定盐 SHA-256 单向派生的稳定 UUID，同设备卸载重装不变；未发布，对外正式版仍为 1.2.4）
-- **当前阶段**：v1.2.4 正式发布完成（仅 sideload）；本地开发版 1.2.4.1 待用户验收，后续从 1.2.5 / 10047 起
-- **本地开发版（1.2.4.1/10046，未发布，待验收）**：`dist/RetroVid-1.2.4.1-android.apk`（30,480,578 bytes，sha256 `7bfb514e67edb817ecc0453c38946db1edea7ff305f6a14640a863ea5960751e`）；aapt2 1.2.4.1/10046，zipalign -P16/签名通过
+- **最后更新**：2026-12-30（本地开发版 1.2.4.2/10047：更新检查统计上报改为宿主系统语言主码（忽略应用内 UI 语言设置），并沿用 1.2.4.1 稳定安装 ID；未发布，对外正式版仍为 1.2.4）
+- **当前阶段**：v1.2.4 正式发布完成（仅 sideload）；本地开发版 1.2.4.2 待用户验收，后续从 1.2.5 / 10048 起
+- **本地开发版（1.2.4.2/10047，未发布，待验收）**：`dist/RetroVid-1.2.4.2-android.apk`（30,481,802 bytes，sha256 `ac5807aee45afe84cf00e79c737e3a3e5ea9ef8204a4a480d77d59d1bd7fe45c`）；aapt2 1.2.4.2/10047，zipalign -P16/签名通过
+  - 历史本地开发版 1.2.4.1：`dist/RetroVid-1.2.4.1-android.apk`（30,480,578 bytes，sha256 `7bfb514e…`）
 - **最终交付物（正式版 v1.2.4 已发布，仅 sideload）**：
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.4`：仅 `RetroVid-1.2.4-android.apk`（30,481,654 bytes，sha256 `693cc48e32074b6b506bafaa10ea26b39dd830d1a3db01c4cbf55dab78103622`）+ `SHA256SUMS.txt`；`shasum -c`、zipalign -P16、apksigner f989f7da…、aapt2 1.2.4/10045 通过；线上 API latest=1.2.4 仅 sideload asset + 三语公告；站点三语 softwareVersion=1.2.4
   - 本地构建 sideload：`dist/RetroVid-1.2.4-android.apk`（30,481,654 bytes，sha256 `1621d7c548aefa4741edebb7b82e638c6ce1a9a97787baac07a64571d4a56f6c`）；aapt2 1.2.4/10045，zipalign -P16/签名通过；`release-notes/v1.2.4.md` 三语 marker；site/CITATION 更新 1.2.4
@@ -373,6 +374,7 @@
 
 | 2026-12-30 | 稳定安装 ID：Android ID 单向哈希派生（本地开发版 1.2.4.1） | 用户需求：不需要真实手机 ID，能区分用户的 hash 即可，且卸载重装不变；`SettingsRepository` 注入 `deviceSeed`（`Settings.Secure.ANDROID_ID`），主路径用 `deriveInstallId` = SHA-256("retrovid-install-id-v1|" + seed) 前 16 字节转 UUID 形式；原始 Android ID 不上传、不落盘；同设备卸载重装确定性得到同一 ID；`load/save/update/ensureInstallId` 统一以派生值覆盖；`resetInstallId` 对稳定 ID 变 no-op；Settings 关于页移除「重置安装 ID」按钮并更新三语隐私文案；Auto Backup 保留为 Android ID 不可用时的兜底；同步 README/FAQ/site/内部文档；新增单测 `installIdDerivedFromDeviceSeedIsStableAcrossUninstallReinstall` | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED；APK 30,480,578 bytes sha256 `7bfb514e…`，zipalign -P16/签名/aapt2 1.2.4.1/10046 通过 | 交付本地 APK 给用户验收；发版需确认 |
 
+| 2026-12-30 | 更新统计上报宿主语言（本地开发版 1.2.4.2） | 问题：Android `UpdateController.runCheck` 使用 `currentLang()`（受设置 `language` 影响）同时作为统计上报 `lang` 与公告选择语言，用户手动切 UI 语言会把统计语言改掉；同时仅支持 en/zh/ja 三桶，其他宿主语言全部冒充 en。修复：新增 `I18n.hostLang(systemLang)` 规范化宿主系统语言主码（如 fr/ko/zh，忽略 UI 设置）；`UpdateController` 新增 `systemLang` 注入，上报用宿主语言，公告仍用 `currentLang()`；AppContainer 传 `systemLang()`；单测覆盖 UI=zh/宿主=fr 时请求 `lang=fr` 且公告仍中文；同步 README/FAQ/site/privacy 文案为 system language；升至 1.2.4.2/10047 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED；APK 30,481,802 bytes sha256 `ac5807ae…`，zipalign -P16/签名/aapt2 1.2.4.2/10047 通过 | 交付本地 APK 给用户验收；发版需确认 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。

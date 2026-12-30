@@ -461,8 +461,8 @@ object I18n {
             "settings_privacy" to I18nEntry("Privacy", "隐私", "プライバシー"),
             "settings_privacy_text" to
                 I18nEntry(
-                    "No telemetry. Update check sends only version, OS, arch, language and a stable install ID derived from Android ID by one-way hash (signed); the raw Android ID is never sent. Reinstalling on the same device keeps the ID.",
-                    "无遥测。更新检查仅上报版本、系统、架构、语言与安装 ID（由设备 Android ID 经单向哈希派生并签名），不会上传原始 Android ID；同一设备卸载重装后安装 ID 不变。",
+                    "No telemetry. Update check sends only version, OS, arch, system language and a stable install ID derived from Android ID by one-way hash (signed); the raw Android ID is never sent. Reinstalling on the same device keeps the ID.",
+                    "无遥测。更新检查仅上报版本、系统、架构、系统语言与安装 ID（由设备 Android ID 经单向哈希派生并签名），不会上传原始 Android ID；同一设备卸载重装后安装 ID 不变。",
                     "テレメトリはありません。更新確認はバージョン・OS・アーキテクチャ・言語と、端末の Android ID を一方向ハッシュで派生したインストール ID のみを署名付きで送信します。元の Android ID は送信されず、同じ端末では再インストールしても ID は変わりません。",
                 ),
             "settings_diagnostics" to I18nEntry("Logs & diagnostics", "日志与诊断", "ログと診断"),
@@ -556,6 +556,16 @@ object I18n {
                     else -> "en"
                 }
         }
+
+    /** Primary host language code (ISO 639-1/2, lowercase), independent of UI language setting. */
+    fun hostLang(systemLang: String): String {
+        val primary = systemLang.trim().lowercase().replace('_', '-').substringBefore('-').substringBefore('.')
+        return if (primary.length in 2..3 && primary.all { it in 'a'..'z' } && primary != "und") {
+            primary
+        } else {
+            "en"
+        }
+    }
 
     fun tr(
         lang: String,
