@@ -22,6 +22,7 @@ object I18n {
             "output_location" to I18nEntry("Output location: Movies/RetroVid", "输出位置：Movies/RetroVid", "出力先：Movies/RetroVid"),
             "url_hint" to I18nEntry("Paste YouTube / Bilibili link", "粘贴 YouTube / Bilibili 链接", "YouTube / Bilibili のリンクを貼り付け"),
             "paste_video_url" to I18nEntry("Paste video URL", "粘贴视频网址", "動画URLを貼り付け"),
+            "paste_link" to I18nEntry("Paste link", "粘贴链接", "リンクを貼り付け"),
             "proxy" to I18nEntry("Proxy", "代理", "プロキシ"),
             "add" to I18nEntry("Add", "添加", "追加"),
             "add_videos" to I18nEntry("Add videos", "添加视频", "動画を追加"),

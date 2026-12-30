@@ -8,12 +8,12 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-30（本地开发版 1.2.5.7/10055 交付：首页顶栏/按钮随列表滚走，QR 卡片吸顶）
-- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.5.7 已交付
-- **最近本地交付（1.2.5.7 / 10055，未发布）**：`dist/RetroVid-1.2.5.7-android.apk`（30,487,522 bytes，sha256 `7ecca536f40483a05393371922a6849260e16ac2b6e9540c6b8bba7356306a55`）；aapt2 1.2.5.7/10055，zipalign -P16 / apksigner 证书 `f989f7da…` 通过；全量门禁绿 + 仪器 20/20 PASSED；未发版、未 push
-  - Home 顶栏（品牌 + 默认输出下拉）从 MainUi 外层移入 HomeScreen：`MainUi` 在 `tab == "home"` 时不渲染外层 MainTopBar，改由 `HomeScreen(topBar = { MainTopBar(...) })` 作为 LazyColumn 普通首项；三按钮操作行也是普通 LazyColumn 项——向后滚动时顶栏下拉与按钮正常滚出消失
-  - 首页 QR 卡片改为 `stickyHeader(key="home_stream_panel")`（不透明主题背景包裹，避免卡片透出），滚动到屏幕顶部后吸顶，视频卡片在其下方继续滚动；开始串流仍 `scrollToItem(0)`；卡片项改为单独水平 16dp/bottom 12dp 内边距
-  - 仪器拆分：原串流测试回归单卡（启停/QR/按钮）；新增 `homeStreamQrCardSticksToTopWhileTopBarAndButtonsScrollAway`（6 张卡上滑后 Default output/Add videos 消失、QR 面板吸顶且继续上滑位置保持）→ 20/20 PASSED
+- **最后更新**：2026-12-30（本地开发版 1.2.5.8/10056 交付：首页按钮文案「粘贴链接」、左二描边同色、串流改主色蓝）
+- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.5.8 已交付
+- **最近本地交付（1.2.5.8 / 10056，未发布）**：`dist/RetroVid-1.2.5.8-android.apk`（30,487,486 bytes，sha256 `d07d190e9732aa9d4deff434f53465da52a3a27801204229d32617eeb6b8bbe0`）；aapt2 1.2.5.8/10056，zipalign -P16 / apksigner 证书 `f989f7da…` 通过；全量门禁绿 + 仪器 20/20 PASSED；未发版、未 push
+  - 新增 i18n `paste_link`（Paste link / 粘贴链接 / リンクを貼り付け）供首页动作行/空态按钮使用；弹窗标题仍用 `paste_video_url`；仪器测试顶部按钮文案查询同步改 "Paste link"
+  - HomeActionRow：左二按钮「粘贴链接」「添加视频」统一 OutlinedButton（透明底+细描边+onSurface，与第一个同色）；串流按钮改实心 Button 主色蓝（空闲/停止串流均主色）
+- **历史本地交付（1.2.5.7 / 10055）**：`dist/RetroVid-1.2.5.7-android.apk`（30,487,522 bytes，sha256 `7ecca536f40483a05393371922a6849260e16ac2b6e9540c6b8bba7356306a55`）；首页顶栏/按钮随列表滚走，QR 卡片 stickyHeader 吸顶
 - **历史本地交付（1.2.5.6 / 10054）**：`dist/RetroVid-1.2.5.6-android.apk`（30,486,794 bytes，sha256 `7bb1fe26eca88219d41c0cfbb1c6c8978a34b1a82dc3d769118fa3d78091e43c`）；首页 QR 面板随列表滚动（后被 1.2.5.7 吸顶方案取代）
 - **历史本地交付（1.2.5.5 / 10053）**：`dist/RetroVid-1.2.5.5-android.apk`（30,486,162 bytes，sha256 `a0455bdb95467a23572a083eb3284dddbdc7e2552ec1f0436efe2c9435f41324`）；二维码放大贴边无白边（MARGIN=0、160dp）、地址按钮改 30dp 单行长方形
 - **历史本地交付（1.2.5.4 / 10052）**：`dist/RetroVid-1.2.5.4-android.apk`（30,486,474 bytes，sha256 `afd0ecce76b965f93b413b4b82690e10a35d4d2280a3c0c85c42248c7c033359`）；首页二维码面板 WiFi IP 方形按钮循环切换地址/QR
@@ -400,6 +400,7 @@
 | 2026-12-30 | QR 放大贴边无白边+IP 按钮长方形单行（本地开发版 1.2.5.5） | StreamScreen.generateQrBitmap MARGIN 4→0（去掉位图静区白边）；首页 HomeStreamPanel QR 120→160dp、去掉 Box clip，StreamScreen AddressQrBlock 去掉 Box clip（QR 图片直接贴边无白边/内边距）；地址切换按钮 56dp 方形→30dp 高长方形（Surface + Box padding h8，Text `类型 · 接口名` maxLines=1 softWrap=false）；UiRegressionTest 断言地址按钮长方形/单行 `IP · ` 文本/QR 宽度 ≥150dp（修掉重复 density 声明的测试编译错误） | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 19/19 PASSED；ZXing 无静区 QR 解码单测 PASSED；APK 30,486,162 bytes sha256 `a0455bdb…`，zipalign -P16/签名/aapt2 1.2.5.5/10053 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.6/10054 起 |
 | 2026-12-30 | 首页二维码卡片随列表正常滚动（本地开发版 1.2.5.6） | HomeScreen：HomeStreamPanel 从固定区移入 LazyColumn 首项（key home_stream_panel，AppCard testTag），LazyColumn 使用 rememberLazyListState；LaunchedEffect(serverStatus.running) 在开始时 scrollToItem(0) 保证可见且之后随卡片滚动；UiRegressionTest 插入 5 张任务卡，断言上滑后 QR 面板上移/消失 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 19/19 PASSED；APK 30,486,794 bytes sha256 `7bb1fe26…`，zipalign -P16/签名/aapt2 1.2.5.6/10054 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.7/10055 起 |
 | 2026-12-30 | 顶栏/按钮随列表滚走+QR 卡片吸顶（本地开发版 1.2.5.7） | MainUi 在 home tab 不渲染外层 MainTopBar，HomeScreen 新增 topBar 参数把品牌+下拉作为 LazyColumn 首项；操作行同为普通项；QR 面板改 stickyHeader（背景 background 不透明 + padding，AppCard testTag home_stream_panel），滚动到顶部后吸顶，卡片下方滚动；空态仍 topBar 固定；UiRegressionTest 恢复单卡启停用例 + 新增吸顶回归（6 卡，上滑后 Default output/Add videos 消失、QR top ≤ 屏高 15%、继续上滑位置不变） | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK 30,487,522 bytes sha256 `7ecca536…`，zipalign -P16/签名/aapt2 1.2.5.7/10055 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.8/10056 起 |
+| 2026-12-30 | 首页按钮文案+配色调整（本地开发版 1.2.5.8） | I18n 新增 `paste_link`（Paste link/粘贴链接/リンクを貼り付け）；HomeActionRow 粘贴按钮改用 paste_link；左二按钮均 OutlinedButton（同描边/onSurface 色），串流/停止串流按钮改实心 Button 主色蓝；UiRegressionTest 顶部按钮文本查询改 Paste link | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK 30,487,486 bytes sha256 `d07d190e…`，zipalign -P16/签名/aapt2 1.2.5.8/10056 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.9/10057 起 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。

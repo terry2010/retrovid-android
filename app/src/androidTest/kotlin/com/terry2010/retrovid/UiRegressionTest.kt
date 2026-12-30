@@ -552,8 +552,8 @@ class UiRegressionTest {
         val url = "https://youtu.be/hjWq65eqlFg?si=-xIgCXvqor2vnNbh"
         val shortUrl = "https://b23.tv/uVWAubx"
         cm.setPrimaryClip(ClipData.newPlainText("clip", "看看这个视频 $url 很好看"))
-        waitForText("Paste video URL")
-        rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
+        waitForText("Paste link")
+        rule.onAllNodes(hasText("Paste link") and hasClickAction()).onFirst().performClick()
         waitForText("Cancel")
         // Top button opening the dialog auto-prefills a supported clipboard link.
         rule.waitUntil(4_000) { rule.onAllNodesWithText(url).fetchSemanticsNodes().isNotEmpty() }
@@ -584,7 +584,7 @@ class UiRegressionTest {
         waitForNoText("Cancel")
 
         // Reopening via the top button prefills the supported clipboard link again.
-        rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
+        rule.onAllNodes(hasText("Paste link") and hasClickAction()).onFirst().performClick()
         waitForText("Paste")
         rule.waitUntil(4_000) { rule.onAllNodesWithText(shortUrl).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Cancel").performClick()
@@ -592,7 +592,7 @@ class UiRegressionTest {
 
         // Plain clipboard text leaves the reopened input empty.
         cm.setPrimaryClip(ClipData.newPlainText("clip", "no link in clipboard"))
-        rule.onAllNodes(hasText("Paste video URL") and hasClickAction()).onFirst().performClick()
+        rule.onAllNodes(hasText("Paste link") and hasClickAction()).onFirst().performClick()
         waitForText("Paste")
         Thread.sleep(200)
         assertTrue(rule.onAllNodesWithText(shortUrl).fetchSemanticsNodes().isEmpty())
@@ -602,7 +602,7 @@ class UiRegressionTest {
 
     @Test
     fun sharedVideoLinkOpensPasteDialogPrefilled() {
-        waitForText("Paste video URL")
+        waitForText("Paste link")
         val shared = "【苹果的折叠屏】 https://b23.tv/uVWAubx"
         rule.runOnUiThread { container.handleSharedText(shared) }
         waitForText("Paste")

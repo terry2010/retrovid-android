@@ -1088,12 +1088,14 @@ private fun HomeActionRow(
         ) {
             Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr("paste_link"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Button(
+        OutlinedButton(
             onClick = onAdd,
             modifier = Modifier.weight(1f).height(48.dp),
             shape = CircleShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1101,11 +1103,10 @@ private fun HomeActionRow(
             Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (running) {
-            OutlinedButton(
+            Button(
                 onClick = { StreamServerService.stop(context) },
                 modifier = Modifier.weight(1f).height(48.dp).testTag("home_stream_toggle"),
                 shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
             ) {
                 Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1113,7 +1114,7 @@ private fun HomeActionRow(
                 Text(tr("stream_toggle_stop"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         } else {
-            FilledTonalButton(
+            Button(
                 onClick = {
                     container.refreshAddresses()
                     StreamServerService.start(context)
