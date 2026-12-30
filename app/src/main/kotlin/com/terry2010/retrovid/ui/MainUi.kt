@@ -390,7 +390,7 @@ fun MainUi(container: AppContainer) {
                                         }
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
-                                        MainTopBar(container, lang, tab)
+                                        if (tab != "home") MainTopBar(container, lang, tab)
                                         MainTabContent(
                                             container,
                                             lang,
@@ -407,7 +407,7 @@ fun MainUi(container: AppContainer) {
                                 }
                             } else {
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    MainTopBar(container, lang, tab)
+                                    if (tab != "home") MainTopBar(container, lang, tab)
                                     Box(modifier = Modifier.weight(1f)) {
                                         MainTabContent(
                                             container,
@@ -483,7 +483,15 @@ private fun MainTabContent(
     onPickPreset: () -> Unit,
 ) {
     when (tab) {
-        "home" -> HomeScreen(container, lang, onOpenDetail = onOpenDetail, onOpenTest = onOpenTest, onPickFiles = onPickFiles)
+        "home" ->
+            HomeScreen(
+                container,
+                lang,
+                onOpenDetail = onOpenDetail,
+                onOpenTest = onOpenTest,
+                onPickFiles = onPickFiles,
+                topBar = { MainTopBar(container, lang, "home") },
+            )
         "stream" -> StreamScreen(container, lang, onOpenLogs = onOpenLogs)
         else ->
             SettingsScreen(

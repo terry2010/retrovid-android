@@ -10,6 +10,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -130,6 +131,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job as CoroutineJob
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     container: AppContainer,
@@ -137,6 +139,7 @@ fun HomeScreen(
     onOpenDetail: (Long) -> Unit,
     onOpenTest: (Long) -> Unit,
     onPickFiles: () -> Unit,
+    topBar: @Composable () -> Unit,
 ) {
     fun tr(
         key: String,
@@ -155,9 +158,9 @@ fun HomeScreen(
     val revealedJobId = revealedJobIdState.value
     val jobListState = rememberLazyListState()
 
-    // Starting the stream prepends the QR panel to the job list; scroll to the
-    // top so the panel is visible immediately instead of staying above the
-    // list's previous anchor. Afterwards it scrolls together with the cards.
+    // Starting the stream prepends the sticky QR panel below the top bar and
+    // action row; scroll to the top so the panel is visible immediately instead
+    // of staying above the list's previous anchor.
     LaunchedEffect(serverStatus.running) {
         if (serverStatus.running) jobListState.scrollToItem(0)
     }
@@ -261,20 +264,8 @@ fun HomeScreen(
                     }
                 },
     ) {
-        if (jobs.isNotEmpty()) {
-            HomeActionRow(
-                container = container,
-                lang = lang,
-                running = serverStatus.running,
-                onPaste = {
-                    focusManager.clearFocus()
-                    openUrlDialog()
-                },
-                onAdd = { pickFiles() },
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
-            )
-        }
         if (jobs.isEmpty()) {
+            topBar()
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(
                     modifier =
@@ -338,24 +329,49 @@ fun HomeScreen(
             LazyColumn(
                 state = jobListState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
             ) {
+                item(key = "home_top_bar") { topBar() }
+                item(key = "home_action_row") {
+                    HomeActionRow(
+                        container = container,
+                        lang = lang,
+                        running = serverStatus.running,
+                        onPaste = {
+                            focusManager.clearFocus()
+                            openUrlDialog()
+                        },
+                        onAdd = { pickFiles() },
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+                    )
+                }
                 if (serverStatus.running) {
-                    item(key = "home_stream_panel") {
-                        HomeStreamPanel(container, lang, Modifier.fillMaxWidth())
+                    stickyHeader(key = "home_stream_panel") {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.background)
+                                    .padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
+                        ) {
+                            HomeStreamPanel(container, lang, Modifier.fillMaxWidth())
+                        }
                     }
                 }
                 items(jobs, key = { it.id }) { job ->
-                    JobCard(
-                        container,
-                        lang,
-                        job,
-                        revealedJobId = revealedJobId,
-                        onReveal = { revealedJobIdState.value = it },
-                        onOpenDetail = { onOpenDetail(job.id) },
-                        onOpenTest = { onOpenTest(job.id) },
-                    )
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    ) {
+                        JobCard(
+                            container,
+                            lang,
+                            job,
+                            revealedJobId = revealedJobId,
+                            onReveal = { revealedJobIdState.value = it },
+                            onOpenDetail = { onOpenDetail(job.id) },
+                            onOpenTest = { onOpenTest(job.id) },
+                        )
+                    }
                 }
             }
         }

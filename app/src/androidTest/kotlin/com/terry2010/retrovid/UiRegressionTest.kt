@@ -418,8 +418,8 @@ class UiRegressionTest {
 
     @Test
     fun homeStreamToggleSameRowAsAddShowsQrAndStopsService() {
-        repeat(5) { insertJob("stream-src-$it.mp4", detected3d = "sbs") }
-        waitForText("stream-src-0.mp4")
+        insertJob("stream-src.mp4", detected3d = "sbs")
+        waitForText("stream-src.mp4")
         waitForText("Add videos")
         val addBounds = rule.onNodeWithText("Add videos").fetchSemanticsNode().boundsInRoot
         val toggleBounds = rule.onNodeWithTag("home_stream_toggle").fetchSemanticsNode().boundsInRoot
@@ -472,14 +472,6 @@ class UiRegressionTest {
             qrNode.boundsInRoot.width / density >= 150f,
         )
 
-        // The QR panel is a normal list item: scrolling the video cards also scrolls it away.
-        val panelTopBefore = rule.onNodeWithTag("home_stream_panel").fetchSemanticsNode().boundsInRoot.top
-        rule.onNodeWithTag("home_stream_panel").performTouchInput { swipeUp() }
-        rule.waitUntil(5_000) {
-            val nodes = rule.onAllNodesWithTag("home_stream_panel").fetchSemanticsNodes()
-            nodes.isEmpty() || nodes.first().boundsInRoot.top < panelTopBefore - 20f
-        }
-
         // Calling the same button again stops the streaming service and hides the QR panel.
         rule.onNodeWithTag("home_stream_toggle").performClick()
         rule.waitUntil(8_000) { !container.serverStatus.value.running }
@@ -488,6 +480,48 @@ class UiRegressionTest {
             rule.onAllNodes(hasContentDescription("QR content:", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty()
         }
+    }
+
+    @Test
+    fun homeStreamQrCardSticksToTopWhileTopBarAndButtonsScrollAway() {
+        repeat(6) { insertJob("sticky-src-$it.mp4", detected3d = "sbs") }
+        waitForText("sticky-src-0.mp4")
+        waitForText("Default output")
+        waitForText("Add videos")
+        rule.onNodeWithTag("home_stream_toggle").performClick()
+        rule.waitUntil(8_000) { container.serverStatus.value.running }
+        waitForText("Stop streaming")
+        val rootHeight = rule.onRoot().fetchSemanticsNode().boundsInRoot.height
+        val panelBefore = rule.onNodeWithTag("home_stream_panel").fetchSemanticsNode().boundsInRoot
+
+        // Scroll the video list up: top bar dropdown + button row scroll away.
+        rule.onNodeWithTag("home_stream_panel").performTouchInput { swipeUp() }
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText("Add videos").fetchSemanticsNodes().isEmpty() &&
+                rule.onAllNodesWithText("Default output").fetchSemanticsNodes().isEmpty()
+        }
+        rule.waitUntil(5_000) {
+            val nodes = rule.onAllNodesWithTag("home_stream_panel").fetchSemanticsNodes()
+            nodes.isNotEmpty() && nodes.first().boundsInRoot.top < panelBefore.top - 20f
+        }
+        val panelAfter = rule.onAllNodesWithTag("home_stream_panel").onFirst().fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "QR card must stick at the screen top after scrolling, top=${panelAfter.top}",
+            panelAfter.top <= rootHeight * 0.15f,
+        )
+
+        // Scrolling further keeps the QR card pinned while cards continue scrolling.
+        rule.onAllNodesWithTag("home_stream_panel").onFirst().performTouchInput { swipeUp() }
+        Thread.sleep(400)
+        val panelAgain = rule.onAllNodesWithTag("home_stream_panel").onFirst().fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "QR card must stay pinned while the list scrolls",
+            abs(panelAgain.top - panelAfter.top) <= 6f,
+        )
+        assertTrue(
+            "Top bar must remain scrolled away",
+            rule.onAllNodesWithText("Default output").fetchSemanticsNodes().isEmpty(),
+        )
     }
 
     @Test
