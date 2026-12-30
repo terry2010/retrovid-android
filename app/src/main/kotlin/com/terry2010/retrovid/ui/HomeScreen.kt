@@ -134,7 +134,6 @@ fun HomeScreen(
     onOpenDetail: (Long) -> Unit,
     onOpenTest: (Long) -> Unit,
     onPickFiles: () -> Unit,
-    onOpenStream: () -> Unit,
 ) {
     fun tr(
         key: String,
@@ -252,46 +251,24 @@ fun HomeScreen(
                 },
     ) {
         if (jobs.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        focusManager.clearFocus()
-                        openUrlDialog()
-                    },
-                    modifier = Modifier.weight(1f).height(48.dp),
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                ) {
-                    Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Button(
-                    onClick = { pickFiles() },
-                    modifier = Modifier.weight(1f).height(48.dp),
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-        if (jobs.isNotEmpty()) {
-            HomeStreamToggleRow(
+            HomeActionRow(
                 container = container,
                 lang = lang,
                 running = serverStatus.running,
-                onOpenStream = onOpenStream,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 2.dp),
+                onPaste = {
+                    focusManager.clearFocus()
+                    openUrlDialog()
+                },
+                onAdd = { pickFiles() },
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
             )
+            if (serverStatus.running) {
+                HomeStreamPanel(
+                    container = container,
+                    lang = lang,
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 2.dp),
+                )
+            }
         }
         if (jobs.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -333,41 +310,18 @@ fun HomeScreen(
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
                     Spacer(Modifier.height(24.dp))
-                    Button(
-                        onClick = {
-                            focusManager.clearFocus()
-                            onPickFiles()
-                        },
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedButton(
-                        onClick = {
-                            focusManager.clearFocus()
-                            openUrlDialog()
-                        },
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = CircleShape,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                    ) {
-                        Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    HomeStreamToggleRow(
+                    HomeActionRow(
                         container = container,
                         lang = lang,
                         running = serverStatus.running,
-                        onOpenStream = onOpenStream,
+                        onPaste = {
+                            focusManager.clearFocus()
+                            openUrlDialog()
+                        },
+                        onAdd = {
+                            focusManager.clearFocus()
+                            onPickFiles()
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (serverStatus.running) {
@@ -382,11 +336,6 @@ fun HomeScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (serverStatus.running) {
-                    item(key = "home_stream_panel") {
-                        HomeStreamPanel(container, lang, Modifier.fillMaxWidth())
-                    }
-                }
                 items(jobs, key = { it.id }) { job ->
                     JobCard(
                         container,
@@ -1085,11 +1034,12 @@ private fun JobCard(
 }
 
 @Composable
-private fun HomeStreamToggleRow(
+private fun HomeActionRow(
     container: AppContainer,
     lang: String,
     running: Boolean,
-    onOpenStream: () -> Unit,
+    onPaste: () -> Unit,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     fun tr(
@@ -1099,47 +1049,56 @@ private fun HomeStreamToggleRow(
     val context = LocalContext.current
     Row(
         modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.End,
     ) {
-        TextButton(
-            onClick = onOpenStream,
-            modifier = Modifier.testTag("home_stream_help"),
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        OutlinedButton(
+            onClick = onPaste,
+            modifier = Modifier.weight(1.35f).height(48.dp),
+            shape = CircleShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
         ) {
-            Text(
-                tr("stream_help"),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
+            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.width(4.dp))
+        Button(
+            onClick = onAdd,
+            modifier = Modifier.weight(1f).height(48.dp),
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         if (running) {
             OutlinedButton(
                 onClick = { StreamServerService.stop(context) },
-                modifier = Modifier.testTag("home_stream_toggle"),
+                modifier = Modifier.weight(1f).height(48.dp).testTag("home_stream_toggle"),
                 shape = CircleShape,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(tr("stream_toggle_stop"), maxLines = 1)
+                Text(tr("stream_toggle_stop"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         } else {
-            Button(
+            FilledTonalButton(
                 onClick = {
                     container.refreshAddresses()
                     StreamServerService.start(context)
                 },
-                modifier = Modifier.testTag("home_stream_toggle"),
+                modifier = Modifier.weight(1f).height(48.dp).testTag("home_stream_toggle"),
                 shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
             ) {
                 Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(tr("nav_stream"), maxLines = 1)
+                Text(tr("nav_stream"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

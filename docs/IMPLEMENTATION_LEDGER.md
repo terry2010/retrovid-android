@@ -8,11 +8,12 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-30（本地开发版 1.2.5.1/10049 交付：首页快捷串流行+内联二维码面板、卡片 OptionChip 紧凑化、Cancelled/Failed 临时状态清除、Bilibili 徽标改白色播放三角）
-- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.5.1 已交付
-- **最近本地交付（1.2.5.1 / 10049，未发布）**：`dist/RetroVid-1.2.5.1-android.apk`（30,486,318 bytes，sha256 `5374a82de0bd0592fdc8f1d1f39b80b36584e39b75ec74a1e4ca2865bbe1f454`）；aapt2 1.2.5.1/10049，zipalign -P16 / apksigner 证书 `f989f7da…` 通过；全量门禁绿 + 仪器 19/19 PASSED；未发版、未 push
-  - 首页按钮行下新增「串流帮助（切到 Stream 页）+ 串流/停止串流（启停 StreamServerService）」；运行时首页内联显示 132dp QR 卡片 + 角色/地址/复制 + 两步说明（首页 1s 刷新地址）；空态同样入口+可滚动
-  - 卡片 OptionChip 最小高度 48→32dp、padding 12×8→8×2dp；Cancelled/Failed 经 `QueueController.clearTransientStatuses()`（离开 Home dispose）与启动 `initialize()` 归回中性 QUEUED，Done 保留；Bilibili 徽标由斜白线改为白色播放三角
+- **最后更新**：2026-12-30（本地开发版 1.2.5.2/10050 交付：首页三按钮同排+宽版串流、修复首页二维码不显示）
+- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.5.2 已交付
+- **最近本地交付（1.2.5.2 / 10050，未发布）**：`dist/RetroVid-1.2.5.2-android.apk`（30,485,322 bytes，sha256 `8da9c623d1a17728cc4309436b403e172f4a121ce8c76c5a8e15c223b8d0799f`）；aapt2 1.2.5.2/10050，zipalign -P16 / apksigner 证书 `f989f7da…` 通过；全量门禁绿 + 仪器 19/19 PASSED；真机模拟器 release 实测点按串流后首页可见二维码（`二维码内容：http://10.0.2.16:8741/`）与两步说明；未发版、未 push
+  - 首页操作行合为同一排：粘贴（weight 1.35）/ 添加视频（weight 1）/ 串流（weight 1，宽约 94dp+，运行中变停止串流）；删除「串流帮助」文字与 onOpenStream 接线、移除 i18n `stream_help`
+  - 修复首页二维码不显示根因：面板原为 LazyColumn 新增头部 item，LazyList 按 key 锚定原首张任务卡位置导致新 item 插入在视口上方不可见；改为渲染在按钮行与任务列表之间的普通 Column 子项（空态同样位置）
+- **历史本地交付（1.2.5.1 / 10049）**：`dist/RetroVid-1.2.5.1-android.apk`（30,486,318 bytes，sha256 `5374a82de0bd0592fdc8f1d1f39b80b36584e39b75ec74a1e4ca2865bbe1f454`）；含卡片 OptionChip 紧凑化、Cancelled/Failed 临时状态清除、Bilibili 徽标改白色播放三角
 - **最终交付物（正式版 v1.2.5 已发布，仅 sideload）**：
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.2.5`：仅 `RetroVid-1.2.5-android.apk`（30,481,786 bytes，sha256 `eb374f00076da40b4c858bde0cc5ca0a7cf0de2b111b22dc35dc421d3bb9be73`）+ `SHA256SUMS.txt`；`shasum -c`、zipalign -P16、apksigner f989f7da…、aapt2 1.2.5/10048 通过；线上 API latest=1.2.5 仅 sideload asset + 三语公告；站点三语 softwareVersion=1.2.5
   - 本地构建 sideload：`dist/RetroVid-1.2.5-android.apk`（30,481,786 bytes，sha256 `127d26718c97d6e567a74467d5a689a3e166850edff908d80e9526fcfed43ea8`）；aapt2 1.2.5/10048，zipalign -P16/签名通过；`release-notes/v1.2.5.md` 三语 marker；site/CITATION 更新 1.2.5
@@ -384,6 +385,7 @@
 | 2026-12-30 | 发布 1.2.5 准备（用户指定公告：修复升级器的 bug；待确认） | 版本 `1.2.5/10048`；新增 `release-notes/v1.2.5.md` 三语 marker + 安装说明（公告：修复升级器的 bug）；汇总 1.2.4 后更新相关修复：稳定安装 ID（64cf04e）+ 更新统计上报宿主语言（37dc767）；site/CITATION 按发版纪律待用户确认后更新 | 本地 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 17/17 PASSED；本地 APK 30,481,786 bytes sha256 `127d26718c97d6e567a74467d5a689a3e166850edff908d80e9526fcfed43ea8`，zipalign -P16/签名/aapt2 1.2.5/10048 通过 | 呈报用户确认后更新 site/CITATION、commit/push main + tag v1.2.5，核验 CI/Release/Pages/更新 API |
 | 2026-12-30 | v1.2.5 发布验证（仅 sideload） | Release run 52669265285 success（单包 `Build signed release APK`）、Android CI 52669260527 success、Pages 52669260662 success；Release 资产仅 `RetroVid-1.2.5-android.apk`（30,481,786 bytes sha256 `eb374f00…`）+ `SHA256SUMS.txt`；下载校验 shasum -c OK、zipalign -P16、apksigner f989f7da…、aapt2 1.2.5/10048 通过；线上 API latest=1.2.5 assets 仅 sideload + 三语公告「修复升级器的 bug」；站点三语 softwareVersion=1.2.5 | 发布完成 | 后续从 1.2.5.1/10049 起；继续不发布 play 版本 |
 | 2026-12-30 | 首页快捷串流+卡片下拉紧凑+临时状态+徽标（本地开发版 1.2.5.1） | HomeScreen：粘贴/添加行下新增「串流帮助」+「串流/停止串流」行（MainUi 传 onOpenStream 切 Stream Tab）、运行时内联 132dp QR+地址/复制+两步说明并每秒刷新地址、空态同入口可滚动；Common.OptionChip minHeight 48→32dp、padding 8×2dp；QueueController 新增 clearTransientStatuses() 并在 initialize() 重置 CANCELLED/FAILED→QUEUED（清 error/progress/finishedAt），HomeScreen DisposableEffect onDispose 调用；SourceLogo Bilibili 斜白线改白色播放三角；新增 i18n stream_help/stream_toggle_stop 三语；单测 QueueControllerTest 新用例 + 仪器新增首页串流启停/帮助切页、取消/失败切视图清除、OptionChip ≤36dp 断言（Stream nav 点击改用 Role.Tab 防重名） | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL（首次 lint FIR 崩溃重跑绿）；`connectedSideloadDebugAndroidTest` 19/19 PASSED；APK 30,486,318 bytes sha256 `5374a82d…`，zipalign -P16/签名/aapt2 1.2.5.1/10049 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.2/10050 起 |
+| 2026-12-30 | 首页三按钮同排+宽版串流+修复二维码不显示（本地开发版 1.2.5.2） | HomeScreen：粘贴/添加/串流合并同一 Row（weight 1.35/1/1，高 48dp，图标 16dp，串流运行中变停止串流 Outlined，空闲 FilledTonal）；删除串流帮助文字、onOpenStream 参数与 i18n stream_help；空态复用同一 HomeActionRow；根因修复：QR 面板由 LazyColumn 头部 item 移到按钮行与列表之间的普通 Column 子项（LazyList 按旧首项 key 锚定滚动位置导致新增头部 item 落在视口上方不可见）；UiRegressionTest 改断言串流与添加视频同一行/宽度≥80dp/无帮助文字/QR 在屏幕内可见 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 19/19 PASSED；release APK 模拟器实测首页三按钮同排，点串流后立即显示二维码+「1. 连接同一网络/2. 扫码或输入地址」；APK 30,485,322 bytes sha256 `8da9c623…`，zipalign -P16/签名/aapt2 1.2.5.2/10050 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.3/10051 起 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。

@@ -415,19 +415,46 @@ class UiRegressionTest {
     }
 
     @Test
-    fun homeStreamToggleShowsQrStopsServiceAndHelpOpensStreamPage() {
+    fun homeStreamToggleSameRowAsAddShowsQrAndStopsService() {
         insertJob("stream-src.mp4", detected3d = "sbs")
         waitForText("stream-src.mp4")
-        waitForText("Stream help")
+        waitForText("Add videos")
+        val addBounds = rule.onNodeWithText("Add videos").fetchSemanticsNode().boundsInRoot
+        val toggleBounds = rule.onNodeWithTag("home_stream_toggle").fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Stream button must sit on the same row as Add videos",
+            abs(addBounds.center.y - toggleBounds.center.y) < 12f,
+        )
+        val density = rule.activity.resources.displayMetrics.density
+        assertTrue(
+            "Stream button should be wide (>= 80dp), was ${toggleBounds.width / density}dp",
+            toggleBounds.width / density >= 80f,
+        )
+        assertTrue(
+            "Stream help text must be removed",
+            rule.onAllNodesWithText("Stream help").fetchSemanticsNodes().isEmpty(),
+        )
+
         rule.onNodeWithTag("home_stream_toggle").performClick()
         rule.waitUntil(8_000) { container.serverStatus.value.running }
         rule.waitUntil(8_000) {
             rule.onAllNodes(hasContentDescription("QR content:", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        // QR panel sits above the job list (not as a prepended lazy item hidden
+        // above the current scroll anchor), so it is visible immediately.
         waitForText("1. Connect to the same network")
         waitForText("2. Scan the QR code or enter the address")
         waitForText("Stop streaming")
+        val rootHeight = rule.onRoot().fetchSemanticsNode().boundsInRoot.height
+        val qrNode =
+            rule.onAllNodes(hasContentDescription("QR content:", substring = true), useUnmergedTree = true)
+                .onFirst()
+                .fetchSemanticsNode()
+        assertTrue(
+            "QR must be visible inside the screen",
+            qrNode.boundsInRoot.top >= 0f && qrNode.boundsInRoot.bottom <= rootHeight,
+        )
 
         // Calling the same button again stops the streaming service and hides the QR panel.
         rule.onNodeWithTag("home_stream_toggle").performClick()
@@ -437,11 +464,6 @@ class UiRegressionTest {
             rule.onAllNodes(hasContentDescription("QR content:", substring = true), useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty()
         }
-
-        // "Stream help" navigates to the existing stream page.
-        rule.onNodeWithTag("home_stream_help").performClick()
-        waitForText("How to connect")
-        rule.onNodeWithText("Supported handhelds").assertExists()
     }
 
     @Test
