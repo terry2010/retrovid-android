@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.moveBy
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -355,7 +357,7 @@ class UiRegressionTest {
 
     @Test
     fun streamPageCompactLayoutVerticalAddressesAndStructuredInstructions() {
-        rule.onNodeWithText("Stream").performClick()
+        rule.onNode(hasText("Stream") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
         waitForText("Start server")
 
         rule.onNodeWithText("Start the server to show the QR code and address").assertExists()
@@ -410,6 +412,57 @@ class UiRegressionTest {
         rule.waitUntil(5_000) { !container.serverStatus.value.running }
         waitForText("Start server")
         assertFalse(container.settingsRepo.state.value.lanServer)
+    }
+
+    @Test
+    fun homeStreamToggleShowsQrStopsServiceAndHelpOpensStreamPage() {
+        insertJob("stream-src.mp4", detected3d = "sbs")
+        waitForText("stream-src.mp4")
+        waitForText("Stream help")
+        rule.onNodeWithTag("home_stream_toggle").performClick()
+        rule.waitUntil(8_000) { container.serverStatus.value.running }
+        rule.waitUntil(8_000) {
+            rule.onAllNodes(hasContentDescription("QR content:", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForText("1. Connect to the same network")
+        waitForText("2. Scan the QR code or enter the address")
+        waitForText("Stop streaming")
+
+        // Calling the same button again stops the streaming service and hides the QR panel.
+        rule.onNodeWithTag("home_stream_toggle").performClick()
+        rule.waitUntil(8_000) { !container.serverStatus.value.running }
+        waitForNoText("Stop streaming")
+        rule.waitUntil(5_000) {
+            rule.onAllNodes(hasContentDescription("QR content:", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes().isEmpty()
+        }
+
+        // "Stream help" navigates to the existing stream page.
+        rule.onNodeWithTag("home_stream_help").performClick()
+        waitForText("How to connect")
+        rule.onNodeWithText("Supported handhelds").assertExists()
+    }
+
+    @Test
+    fun cancelledAndFailedCardStatusesClearAfterSwitchingView() {
+        insertJob("cancelled.mp4", status = JobStatus.CANCELLED)
+        insertJob("failed.mp4", status = JobStatus.FAILED, errorMessage = "Conversion failed: boom")
+        waitForText("cancelled.mp4")
+        waitForText("Cancelled")
+        waitForText("Conversion failed: boom")
+
+        rule.onNode(hasText("Settings") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        waitForText("Language")
+        rule.onNode(hasText("Queue") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        waitForText("cancelled.mp4")
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText("Cancelled").fetchSemanticsNodes().isEmpty() &&
+                rule.onAllNodesWithText("Conversion failed: boom").fetchSemanticsNodes().isEmpty()
+        }
+        rule.onAllNodesWithText("Convert").fetchSemanticsNodes().let {
+            assertTrue("cleared cards must expose Convert", it.size >= 2)
+        }
     }
 
     @Test
@@ -503,6 +556,11 @@ class UiRegressionTest {
         val subBounds = rule.onAllNodesWithText("Subtitles: None").onFirst().fetchSemanticsNode().boundsInRoot
         assertTrue("audio/subtitle chips must share one row", abs(audioBounds.center.y - subBounds.center.y) < 8f)
         assertTrue("audio/subtitle row must sit below format row", audioBounds.top >= maxOf(inBounds.bottom, outBounds.bottom) - 1f)
+        val density = rule.activity.resources.displayMetrics.density
+        assertTrue(
+            "option chips must be compact (<= 36dp tall), was ${audioBounds.height / density}dp",
+            audioBounds.height / density <= 36f,
+        )
 
         // Input format picker
         rule.onAllNodesWithText("Auto (3D SBS)").onFirst().performClick()

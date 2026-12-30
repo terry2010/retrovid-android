@@ -455,6 +455,53 @@ class QueueControllerTest {
         }
 
     @Test
+    fun transientCancelledAndFailedResetOnStartupAndClear() =
+        runBlocking {
+            val cancelledId =
+                store.insert(
+                    Job(
+                        displayName = "cancelled",
+                        status = JobStatus.CANCELLED,
+                        errorMessage = "x",
+                        finishedAt = 111,
+                        orderKey = 10,
+                    ),
+                )
+            val failedId =
+                store.insert(
+                    Job(
+                        displayName = "failed",
+                        status = JobStatus.FAILED,
+                        errorCode = "conversion_error",
+                        errorMessage = "boom",
+                        finishedAt = 222,
+                        orderKey = 11,
+                    ),
+                )
+            val doneId = store.insert(Job(displayName = "done", status = JobStatus.DONE, orderKey = 12))
+            val c2 = buildController()
+            c2.initialize()
+            for (id in listOf(cancelledId, failedId)) {
+                val j = c2.jobs.value.first { it.id == id }
+                assertEquals(JobStatus.QUEUED, j.status)
+                assertEquals(0f, j.progress, 0.001f)
+                assertNull(j.errorCode)
+                assertNull(j.errorMessage)
+                assertNull(j.finishedAt)
+                assertFalse(j.interrupted)
+            }
+            assertEquals(JobStatus.DONE, c2.jobs.value.first { it.id == doneId }.status)
+
+            store.update(store.get(cancelledId)!!.copy(status = JobStatus.CANCELLED, errorMessage = "again"))
+            store.update(store.get(failedId)!!.copy(status = JobStatus.FAILED, errorMessage = "boom2"))
+            c2.clearTransientStatuses()
+            assertEquals(JobStatus.QUEUED, c2.jobs.value.first { it.id == cancelledId }.status)
+            assertEquals(JobStatus.QUEUED, c2.jobs.value.first { it.id == failedId }.status)
+            assertEquals(JobStatus.DONE, c2.jobs.value.first { it.id == doneId }.status)
+            assertNull(c2.jobs.value.first { it.id == failedId }.errorMessage)
+        }
+
+    @Test
     fun probeJobFallsBackToFlat2dWhenPixelDetectionInconclusive() =
         runBlocking {
             val id = enqueueProbed("inconclusive.mp4")

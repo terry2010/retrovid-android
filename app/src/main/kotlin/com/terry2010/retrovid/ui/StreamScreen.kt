@@ -66,6 +66,16 @@ import com.terry2010.retrovid.platform.net.IfaceAddress
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+fun streamAddressRoleLabel(
+    a: IfaceAddress,
+    tr: (String) -> String,
+): String =
+    when {
+        a.isHotspotCandidate -> tr("stream_hotspot_ip")
+        a.interfaceName.lowercase().startsWith("wlan") -> tr("stream_wifi_ip")
+        else -> tr("stream_other_ip")
+    }
+
 fun generateQrBitmap(
     text: String,
     sizePx: Int = 640,
@@ -116,12 +126,7 @@ fun StreamScreen(
     var showStopConfirm by remember { mutableStateOf(false) }
     var nowPlaying by remember { mutableStateOf(emptyList<com.terry2010.retrovid.server.SessionSnapshot>()) }
 
-    fun addressRoleLabel(a: IfaceAddress): String =
-        when {
-            a.isHotspotCandidate -> tr("stream_hotspot_ip")
-            a.interfaceName.lowercase().startsWith("wlan") -> tr("stream_wifi_ip")
-            else -> tr("stream_other_ip")
-        }
+    fun addressRoleLabel(a: IfaceAddress): String = streamAddressRoleLabel(a) { key -> tr(key) }
 
     LaunchedEffect(Unit) {
         container.refreshAddresses()

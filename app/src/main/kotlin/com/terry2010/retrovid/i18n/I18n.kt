@@ -314,6 +314,8 @@ object I18n {
             "test_cancel_confirm" to I18nEntry("Cancel running test conversion?", "取消正在运行的测试转换？", "実行中のテスト変換をキャンセルしますか？"),
             "test_unsupported_preview" to
                 I18nEntry("Preview unavailable for this format — conversion still works", "此格式暂不支持预览，仍可转换", "この形式はプレビュー非対応です（変換は可能）"),
+            "stream_help" to I18nEntry("Stream help", "串流帮助", "配信ヘルプ"),
+            "stream_toggle_stop" to I18nEntry("Stop streaming", "停止串流", "配信を停止"),
             "stream_server" to I18nEntry("Server", "服务器", "サーバー"),
             "stream_running" to I18nEntry("Running", "运行中", "稼働中"),
             "stream_stopped" to I18nEntry("Stopped", "已停止", "停止中"),

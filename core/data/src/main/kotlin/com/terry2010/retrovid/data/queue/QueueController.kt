@@ -161,12 +161,43 @@ class QueueController(
         if (_jobs.value.isEmpty()) {
             val existing = store.list()
             for (j in existing) {
-                if (j.status == JobStatus.RUNNING) {
-                    store.update(j.copy(status = JobStatus.QUEUED, interrupted = true, progress = 0f))
+                when (j.status) {
+                    JobStatus.RUNNING ->
+                        store.update(j.copy(status = JobStatus.QUEUED, interrupted = true, progress = 0f))
+                    JobStatus.CANCELLED, JobStatus.FAILED -> store.update(j.transientReset())
+                    else -> {}
                 }
             }
             cleanupStartup(existing)
             _jobs.value = store.list()
+        }
+    }
+
+    private fun Job.transientReset(): Job =
+        copy(
+            status = JobStatus.QUEUED,
+            progress = 0f,
+            errorCode = null,
+            errorMessage = null,
+            interrupted = false,
+            finishedAt = null,
+        )
+
+    /**
+     * Clear transient terminal statuses (Cancelled/Failed) back to a neutral
+     * queued row. Called when leaving the Home view so those labels are only
+     * shown temporarily, and on startup so they never survive an app restart.
+     */
+    suspend fun clearTransientStatuses() {
+        ioMutex.withLock {
+            var changed = false
+            for (j in store.list()) {
+                if (j.status == JobStatus.CANCELLED || j.status == JobStatus.FAILED) {
+                    store.update(j.transientReset())
+                    changed = true
+                }
+            }
+            if (changed) _jobs.value = store.list()
         }
     }
 

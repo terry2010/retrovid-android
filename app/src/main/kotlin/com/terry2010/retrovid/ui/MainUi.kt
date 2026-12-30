@@ -402,6 +402,7 @@ fun MainUi(container: AppContainer) {
                                             onOpenLogs = { logsOpen = true },
                                             onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
                                             onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
+                                            onOpenStream = { tab = "stream" },
                                         )
                                     }
                                 }
@@ -420,6 +421,7 @@ fun MainUi(container: AppContainer) {
                                             onOpenLogs = { logsOpen = true },
                                             onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
                                             onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
+                                            onOpenStream = { tab = "stream" },
                                         )
                                     }
                                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -481,9 +483,18 @@ private fun MainTabContent(
     onOpenLogs: () -> Unit,
     onPickFiles: () -> Unit,
     onPickPreset: () -> Unit,
+    onOpenStream: () -> Unit,
 ) {
     when (tab) {
-        "home" -> HomeScreen(container, lang, onOpenDetail = onOpenDetail, onOpenTest = onOpenTest, onPickFiles = onPickFiles)
+        "home" ->
+            HomeScreen(
+                container,
+                lang,
+                onOpenDetail = onOpenDetail,
+                onOpenTest = onOpenTest,
+                onPickFiles = onPickFiles,
+                onOpenStream = onOpenStream,
+            )
         "stream" -> StreamScreen(container, lang, onOpenLogs = onOpenLogs)
         else ->
             SettingsScreen(

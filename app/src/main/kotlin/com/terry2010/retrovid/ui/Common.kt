@@ -266,8 +266,8 @@ fun OptionChip(
                 Modifier
                     .fillMaxWidth()
                     .clickable { expanded = true }
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .heightIn(min = 32.dp)
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

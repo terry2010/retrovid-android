@@ -1,6 +1,7 @@
 package com.terry2010.retrovid.ui
 
 import android.animation.ValueAnimator
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.view.HapticFeedbackConstants
@@ -9,6 +10,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Language
@@ -48,6 +51,7 @@ import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -63,6 +67,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -79,16 +84,20 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -97,6 +106,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.terry2010.retrovid.AppContainer
 import com.terry2010.retrovid.ConversionService
+import com.terry2010.retrovid.StreamServerService
 import com.terry2010.retrovid.engine.probe.ProbeParser
 import com.terry2010.retrovid.engine.subtitle.SubtitleLabels
 import com.terry2010.retrovid.i18n.I18n
@@ -109,6 +119,7 @@ import com.terry2010.retrovid.model.RemoteUrls
 import com.terry2010.retrovid.model.Site
 import com.terry2010.retrovid.model.SubtitleSource
 import com.terry2010.retrovid.model.allowedOutput3dFormats
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -123,6 +134,7 @@ fun HomeScreen(
     onOpenDetail: (Long) -> Unit,
     onOpenTest: (Long) -> Unit,
     onPickFiles: () -> Unit,
+    onOpenStream: () -> Unit,
 ) {
     fun tr(
         key: String,
@@ -131,6 +143,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val jobs by container.queueController.jobs.collectAsState()
+    val serverStatus by container.serverStatus.collectAsState()
     val resolving by container.resolvingUrl.collectAsState()
     val urlError by container.urlError.collectAsState()
     val pendingSharedUrl by container.pendingSharedUrl.collectAsState()
@@ -138,6 +151,22 @@ fun HomeScreen(
     var showUrlDialog by remember { mutableStateOf(false) }
     val revealedJobIdState = remember { mutableStateOf<Long?>(null) }
     val revealedJobId = revealedJobIdState.value
+
+    // Cancelled/Failed labels are transient: leaving the Home view clears them.
+    DisposableEffect(Unit) {
+        onDispose {
+            container.scope.launch { container.queueController.clearTransientStatuses() }
+        }
+    }
+    LaunchedEffect(serverStatus.running) {
+        if (serverStatus.running) {
+            container.refreshAddresses()
+            while (true) {
+                delay(1000)
+                container.refreshAddresses()
+            }
+        }
+    }
 
     // Shared Bilibili/YouTube links from other apps open the same paste dialog
     // prefilled, so resolution/errors match the paste-URL flow.
@@ -255,10 +284,23 @@ fun HomeScreen(
                 }
             }
         }
+        if (jobs.isNotEmpty()) {
+            HomeStreamToggleRow(
+                container = container,
+                lang = lang,
+                running = serverStatus.running,
+                onOpenStream = onOpenStream,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 2.dp),
+            )
+        }
         if (jobs.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 28.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Surface(
@@ -320,6 +362,18 @@ fun HomeScreen(
                         Spacer(Modifier.width(6.dp))
                         Text(tr("paste_video_url"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                    Spacer(Modifier.height(10.dp))
+                    HomeStreamToggleRow(
+                        container = container,
+                        lang = lang,
+                        running = serverStatus.running,
+                        onOpenStream = onOpenStream,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (serverStatus.running) {
+                        Spacer(Modifier.height(10.dp))
+                        HomeStreamPanel(container, lang, Modifier.fillMaxWidth())
+                    }
                 }
             }
         } else {
@@ -328,6 +382,11 @@ fun HomeScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (serverStatus.running) {
+                    item(key = "home_stream_panel") {
+                        HomeStreamPanel(container, lang, Modifier.fillMaxWidth())
+                    }
+                }
                 items(jobs, key = { it.id }) { job ->
                     JobCard(
                         container,
@@ -1026,6 +1085,168 @@ private fun JobCard(
 }
 
 @Composable
+private fun HomeStreamToggleRow(
+    container: AppContainer,
+    lang: String,
+    running: Boolean,
+    onOpenStream: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    fun tr(
+        key: String,
+        vararg args: Any?,
+    ): String = I18n.translate(lang, key, *args)
+    val context = LocalContext.current
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.End,
+    ) {
+        TextButton(
+            onClick = onOpenStream,
+            modifier = Modifier.testTag("home_stream_help"),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        ) {
+            Text(
+                tr("stream_help"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        if (running) {
+            OutlinedButton(
+                onClick = { StreamServerService.stop(context) },
+                modifier = Modifier.testTag("home_stream_toggle"),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(tr("stream_toggle_stop"), maxLines = 1)
+            }
+        } else {
+            Button(
+                onClick = {
+                    container.refreshAddresses()
+                    StreamServerService.start(context)
+                },
+                modifier = Modifier.testTag("home_stream_toggle"),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(tr("nav_stream"), maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeStreamPanel(
+    container: AppContainer,
+    lang: String,
+    modifier: Modifier = Modifier,
+) {
+    fun tr(
+        key: String,
+        vararg args: Any?,
+    ): String = I18n.translate(lang, key, *args)
+    val context = LocalContext.current
+    val status by container.serverStatus.collectAsState()
+    val primary = status.primaryAddress
+    val url = status.primaryUrl
+    val qr = remember(url) { url?.let { generateQrBitmap(it, 512) } }
+    AppCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+        if (primary != null && url != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(132.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(Color.White)
+                            .padding(4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (qr != null) {
+                        Image(
+                            bitmap = qr.asImageBitmap(),
+                            contentDescription = tr("stream_qr_content", url),
+                            contentScale = ContentScale.Fit,
+                            filterQuality = FilterQuality.None,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        streamAddressRoleLabel(primary) { key -> tr(key) },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            url,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(
+                            onClick = {
+                                try {
+                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    cm?.setPrimaryClip(ClipData.newPlainText("url", url))
+                                    container.showToast(tr("copied"))
+                                } catch (_: Exception) {
+                                }
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                Icons.Outlined.ContentCopy,
+                                contentDescription = tr("stream_copy_address"),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                    Text(
+                        tr("stream_step1_title"),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Text(
+                        tr("stream_step2_title"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+        } else {
+            Text(
+                tr("stream_no_address"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (status.error != null) {
+            Text(
+                status.error ?: "",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun SourceLogo(
     kind: JobKind,
     remoteSite: String?,
@@ -1052,9 +1273,16 @@ private fun SourceLogo(
                     size = Size(w, h * 0.72f),
                     cornerRadius = CornerRadius(w * 0.18f),
                 )
-                val eye = Stroke(width = w * 0.11f, cap = StrokeCap.Round)
-                drawLine(Color.White, Offset(w * 0.30f, h * 0.49f), Offset(w * 0.34f, h * 0.69f), eye.width, StrokeCap.Round)
-                drawLine(Color.White, Offset(w * 0.70f, h * 0.49f), Offset(w * 0.66f, h * 0.69f), eye.width, StrokeCap.Round)
+                // Neutral play glyph inside the pink TV (replaces the old slanted
+                // "eye" lines that read as an offensive caricature).
+                val play =
+                    Path().apply {
+                        moveTo(w * 0.42f, h * 0.43f)
+                        lineTo(w * 0.64f, h * 0.60f)
+                        lineTo(w * 0.42f, h * 0.77f)
+                        close()
+                    }
+                drawPath(play, Color.White)
             }
         }
         yt -> {

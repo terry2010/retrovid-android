@@ -56,6 +56,7 @@ MainActivity (single-activity)
 - **顶部无输入框/无队列标题**：首页不常驻 URL 输入框/Proxy 按钮/「视频队列」标题；只保留操作按钮行、任务列表与空态。
 - **添加入口**：操作按钮行固定左侧「粘贴视频网址」、右侧「＋ 添加视频」→「添加视频」走 SAF 多选（`video/*` + 可选字幕）；也可从系统相册/文件管理器分享进来（A-02）。
 - **空态**：插画/图标 + 三语说明「添加视频，或从其他 App 分享过来」+ 同一对按钮（左「粘贴视频网址」、右「＋ 添加视频」）。
+- **首页快捷串流（v1.2.5.1）**：在「粘贴视频网址 / ＋ 添加视频」按钮行下方新增一排紧凑操作：左侧小字「串流帮助」（`TextButton`，点击切到现有 Stream 页），右侧「串流」按钮（运行中切换为「停止串流」）。点击「串流」启动 `StreamServerService` 并在首页内联显示紧凑二维码卡片（132dp 白底 QR + `类型 · 接口名` + 主地址 + 复制按钮 + 两步说明），点击「停止串流」停止服务并移除卡片；首页运行期间每秒刷新地址/QR；空态同样提供该排入口与内联卡片（空态可滚动）。
 - **粘贴视频网址弹窗**：点「粘贴视频网址」弹出 `AlertDialog`：标题「粘贴视频网址」，内含网址输入框（YouTube/Bilibili，`ImeAction.Done` 提交，最右端有「清空」图标按钮）、显式「粘贴」按钮、「取消」、「添加」确认按钮。**v1.1.0.1 交互**：点击顶部/空态「粘贴视频网址」打开弹层时先检查剪贴板，若含受支持的 YouTube/Bilibili 视频链接或短链（`youtu.be`、`b23.tv` 等，`RemoteUrls.extractSupportedVideoUrl`）则自动填入输入框，普通文本忽略并保持空白；弹层内「粘贴」按钮仍可再次从剪贴板提取；「粘贴/取消/添加」在同一行底部，粘贴固定在左下角、取消与添加在右侧；成功后清空输入并关闭弹窗，失败保留输入并显示红色错误行；解析期间禁用关闭与重复操作。**Proxy 面板**：主入口为 Settings → Online video → Proxy 按钮，弹出分 YouTube/Bilibili 两行三态 `Auto / Direct / Custom`（Custom 行下显示 URL 输入，`http://127.0.0.1:7890` 占位；Save/Cancel 统一校验）；三语标签。
 - **任务卡**：整卡点击 → JobDetail。卡内不显示删除图标按钮；**左滑卡片**露出右侧「设置」和「删除」按钮（「设置」打开 JobDetail；「删除」弹确认框后移除）。**同一时刻仅一张卡片可展开**：点击其他卡片、点击列表/页面空白处或再次点击已展开卡片，都会收起展开状态（点击其他卡片/空白只恢复状态，不误触进入详情）。**长按卡片**在按住期间向左滑出展示按钮作为引导；**手指离开（UP/取消）立即回弹恢复关闭状态**。卡片不再显示「预设 · 大小」副标题行；卡内不嵌预设下拉；所有下拉选择统一底部 `ModalBottomSheet` 单选列表。
 - **卡片格式链显示（v1.0.1.1 排版修复）**：不再显示「输入格式/输出格式」文案；格式行固定单行：`原片格式 chip（weight 1） -> 目标格式 chip（weight 1）`，长标签在 chip 内单行省略，不再用 FlowRow 导致箭头单独换行/错位；下一行固定为等宽「音频：{}」「字幕：{}」chips（weight 1 各半行）；点击任一 chip 弹出底部单选面板（输入：自动识别+全部手动输入格式；输出：跟随预设+当前预设允许的输出格式；音频：默认/探测音轨；字幕：无/内嵌轨/平台/已有外挂），选平台字幕触发下载；chip 使用紧凑 padding（10×6dp）不撑高卡片；卡片右下角保留「测试转换…」按钮（打开 TestConversion，运行中或本地输入缺失时禁用）。
@@ -63,6 +64,8 @@ MainActivity (single-activity)
   - 输出：由预设设备前缀 + 解析后的实际输出格式组成，例如 `3DS SBS`、`3DS 2D`、`PSP 2D`；默认 3DS 预设下 2D 输入显示 `自动（2D） -> 3DS 2D`，HSBS 输入显示 `自动（3D HSBS） -> 3DS SBS`。
   - **2D 源不强行转 3D**：`resolveOutput3d`/`Job.resolvedOutput3d` 对有效输入为 2D 时恒解析为 `Mono2D`（即使预设 `requires_sbs` 或输出选择为 SBS）；转换链 `CommandBuilder` 对 2D 输入忽略 3D 输出并禁止写入 `stereo_mode` 元数据；测试转换、完整转换、串流片库投影同用该解析；详情页仅在立体输入时显示输出 3D 格式选择。
 - **卡片主操作**：Queued 卡不显示「队列中 / Queued」文案；**转换按钮**（Play 图标 + 转换 / Convert / 変換）固定在卡片**最右侧同一行**，不单独占一行；Failed / Cancelled 卡同样显示此「转换」按钮（不再有单独的「重试」按钮），并在卡片正文保留失败原因（红字）或已取消提示；Running/Done 卡保留状态文字与底部操作行（取消 / 打开+分享），所有状态均无删除图标按钮。
+- **临时状态（v1.2.5.1）**：Cancelled / Failed 只在当前首页视图内临时显示；离开首页（切 Tab、进详情/测试等触发 HomeScreen dispose）调用 `QueueController.clearTransientStatuses()` 归回中性 Queued（清空 error/progress/finishedAt），应用启动 `initialize()` 同样清除——重启 App 后不再显示「已取消」或上次失败原因；Done 结果保留。任务卡内 `OptionChip` 压缩为 32dp 最小高度、8×2dp 内边距，减少卡片下拉占位。
+- **站点徽标**：Bilibili 粉色 TV 改用中性白色播放三角（不再使用原斜向白色眼睛线条，避免眯眯眼刻板印象联想）；YouTube 仍为红底白三角；本地为 Material 影片图标。
 - **状态徽标**：Queued 不显示状态文案（由右侧开始按钮表达）、Running 强调色+百分比、Done 绿（可点「打开/分享」）、Failed 红（点击查看原因+重试）、Cancelled 中性（可重试）；「已中断」提示需用户重新开始。
 - **进度**：线性进度 + 百分比 + ETA（未知时只显示已处理时间）；不跳动（节流 ≥100ms）；完成时进度 100% + 状态切换。
 - **无底部操作栏**：首页最下方不再有「开始转换」和「清除已完成/删除」按钮；任务转换从各卡片右侧「开始」按钮触发。
@@ -238,6 +241,7 @@ MainActivity (single-activity)
 └───────────────────────────────────────────────┘
 ```
 
+- **首页快捷入口（v1.2.5.1）**：Home 按钮行下方「串流帮助 / 串流」一键启停服务器并内联显示紧凑 QR + 两步说明；「串流帮助」跳转到本页查看完整地址列表/使用说明/Now Playing/诊断；再次点击首页「停止串流」关闭服务（与首页/串流页状态实时同步）。
 - **紧凑服务器状态卡**：卡片只包含状态行（圆点 + 运行中/已停止 + 右侧启动/停止按钮）与运行时的主地址一行（复制图标按钮）；不再在卡片内堆叠空地址分组/多行按钮。错误信息在卡片内红字一行。
 - **地址切换**：仅当运行且存在多个候选地址时，在 QR 上方显示「二维码地址」**单列多行**全宽 FilterChip（每行一个地址，标签 `类型 · IP (接口名)`）；点选切换唯一下方 QR。单地址不显示选择器。已移除「点击上方地址可切换二维码」提示文案。
 - **QR**：编码 `http://<primary-ip>:<actual-port>/`（排除 VPN/tun），全宽白底黑码，`FilterQuality.None`；下方显示 `类型 · 接口名` 与 `二维码内容：URL`；ZXing 不设 `CHARACTER_SET=UTF-8`（避免 ECI 导致 3DS 相机解码失败）。
@@ -314,7 +318,7 @@ MainActivity (single-activity)
 - **色彩**：单强调色锁定 Cobalt Blue——浅色 `#2563EB`、深色 `#7AAEFF`；中性色全冷灰（浅色背景 `#F5F7FA`/表面 `#FFFFFF`/容器 `#EEF1F5`；深色背景 `#0A0D12`/表面 `#0F131A`/容器 `#222B38`），不使用暖黄/奶油底。语义色固定：Done 绿、Failed 错误红、Running 主强调、Queued/Cancelled 中性灰；所有文字/按钮对比度按 AA 选取（深色主按钮使用深色 `onPrimary` 字）。系统栏图标随 app 内主题设置同步深浅（`SystemBarsAppearance`），不再依赖系统主题。
 - **排版**：Roboto/系统 sans；标题 TitleLarge 22/Bold，卡片标题 TitleMedium 16/SemiBold，正文 BodyMedium 14，元数据 LabelSmall 11–12 用 `onSurfaceVariant`；显式 lineHeight/letterSpacing，数字等宽用于计时/进度。
 - **形状规则**：卡片 20dp（`shapes.medium`，统一 `AppCard`：surfaceContainerLow + 1dp outlineVariant 55% 描边，无重阴影）、Chip/下拉/输入 12dp、小标签 8dp、弹窗 28dp、主操作按钮 pill、底部选择面板顶部 28dp。间距刻度 4/8/12/16/24；触控控件 ≥40–48dp。
-- **组件规范**：`DropdownSelect` 为 tonal 容器 + 细描边 + 底部 PickerSheet（选中行 primaryContainer 浅底 + 圆形 RadioButton）；`OptionChip` 紧凑 tonal 芯片 + 下拉箭头；`SectionTitle` 用 4×15dp 强调色竖条 + 深色文字（不再用整行蓝色小标题）；任务卡 = 图标方块（远程 secondaryContainer/本地 primaryContainer）+ 标题 + 右侧状态胶囊或 Convert 按钮 + 两行等宽 chips + 底部 Test conversion 与动作按钮；StatusPill 带同色圆点，不能只靠颜色传达状态。
+- **组件规范**：`DropdownSelect` 为 tonal 容器 + 细描边 + 底部 PickerSheet（选中行 primaryContainer 浅底 + 圆形 RadioButton）；`OptionChip` 紧凑 tonal 芯片 + 下拉箭头（32dp 最小高度、8×2dp 内边距）；`SectionTitle` 用 4×15dp 强调色竖条 + 深色文字（不再用整行蓝色小标题）；任务卡 = 图标方块（远程 secondaryContainer/本地 primaryContainer）+ 标题 + 右侧状态胶囊或 Convert 按钮 + 两行等宽 chips + 底部 Test conversion 与动作按钮；StatusPill 带同色圆点，不能只靠颜色传达状态。
 - **页面**：Home 空态为居中图标方块 + 标题 + 两 pill 按钮；Settings 每个分组为一张 `AppCard`；Stream 服务器状态卡（状态点+地址条+复制按钮）、白底圆角 QR 卡片、结构化说明卡；JobDetail/Test 统一 AppCard 与 pill 按钮。
 - **图标**：Material Icons（Outlined/Filled）单一族；不使用 emoji 作为 UI 图标。
 - **动效**：沿用既有左滑 spring 与状态进度；无新增装饰动画；遵循系统「减少动画」。
