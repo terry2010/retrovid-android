@@ -8,9 +8,10 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-30（本地开发版 1.2.5.9/10057 交付：粘贴链接按钮收窄、添加视频按钮加宽以完整显示英文）
-- **当前阶段**：v1.2.5 线上正式版（仅 sideload）；本地开发版 1.2.5.9 已交付
-- **最近本地交付（1.2.5.9 / 10057，未发布）**：`dist/RetroVid-1.2.5.9-android.apk`（30,487,342 bytes，sha256 `d1a2213f8035bab1a1e63b6b5ab94f3adef8b02335d5b943acbc58482a790a8c`）；aapt2 1.2.5.9/10057，zipalign -P16 / apksigner 证书 `f989f7da…` 通过；全量门禁绿 + 仪器 20/20 PASSED；未发版、未 push
+- **最后更新**：2026-12-30（v1.3.0/10058 正式发布中：用户指定公告「首页新增「串流」按钮，可以一键启动串流服务」；release-notes/v1.3.0.md 三语公告、site/CITATION 1.3.0、本地 APK 校验通过）
+- **当前阶段**：v1.3.0 发布提交/推送（仅 sideload）；上一线上正式版 v1.2.5；最近本地开发版 1.2.5.9
+- **拟发布 1.3.0 / 10058（本地构建已验证）**：`dist/RetroVid-1.3.0-android.apk`（30,487,402 bytes，sha256 `74a14053a4a6dd6d0a65b1a38b0b562a02fb42c7258a739122bac8adcc594bef`）；aapt2 1.3.0/10058，zipalign -P16 / apksigner `f989f7da…` 通过；全量门禁绿 + 仪器 20/20 PASSED；三语公告 marker 提取通过；发布笔记三语公告按用户指定仅保留「首页新增「串流」按钮，可以一键启动串流服务」一行
+- **历史本地交付（1.2.5.9 / 10057）**：`dist/RetroVid-1.2.5.9-android.apk`（30,487,342 bytes，sha256 `d1a2213f8035bab1a1e63b6b5ab94f3adef8b02335d5b943acbc58482a790a8c`）；aapt2 1.2.5.9/10057；粘贴链接收窄+添加视频加宽
   - HomeActionRow 权重 1.35/1/1 → 0.9/1.25/1（粘贴链接收窄、添加视频加宽、串流不变），三按钮图标 16→14dp、水平内边距 6→4dp、图标间距 4→3dp；新增 testTag home_paste_button/home_add_button 与仪器宽度断言（paste < add）
 - **历史本地交付（1.2.5.8 / 10056）**：`dist/RetroVid-1.2.5.8-android.apk`（30,487,486 bytes，sha256 `d07d190e9732aa9d4deff434f53465da52a3a27801204229d32617eeb6b8bbe0`）；首页按钮文案「粘贴链接」、左二描边同色、串流改主色蓝
 - **历史本地交付（1.2.5.7 / 10055）**：`dist/RetroVid-1.2.5.7-android.apk`（30,487,522 bytes，sha256 `7ecca536f40483a05393371922a6849260e16ac2b6e9540c6b8bba7356306a55`）；首页顶栏/按钮随列表滚走，QR 卡片 stickyHeader 吸顶
@@ -402,6 +403,7 @@
 | 2026-12-30 | 顶栏/按钮随列表滚走+QR 卡片吸顶（本地开发版 1.2.5.7） | MainUi 在 home tab 不渲染外层 MainTopBar，HomeScreen 新增 topBar 参数把品牌+下拉作为 LazyColumn 首项；操作行同为普通项；QR 面板改 stickyHeader（背景 background 不透明 + padding，AppCard testTag home_stream_panel），滚动到顶部后吸顶，卡片下方滚动；空态仍 topBar 固定；UiRegressionTest 恢复单卡启停用例 + 新增吸顶回归（6 卡，上滑后 Default output/Add videos 消失、QR top ≤ 屏高 15%、继续上滑位置不变） | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK 30,487,522 bytes sha256 `7ecca536…`，zipalign -P16/签名/aapt2 1.2.5.7/10055 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.8/10056 起 |
 | 2026-12-30 | 首页按钮文案+配色调整（本地开发版 1.2.5.8） | I18n 新增 `paste_link`（Paste link/粘贴链接/リンクを貼り付け）；HomeActionRow 粘贴按钮改用 paste_link；左二按钮均 OutlinedButton（同描边/onSurface 色），串流/停止串流按钮改实心 Button 主色蓝；UiRegressionTest 顶部按钮文本查询改 Paste link | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK 30,487,486 bytes sha256 `d07d190e…`，zipalign -P16/签名/aapt2 1.2.5.8/10056 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.5.9/10057 起 |
 | 2026-12-30 | 粘贴链接收窄+添加视频加宽（本地开发版 1.2.5.9） | HomeActionRow 权重改 0.9（粘贴）/1.25（添加视频）/1（串流），图标 14dp、间距 3dp、水平内边距 4dp 以完整显示英文 Paste link / Add videos；新增 testTag home_paste_button/home_add_button；UiRegressionTest 断言 paste 按钮宽度 < add 按钮宽度 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK 30,487,342 bytes sha256 `d1a2213f…`，zipalign -P16/签名/aapt2 1.2.5.9/10057 通过 | 交付本地 APK 给用户验收；未发版、不 push；后续从 1.2.6.0 起 |
+| 2026-12-30 | 发布 1.3.0 准备（用户确认公告：首页新增「串流」按钮，可以一键启动串流服务） | 版本 1.3.0/10058；新增 `release-notes/v1.3.0.md` 三语 marker 公告（按用户指定单行）+ 三语安装说明；site 三语 softwareVersion 与 CITATION 更新 1.3.0；test/ktlint/detekt/lint/:app:assembleSideloadRelease 全绿；仪器 20/20；本地 APK 30,487,402 bytes sha256 `74a14053…` zipalign -P16/apksigner/aapt2 1.3.0/10058 通过 | 待 commit/push main + tag v1.3.0 触发 Release workflow 并核验资产/更新 API/Pages | 核验线上发布结果后更新台账并推送 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。
