@@ -68,7 +68,7 @@ fun backdropSpec(): BackdropSpec {
             pools =
                 listOf(
                     BackdropPool(0.12f, 0.0f, 0.90f, Color.White, 0.055f),
-                    BackdropPool(1.0f, 1.0f, 0.75f, Color(0xFFE0903E), 0.07f),
+                    BackdropPool(1.0f, 1.0f, 0.75f, Color(0xFFBC4A2C), 0.08f),
                 ),
         )
     } else {
@@ -305,8 +305,8 @@ fun Modifier.primaryButtonModifier(
 ): Modifier {
     val scheme = MaterialTheme.colorScheme
     val dark = isDarkScheme()
-    val shadowTone = if (dark) scheme.primary else Color(0xFFAA6216)
-    val edge = if (dark) Color(0x61E0903E) else Color(0x6BAA6216)
+    val shadowTone = if (dark) scheme.primary else Color(0xFFA23F25)
+    val edge = if (dark) Color(0x73D9805F) else Color(0x73A23F25)
     return this.shadow(
         elevation = 6.dp,
         shape = shape,
@@ -335,8 +335,8 @@ fun TonalGlassButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = isDarkScheme()
-    val fill = if (dark) scheme.primary.copy(alpha = 0.16f) else Color(0xFFF8E9D7)
-    val edge = if (dark) Color(0x61E0903E) else Color(0x6BAA6216)
+    val fill = if (dark) scheme.primary.copy(alpha = 0.16f) else Color(0xFFF5E5DF)
+    val edge = if (dark) Color(0x73D9805F) else Color(0x66BC4A2C)
     val labelStyle = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp)
     CompositionLocalProvider(
         LocalTextStyle provides labelStyle,

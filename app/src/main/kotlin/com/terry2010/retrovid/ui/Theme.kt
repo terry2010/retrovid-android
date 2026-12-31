@@ -22,11 +22,11 @@ import androidx.compose.ui.unit.sp
 // reserved for the primary action and live state. Color only carries meaning.
 private val DarkColors =
     darkColorScheme(
-        primary = Color(0xFFE0903E),
-        onPrimary = Color(0xFF1A1206),
-        primaryContainer = Color(0xFF3A2C1B),
-        onPrimaryContainer = Color(0xFFF1C48C),
-        inversePrimary = Color(0xFFC97A28),
+        primary = Color(0xFFD9805F),
+        onPrimary = Color(0xFF20110B),
+        primaryContainer = Color(0xFF3D221A),
+        onPrimaryContainer = Color(0xFFF2C7B8),
+        inversePrimary = Color(0xFFBC4A2C),
         secondary = Color(0xFF9CA0A3),
         onSecondary = Color(0xFF17191B),
         secondaryContainer = Color(0xFF2A2D30),
@@ -41,7 +41,7 @@ private val DarkColors =
         onSurface = Color(0xFFE8E8E4),
         surfaceVariant = Color(0xFF2A2D30),
         onSurfaceVariant = Color(0xFFB5B8B7),
-        surfaceTint = Color(0xFFE0903E),
+        surfaceTint = Color(0xFFD9805F),
         inverseSurface = Color(0xFFE8E8E4),
         inverseOnSurface = Color(0xFF1C1E20),
         error = Color(0xFFE07A6A),
@@ -62,11 +62,11 @@ private val DarkColors =
 
 private val LightColors =
     lightColorScheme(
-        primary = Color(0xFFE0903E),
-        onPrimary = Color(0xFF1A1206),
-        primaryContainer = Color(0xFFF8E9D7),
-        onPrimaryContainer = Color(0xFF6B4214),
-        inversePrimary = Color(0xFFC97A28),
+        primary = Color(0xFFBC4A2C),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFF5E5DF),
+        onPrimaryContainer = Color(0xFF8E3320),
+        inversePrimary = Color(0xFFA23F25),
         secondary = Color(0xFF5F646A),
         onSecondary = Color(0xFFFFFFFF),
         secondaryContainer = Color(0xFFE9ECEF),
@@ -81,7 +81,7 @@ private val LightColors =
         onSurface = Color(0xFF17191B),
         surfaceVariant = Color(0xFFE9ECEF),
         onSurfaceVariant = Color(0xFF5F646A),
-        surfaceTint = Color(0xFFE0903E),
+        surfaceTint = Color(0xFFBC4A2C),
         inverseSurface = Color(0xFF2A2D30),
         inverseOnSurface = Color(0xFFF2F3F4),
         error = Color(0xFFA63024),
@@ -251,7 +251,7 @@ val androidx.compose.material3.ColorScheme.onSuccessContainer: Color
 
 /** Readable ember ink for links, selected chrome and tonal-button labels on light grounds. */
 val androidx.compose.material3.ColorScheme.accentInk: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE9A45C) else Color(0xFF7A4A12)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE6A08A) else Color(0xFFA23F25)
 
 // Soft-fill status tones: the fill marks the category, the darker ink keeps
 // 4.5:1 contrast and the word always accompanies the color.
@@ -274,10 +274,10 @@ val androidx.compose.material3.ColorScheme.badInk: Color
     @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE07A6A) else Color(0xFFA63024)
 
 val androidx.compose.material3.ColorScheme.runFill: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF3A2A18) else Color(0xFFF8E9D7)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF3D221A) else Color(0xFFF5E5DF)
 
 val androidx.compose.material3.ColorScheme.runInk: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE9A45C) else Color(0xFF7A4A12)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE6A08A) else Color(0xFFA23F25)
 
 val androidx.compose.material3.ColorScheme.neutralFill: Color
     @Composable get() = if (background.luminance() < 0.5f) Color(0xFF2A2D30) else Color(0xFFE9ECEF)
