@@ -9,7 +9,8 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Settings
@@ -31,7 +33,6 @@ import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -41,7 +42,6 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -56,6 +56,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -101,8 +103,8 @@ private fun MainTopBar(
     val settings by container.settingsRepo.state.collectAsState()
     val barColors =
         TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.background,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
             titleContentColor = MaterialTheme.colorScheme.onBackground,
             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -113,19 +115,37 @@ private fun MainTopBar(
                 colors = barColors,
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(30.dp),
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(30.dp)
+                                    .shadow(
+                                        elevation = 5.dp,
+                                        shape = RoundedCornerShape(9.dp),
+                                        clip = false,
+                                        ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                                        spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                                    ).clip(RoundedCornerShape(9.dp))
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.linearGradient(
+                                            listOf(
+                                                androidx.compose.ui.graphics.lerp(
+                                                    MaterialTheme.colorScheme.primary,
+                                                    androidx.compose.ui.graphics.Color.White,
+                                                    0.28f,
+                                                ),
+                                                MaterialTheme.colorScheme.primary,
+                                            ),
+                                        ),
+                                    ).border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.36f), RoundedCornerShape(9.dp)),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Outlined.Movie,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
+                            Icon(
+                                Icons.Outlined.Movie,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                         Spacer(Modifier.size(8.dp))
                         Text(
@@ -183,25 +203,26 @@ fun MainUi(container: AppContainer) {
     if (!ready) {
         RetroVidTheme(settings.theme) {
             SystemBarsAppearance(settings.theme)
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background,
-            ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                AppBackdrop(modifier = Modifier.matchParentSize())
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-                        modifier = Modifier.size(64.dp),
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(72.dp)
+                                .glass(RoundedCornerShape(22.dp), elevation = 14.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Movie, contentDescription = null, modifier = Modifier.size(32.dp))
-                        }
+                        Icon(
+                            Icons.Outlined.Movie,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(32.dp),
+                        )
                     }
                     Spacer(Modifier.height(14.dp))
                     Text("RetroVid", style = MaterialTheme.typography.titleLarge)
@@ -313,145 +334,164 @@ fun MainUi(container: AppContainer) {
             }
         }
 
-        Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-        ) { padding ->
-            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-                val detail = detailJobId
-                val test = testJobId
-                when {
-                    test != null -> {
-                        TestConversionScreen(container, lang, test, onBack = { testJobId = null })
-                    }
-                    detail != null -> {
-                        JobDetailScreen(
-                            container,
-                            lang,
-                            detail,
-                            onBack = { detailJobId = null },
-                            onOpenTest = { testJobId = it },
-                            onPickSubtitle = { jobId ->
-                                subtitleForJob = jobId
-                                subtitlePicker.launch(arrayOf("*/*"))
-                            },
-                            onManagePresets = { presetsOpen = true },
-                        )
-                    }
-                    presetsOpen -> {
-                        PresetManagerScreen(
-                            container,
-                            lang,
-                            onBack = { presetsOpen = false },
-                            onPickPresetFile = { presetPicker.launch(arrayOf("*/*")) },
-                        )
-                    }
-                    logsOpen -> {
-                        LogsScreen(container, lang, onBack = { logsOpen = false })
-                    }
-                    else -> {
-                        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                            val wide = maxWidth >= 840.dp
-                            if (wide) {
-                                Row(modifier = Modifier.fillMaxSize()) {
-                                    NavigationRail(
-                                        modifier = Modifier.fillMaxHeight(),
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        contentColor = MaterialTheme.colorScheme.onSurface,
-                                    ) {
-                                        val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
-                                        for ((id, labelKey) in tabs) {
-                                            NavigationRailItem(
-                                                selected = tab == id,
-                                                onClick = { tab = id },
-                                                colors =
-                                                    NavigationRailItemDefaults.colors(
-                                                        selectedIconColor = MaterialTheme.colorScheme.onSurface,
-                                                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                                        indicatorColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    ),
-                                                icon = {
-                                                    Icon(
-                                                        when (id) {
-                                                            "home" -> Icons.Outlined.VideoLibrary
-                                                            "stream" -> Icons.Outlined.WifiTethering
-                                                            else -> Icons.Outlined.Settings
+        Box(modifier = Modifier.fillMaxSize()) {
+            AppBackdrop(modifier = Modifier.matchParentSize())
+            Scaffold(
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+            ) { padding ->
+                Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                    val detail = detailJobId
+                    val test = testJobId
+                    when {
+                        test != null -> {
+                            TestConversionScreen(container, lang, test, onBack = { testJobId = null })
+                        }
+                        detail != null -> {
+                            JobDetailScreen(
+                                container,
+                                lang,
+                                detail,
+                                onBack = { detailJobId = null },
+                                onOpenTest = { testJobId = it },
+                                onPickSubtitle = { jobId ->
+                                    subtitleForJob = jobId
+                                    subtitlePicker.launch(arrayOf("*/*"))
+                                },
+                                onManagePresets = { presetsOpen = true },
+                            )
+                        }
+                        presetsOpen -> {
+                            PresetManagerScreen(
+                                container,
+                                lang,
+                                onBack = { presetsOpen = false },
+                                onPickPresetFile = { presetPicker.launch(arrayOf("*/*")) },
+                            )
+                        }
+                        logsOpen -> {
+                            LogsScreen(container, lang, onBack = { logsOpen = false })
+                        }
+                        else -> {
+                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                                val wide = maxWidth >= 840.dp
+                                if (wide) {
+                                    Row(modifier = Modifier.fillMaxSize()) {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                                                    .fillMaxHeight()
+                                                    .glass(RoundedCornerShape(24.dp), elevation = 18.dp, strong = true),
+                                        ) {
+                                            NavigationRail(
+                                                modifier = Modifier.fillMaxHeight(),
+                                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                            ) {
+                                                val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
+                                                for ((id, labelKey) in tabs) {
+                                                    NavigationRailItem(
+                                                        selected = tab == id,
+                                                        onClick = { tab = id },
+                                                        colors =
+                                                            NavigationRailItemDefaults.colors(
+                                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            ),
+                                                        icon = {
+                                                            Icon(
+                                                                when (id) {
+                                                                    "home" -> Icons.Outlined.VideoLibrary
+                                                                    "stream" -> Icons.Outlined.WifiTethering
+                                                                    else -> Icons.Outlined.Settings
+                                                                },
+                                                                contentDescription = null,
+                                                            )
                                                         },
-                                                        contentDescription = null,
+                                                        label = { Text(I18n.translate(lang, labelKey)) },
                                                     )
-                                                },
-                                                label = { Text(I18n.translate(lang, labelKey)) },
+                                                }
+                                            }
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            if (tab != "home") MainTopBar(container, lang, tab)
+                                            MainTabContent(
+                                                container,
+                                                lang,
+                                                tab,
+                                                presetTick,
+                                                onOpenDetail = { detailJobId = it },
+                                                onOpenTest = { testJobId = it },
+                                                onOpenPresets = { presetsOpen = true },
+                                                onOpenLogs = { logsOpen = true },
+                                                onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
+                                                onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
                                             )
                                         }
                                     }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        if (tab != "home") MainTopBar(container, lang, tab)
-                                        MainTabContent(
-                                            container,
-                                            lang,
-                                            tab,
-                                            presetTick,
-                                            onOpenDetail = { detailJobId = it },
-                                            onOpenTest = { testJobId = it },
-                                            onOpenPresets = { presetsOpen = true },
-                                            onOpenLogs = { logsOpen = true },
-                                            onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
-                                            onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
-                                        )
-                                    }
-                                }
-                            } else {
-                                Column(modifier = Modifier.fillMaxSize()) {
-                                    if (tab != "home") MainTopBar(container, lang, tab)
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        MainTabContent(
-                                            container,
-                                            lang,
-                                            tab,
-                                            presetTick,
-                                            onOpenDetail = { detailJobId = it },
-                                            onOpenTest = { testJobId = it },
-                                            onOpenPresets = { presetsOpen = true },
-                                            onOpenLogs = { logsOpen = true },
-                                            onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
-                                            onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
-                                        )
-                                    }
-                                    Column(modifier = Modifier.fillMaxWidth()) {
-                                        HorizontalDivider(
-                                            color = MaterialTheme.colorScheme.hairline,
-                                        )
-                                        NavigationBar(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            tonalElevation = 0.dp,
-                                        ) {
-                                            val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
-                                            for ((id, labelKey) in tabs) {
-                                                NavigationBarItem(
-                                                    selected = tab == id,
-                                                    onClick = { tab = id },
-                                                    colors =
-                                                        NavigationBarItemDefaults.colors(
-                                                            selectedIconColor = MaterialTheme.colorScheme.onSurface,
-                                                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                                            indicatorColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        ),
-                                                    icon = {
-                                                        Icon(
-                                                            when (id) {
-                                                                "home" -> Icons.Outlined.VideoLibrary
-                                                                "stream" -> Icons.Outlined.WifiTethering
-                                                                else -> Icons.Outlined.Settings
-                                                            },
-                                                            contentDescription = null,
-                                                        )
-                                                    },
-                                                    label = { Text(I18n.translate(lang, labelKey)) },
+                                } else {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        Column(modifier = Modifier.fillMaxSize()) {
+                                            if (tab != "home") MainTopBar(container, lang, tab)
+                                            Box(modifier = Modifier.weight(1f)) {
+                                                MainTabContent(
+                                                    container,
+                                                    lang,
+                                                    tab,
+                                                    presetTick,
+                                                    onOpenDetail = { detailJobId = it },
+                                                    onOpenTest = { testJobId = it },
+                                                    onOpenPresets = { presetsOpen = true },
+                                                    onOpenLogs = { logsOpen = true },
+                                                    onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
+                                                    onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
                                                 )
+                                            }
+                                        }
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .align(Alignment.BottomCenter)
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                                                    .glass(RoundedCornerShape(26.dp), elevation = 20.dp, strong = true),
+                                        ) {
+                                            NavigationBar(
+                                                windowInsets = WindowInsets(0, 0, 0, 0),
+                                                modifier = Modifier.fillMaxWidth().height(72.dp),
+                                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                                tonalElevation = 0.dp,
+                                            ) {
+                                                val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
+                                                for ((id, labelKey) in tabs) {
+                                                    NavigationBarItem(
+                                                        selected = tab == id,
+                                                        onClick = { tab = id },
+                                                        colors =
+                                                            NavigationBarItemDefaults.colors(
+                                                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            ),
+                                                        icon = {
+                                                            Icon(
+                                                                when (id) {
+                                                                    "home" -> Icons.Outlined.VideoLibrary
+                                                                    "stream" -> Icons.Outlined.WifiTethering
+                                                                    else -> Icons.Outlined.Settings
+                                                                },
+                                                                contentDescription = null,
+                                                            )
+                                                        },
+                                                        label = { Text(I18n.translate(lang, labelKey)) },
+                                                    )
+                                                }
                                             }
                                         }
                                     }

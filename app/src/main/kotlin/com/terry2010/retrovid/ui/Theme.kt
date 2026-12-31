@@ -222,16 +222,16 @@ val AppTypography =
 
 // Radius scale: bigger surface, bigger radius.
 // pills 4 / controls 6 / inputs & chips 8 / nested 12 / cards 16 / sheets 24.
-val ButtonShape: Shape = RoundedCornerShape(6.dp)
-val PillShape: Shape = RoundedCornerShape(4.dp)
+val ButtonShape: Shape = RoundedCornerShape(10.dp)
+val PillShape: Shape = RoundedCornerShape(6.dp)
 
 val AppShapes =
     Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
-        small = RoundedCornerShape(8.dp),
-        medium = RoundedCornerShape(12.dp),
-        large = RoundedCornerShape(16.dp),
-        extraLarge = RoundedCornerShape(24.dp),
+        extraSmall = RoundedCornerShape(6.dp),
+        small = RoundedCornerShape(10.dp),
+        medium = RoundedCornerShape(14.dp),
+        large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(28.dp),
     )
 
 /** Tabular figures keep live timers, percentages and queue counts from jittering. */

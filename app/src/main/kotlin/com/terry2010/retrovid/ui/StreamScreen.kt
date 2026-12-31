@@ -6,7 +6,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,7 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -197,8 +196,7 @@ fun StreamScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(top = 12.dp)
-                                .clip(ButtonShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .glassField(ButtonShape)
                                 .padding(start = 12.dp, end = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -262,9 +260,9 @@ fun StreamScreen(
                                 shape = ButtonShape,
                                 color =
                                     if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.86f)
                                     } else {
-                                        MaterialTheme.colorScheme.surface
+                                        Color.Transparent
                                     },
                                 contentColor =
                                     if (selected) {
@@ -276,7 +274,7 @@ fun StreamScreen(
                                     BorderStroke(
                                         1.dp,
                                         if (selected) {
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
                                         } else {
                                             MaterialTheme.colorScheme.hairline
                                         },
@@ -469,7 +467,7 @@ fun StreamScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                 ) { Text(tr("stream_share_log")) }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(112.dp))
         }
     }
 

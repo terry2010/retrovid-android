@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
@@ -427,11 +428,11 @@ fun SettingsScreen(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
             colors =
                 ButtonDefaults.outlinedButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.error,
                 ),
         ) { Text(tr("settings_exit")) }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(112.dp))
     }
 
     if (showProxy) ProxyDialog(container, lang, onDismiss = { showProxy = false })

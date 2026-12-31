@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,15 +87,17 @@ fun Button(
     shape: Shape = ButtonShape,
     colors: ButtonColors =
         ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = MaterialTheme.colorScheme.onPrimary,
         ),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     M3Button(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.primaryButtonModifier(shape, enabled),
         enabled = enabled,
         shape = shape,
         colors = colors,
@@ -109,21 +112,23 @@ fun OutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = ButtonShape,
-    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
+    border: BorderStroke? = null,
     colors: ButtonColors =
         ButtonDefaults.outlinedButtonColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface,
         ),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     M3OutlinedButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.glassButtonModifier(shape, enabled),
         enabled = enabled,
         shape = shape,
-        border = border,
+        border = null,
         colors = colors,
         contentPadding = contentPadding,
         content = content,
@@ -171,7 +176,7 @@ private fun PickerSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         if (title.isNotEmpty()) {
             Text(
@@ -242,19 +247,18 @@ fun DropdownSelect(
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = if (compact) 40.dp else 48.dp),
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, if (enabled) MaterialTheme.colorScheme.hairline else MaterialTheme.colorScheme.hairline.copy(alpha = 0.5f)),
         colors =
             ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                disabledContainerColor = MaterialTheme.colorScheme.surface,
+                disabledContainerColor = Color.Transparent,
                 disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
             ),
         contentPadding =
             if (compact) {
                 PaddingValues(horizontal = 12.dp, vertical = 4.dp)
             } else {
-                PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                PaddingValues(horizontal = 14.dp, vertical = 8.dp)
             },
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -305,10 +309,9 @@ fun OptionChip(
     var expanded by remember { mutableStateOf(false) }
     Surface(
         shape = ButtonShape,
-        color = MaterialTheme.colorScheme.surface,
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-        modifier = modifier,
+        modifier = modifier.glassField(ButtonShape),
     ) {
         Row(
             modifier =
@@ -350,18 +353,13 @@ fun OptionChip(
 fun AppCard(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    strong: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-        tonalElevation = 0.dp,
-    ) {
-        Column(modifier = Modifier.padding(contentPadding), content = content)
-    }
+    Column(
+        modifier = modifier.glass(MaterialTheme.shapes.large, strong = strong),
+        content = { Column(modifier = Modifier.padding(contentPadding), content = content) },
+    )
 }
 
 @Composable
@@ -375,7 +373,7 @@ fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -428,8 +426,8 @@ fun PropertyChip(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = PillShape,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
         modifier = modifier,
@@ -439,7 +437,7 @@ fun PropertyChip(
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         )
     }
 }
@@ -456,8 +454,8 @@ fun AppTopBar(
         windowInsets = WindowInsets(0, 0, 0, 0),
         colors =
             TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background,
-                scrolledContainerColor = MaterialTheme.colorScheme.background,
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
                 titleContentColor = MaterialTheme.colorScheme.onBackground,
                 navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
                 actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -510,7 +508,8 @@ fun KeyValueRow(
         )
         Text(
             value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabular,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )

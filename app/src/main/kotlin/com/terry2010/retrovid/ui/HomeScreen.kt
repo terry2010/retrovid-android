@@ -274,20 +274,19 @@ fun HomeScreen(
                             .padding(horizontal = 24.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Surface(
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-                        modifier = Modifier.size(64.dp),
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(72.dp)
+                                .glass(RoundedCornerShape(22.dp), elevation = 14.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Outlined.VideoLibrary,
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
+                        Icon(
+                            Icons.Outlined.VideoLibrary,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(30.dp),
+                        )
                     }
                     Spacer(Modifier.height(20.dp))
                     Text(
@@ -328,7 +327,7 @@ fun HomeScreen(
             LazyColumn(
                 state = jobListState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(bottom = 8.dp),
+                contentPadding = PaddingValues(bottom = 112.dp),
             ) {
                 item(key = "home_top_bar") { topBar() }
                 item(key = "home_action_row") {
@@ -775,34 +774,36 @@ private fun JobCard(
                     }
                 },
     ) {
-        Row(
-            modifier = Modifier.matchParentSize().clip(MaterialTheme.shapes.medium),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            SwipeActionButton(
-                label = tr("nav_settings"),
-                icon = Icons.Outlined.Settings,
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.width(actionPanelWidth / 2),
-                onClick = {
-                    settleOffset(0f)
-                    onReveal(null)
-                    onOpenDetail()
-                },
-            )
-            SwipeActionButton(
-                label = tr("delete"),
-                icon = Icons.Outlined.Delete,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.width(actionPanelWidth / 2),
-                onClick = {
-                    settleOffset(0f)
-                    onReveal(null)
-                    showRemoveConfirm = true
-                },
-            )
+        if (offsetX < -0.5f) {
+            Row(
+                modifier = Modifier.matchParentSize().clip(MaterialTheme.shapes.large),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                SwipeActionButton(
+                    label = tr("nav_settings"),
+                    icon = Icons.Outlined.Settings,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.width(actionPanelWidth / 2),
+                    onClick = {
+                        settleOffset(0f)
+                        onReveal(null)
+                        onOpenDetail()
+                    },
+                )
+                SwipeActionButton(
+                    label = tr("delete"),
+                    icon = Icons.Outlined.Delete,
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.width(actionPanelWidth / 2),
+                    onClick = {
+                        settleOffset(0f)
+                        onReveal(null)
+                        showRemoveConfirm = true
+                    },
+                )
+            }
         }
         AppCard(
             modifier =
@@ -1014,7 +1015,7 @@ private fun JobCard(
                         }
                     }
                     JobStatus.QUEUED, JobStatus.FAILED, JobStatus.CANCELLED -> {
-                        Button(
+                        TonalGlassButton(
                             onClick = {
                                 container.scope.launch {
                                     container.queueController.startJob(job.id)
@@ -1084,8 +1085,6 @@ private fun HomeActionRow(
             onClick = onPaste,
             modifier = Modifier.weight(0.9f).height(44.dp).testTag("home_paste_button"),
             shape = ButtonShape,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface),
             contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
         ) {
             Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1096,8 +1095,6 @@ private fun HomeActionRow(
             onClick = onAdd,
             modifier = Modifier.weight(1.25f).height(44.dp).testTag("home_add_button"),
             shape = ButtonShape,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface),
             contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1151,6 +1148,7 @@ private fun HomeStreamPanel(
     AppCard(
         modifier = modifier.fillMaxWidth().testTag("home_stream_panel"),
         contentPadding = PaddingValues(12.dp),
+        strong = true,
     ) {
         if (primary != null && url != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1173,11 +1171,11 @@ private fun HomeStreamPanel(
                     val selectable = status.hotspotAddresses + status.wifiAddresses + status.otherAddresses
                     Surface(
                         shape = ButtonShape,
-                        color = MaterialTheme.colorScheme.surface,
+                        color = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                         modifier =
                             Modifier
+                                .glassField(ButtonShape)
                                 .height(30.dp)
                                 .testTag("home_stream_address_cycle")
                                 .clickable(role = Role.Button) {
@@ -1235,8 +1233,9 @@ private fun HomeStreamPanel(
                         Spacer(Modifier.width(4.dp))
                         Surface(
                             shape = PillShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.86f),
                             contentColor = MaterialTheme.colorScheme.primary,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
                             modifier =
                                 Modifier
                                     .height(24.dp)
@@ -1368,6 +1367,7 @@ private fun StatusPill(
         shape = PillShape,
         color = containerColor,
         contentColor = contentColor,
+        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.18f)),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
