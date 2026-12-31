@@ -266,7 +266,7 @@ class UpdateController(
     }
 
     fun openReleaseInBrowser(info: UpdateInfo? = null) {
-        val url = info?.url ?: currentInfo?.url ?: "https://github.com/terry2010/retrovid/releases"
+        val url = info?.url ?: currentInfo?.url ?: "https://github.com/terry2010/retrovid-android/releases"
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {
@@ -279,17 +279,36 @@ class UpdateController(
             startDownload()
             return
         }
-        val name = UpdateDownloader.pickAndroidAsset(info)?.first
+        val asset = UpdateDownloader.pickAndroidAsset(info)
+        val name = asset?.first
+        val expectedSha = asset?.second
         val file = if (name != null) File(File(File(context.cacheDir, "update"), info.latest), name) else null
         val inst = installer
         if (file != null && file.exists() && inst != null) {
             _state.value = UpdateUiState.Installing(info)
-            scope.launch(Dispatchers.Main) {
+            scope.launch(Dispatchers.IO) {
+                // Re-verify the cached APK before installing after a permission round-trip.
+                val shaOk =
+                    expectedSha != null &&
+                        try {
+                            UpdateDownloader.sha256Hex(file).equals(expectedSha, ignoreCase = true)
+                        } catch (_: Exception) {
+                            false
+                        }
+                if (!shaOk) {
+                    try {
+                        file.delete()
+                    } catch (_: Exception) {
+                    }
+                    _state.value = UpdateUiState.Idle
+                    startDownload()
+                    return@launch
+                }
                 when (val o = inst.install(file)) {
                     InstallOutcome.Started -> _state.value = UpdateUiState.Idle
                     InstallOutcome.NeedsPermission -> {
                         _state.value = UpdateUiState.NeedsPermission(info)
-                        openInstallPermissionSettings()
+                        withContext(Dispatchers.Main) { openInstallPermissionSettings() }
                     }
                     is InstallOutcome.Failed -> _state.value = UpdateUiState.Failed(o.reason, info)
                 }

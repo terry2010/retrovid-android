@@ -241,7 +241,7 @@ object SubtitleParser {
             when (c) {
                 '{' -> depth++
                 '}' -> if (depth > 0) depth--
-                else -> if (depth == 0 && c != null) sb.append(c)
+                else -> if (depth == 0) sb.append(c)
             }
         }
         return sb.toString()
@@ -276,8 +276,21 @@ sealed interface AssLayout {
 }
 
 object AssGenerator {
+    private val ASS_COLOR_REGEX = Regex("^&H[0-9A-Fa-f]{1,8}&?$")
+
     fun sanitizeFontName(name: String): String =
-        name.filter { it != ',' && it != '\n' && it != '\r' && it != ':' && it != ';' && it != '=' }
+        name.filter {
+            it != ',' && it != '\n' && it != '\r' && it != ':' && it != ';' && it != '=' &&
+                it.code >= 0x20 && it.code != 0x7F
+        }
+
+    fun sanitizeColor(
+        value: String,
+        fallback: String,
+    ): String {
+        val t = value.trim()
+        return if (ASS_COLOR_REGEX.matches(t)) t else fallback
+    }
 
     fun escapeAssText(text: String): String = text.replace('{', '｛').replace('}', '｝')
 
@@ -329,6 +342,8 @@ object AssGenerator {
             }
         }
         val bold = if (style.bold) -1 else 0
+        val primary = sanitizeColor(style.primaryColor, "&H00FFFFFF")
+        val outline = sanitizeColor(style.outlineColor, "&H00000000")
         val sb = StringBuilder()
         sb.append("[Script Info]\n")
         sb.append("Title: RetroVid generated\n")
@@ -341,10 +356,10 @@ object AssGenerator {
         sb.append("Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, ")
         sb.append("Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n")
         sb.append(
-            "Style: Default,${sanitizeFontName(style.fontName)},${style.fontSize},${style.primaryColor}," +
-                "&H000000FF,${style.outlineColor},&H00000000,$bold,0,0,0,100,100,0,0,1," +
-                String.format(java.util.Locale.US, "%.1f", style.outlineWidth) +
-                ",0,2,20,20,${style.marginV},1\n\n",
+            "Style: Default,${sanitizeFontName(style.fontName)},${style.fontSize.coerceIn(1, 512)},$primary," +
+                "&H000000FF,$outline,&H00000000,$bold,0,0,0,100,100,0,0,1," +
+                String.format(java.util.Locale.US, "%.1f", style.outlineWidth.coerceIn(0.0, 100.0)) +
+                ",0,2,20,20,${style.marginV.coerceIn(0, 4096)},1\n\n",
         )
         sb.append("[Events]\n")
         sb.append("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")

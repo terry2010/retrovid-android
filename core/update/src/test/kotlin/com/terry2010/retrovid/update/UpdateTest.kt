@@ -231,6 +231,10 @@ class UpdateTest {
             assertNull(UpdateProtocol.checkOnce("1.0.0", "en", "iid", "2026-12-26", server.url("/check").toString(), UpdateProtocol.defaultClient()))
             server.enqueue(MockResponse().setResponseCode(200).setBody("bad json"))
             assertNull(UpdateProtocol.checkOnce("1.0.0", "en", "iid", "2026-12-26", server.url("/check").toString(), UpdateProtocol.defaultClient()))
+            // Oversized response is rejected while streaming, before full buffering.
+            val oversized = "{\"latest\":\"2.0.0\",\"notes\":\"" + "x".repeat(UpdateProtocol.RESPONSE_CAP + 64) + "\"}"
+            server.enqueue(MockResponse().setResponseCode(200).setBody(oversized))
+            assertNull(UpdateProtocol.checkOnce("1.0.0", "en", "iid", "2026-12-26", server.url("/check").toString(), UpdateProtocol.defaultClient()))
 
             val bytes = ByteArray(300_000) { (it % 251).toByte() }
             val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

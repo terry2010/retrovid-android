@@ -150,6 +150,9 @@ class RelayTest {
         assertEquals(2621440L, RangeHeader.parseContentRangeTotal("bytes 0-1048575/2621440"))
         assertNull(RangeHeader.parseContentRangeTotal("bytes 0-100/*"))
         assertNull(RangeHeader.parseContentRangeTotal(null))
+        assertEquals(1048576L, RangeHeader.parseContentRangeStart("bytes 1048576-2097151/2621440"))
+        assertNull(RangeHeader.parseContentRangeStart("bytes */2621440"))
+        assertNull(RangeHeader.parseContentRangeStart(null))
     }
 
     private fun target(extraHeaders: List<Pair<String, String>> = emptyList()): UpstreamTarget =
@@ -168,6 +171,7 @@ class RelayTest {
                 ),
             )
         val key = bridge.register(t)
+        assertTrue("bridge key must be an unguessable token", key.length >= 24 && !key.all { it.isDigit() })
         val same = bridge.register(t)
         assertEquals(key, same)
         val other = bridge.register(UpstreamTarget(t.url, emptyList(), ProxyMode.Direct))
@@ -211,6 +215,13 @@ class RelayTest {
         // 416
         val oob = bridge.open(t, RangeHeader.parse("bytes=${source.size}-"))
         assertTrue(oob is BridgeOpenResult.RangeNotSatisfiable)
+        // Suffix range bytes=-N returns the last N bytes with correct Content-Range total.
+        val suffix = bridge.open(t, RangeHeader.parse("bytes=-100"))
+        assertTrue(suffix is BridgeOpenResult.Ok)
+        suffix as BridgeOpenResult.Ok
+        assertEquals(source.size.toLong() - 100L, suffix.start)
+        assertEquals(source.size.toLong() - 1L, suffix.endInclusive)
+        assertArrayEquals(source.copyOfRange(source.size - 100, source.size), suffix.firstChunk)
         // error upstream
         server.dispatcher =
             object : Dispatcher() {
@@ -220,6 +231,38 @@ class RelayTest {
         assertTrue(failed is BridgeOpenResult.Failed)
         assertEquals(502, (failed as BridgeOpenResult.Failed).status)
         assertTrue(failed.message.contains("403"))
+    }
+
+    @Test
+    fun bridgeRejectsUpstreamIgnoringRangeAndAcceptsSmallFullResponse() {
+        val bridge = UpstreamBridge(ProxyClientFactory())
+        val t = target()
+        // Upstream returns 200 full body even for non-zero Range: must fail, not duplicate/corrupt windows.
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    MockResponse().setResponseCode(200).setBody(okio.Buffer().write(source))
+            }
+        val ignored = bridge.open(t, RangeHeader.parse("bytes=100-199"))
+        assertTrue(ignored is BridgeOpenResult.Failed)
+        assertEquals(502, (ignored as BridgeOpenResult.Failed).status)
+        assertTrue(ignored.message.contains("Range"))
+        val ignoredStart = bridge.open(t, RangeHeader.parse(null))
+        assertTrue(ignoredStart is BridgeOpenResult.Failed)
+
+        // A small entity that fits in one window may legitimately come back as 200 full body.
+        val small = "0123456789".toByteArray()
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    MockResponse().setResponseCode(200).setBody(okio.Buffer().write(small))
+            }
+        val whole = bridge.open(t, RangeHeader.parse(null))
+        assertTrue(whole is BridgeOpenResult.Ok)
+        whole as BridgeOpenResult.Ok
+        assertEquals(0L, whole.start)
+        assertEquals(small.size.toLong(), whole.total)
+        assertArrayEquals(small, whole.firstChunk)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.terry2010.retrovid.data.presets
 
 import com.terry2010.retrovid.engine.preset.PresetToml
+import com.terry2010.retrovid.model.Constants
 import com.terry2010.retrovid.model.Preset
 import com.terry2010.retrovid.model.PresetLoadResult
 import java.io.File
@@ -39,7 +40,11 @@ class PresetRegistry(
             userDir
                 .listFiles { f -> f.isFile && f.name.endsWith(".toml") }
                 ?.sortedBy { it.name } ?: emptyList()
-        for (f in files) {
+        for (f in files.take(512)) {
+            if (f.length() > Constants.MAX_PRESET_FILE_BYTES) {
+                warnings.add("${f.name}: preset too large")
+                continue
+            }
             val text =
                 try {
                     f.readText(Charsets.UTF_8).removePrefix("\uFEFF")
@@ -71,6 +76,9 @@ class PresetRegistry(
         replaceExisting: Boolean = true,
     ): PresetLoadResult {
         val clean = text.removePrefix("\uFEFF")
+        if (clean.toByteArray(Charsets.UTF_8).size > Constants.MAX_PRESET_FILE_BYTES) {
+            return PresetLoadResult.Err("preset too large")
+        }
         return when (val r = PresetToml.parse(clean)) {
             is PresetLoadResult.Err -> r
             is PresetLoadResult.Ok -> {
@@ -80,7 +88,18 @@ class PresetRegistry(
                 }
                 userDir.mkdirs()
                 val target = File(userDir, "$id.toml")
-                target.writeText(clean, Charsets.UTF_8)
+                val tmp = File(userDir, "$id.toml.tmp")
+                try {
+                    tmp.writeText(clean, Charsets.UTF_8)
+                    if (target.exists()) target.delete()
+                    if (!tmp.renameTo(target)) {
+                        target.writeText(clean, Charsets.UTF_8)
+                        tmp.delete()
+                    }
+                } catch (e: Exception) {
+                    tmp.delete()
+                    return PresetLoadResult.Err("cannot write preset: ${e.message}")
+                }
                 val stored = r.preset.copy(isUser = true, sourcePath = target.absolutePath)
                 userPresets[id] = stored
                 PresetLoadResult.Ok(stored)
@@ -100,7 +119,7 @@ class PresetRegistry(
         val user = userPresets[id]
         if (user != null) {
             val f = File(userDir, "$id.toml")
-            if (f.exists()) return f.readText(Charsets.UTF_8)
+            if (f.exists() && f.length() <= Constants.MAX_PRESET_FILE_BYTES) return f.readText(Charsets.UTF_8)
         }
         return builtInRaw[id]
     }

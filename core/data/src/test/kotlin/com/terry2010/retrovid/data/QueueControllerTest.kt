@@ -502,6 +502,25 @@ class QueueControllerTest {
         }
 
     @Test
+    fun timeoutWhileIdleDoesNotMisclassifyNextManualCancel() =
+        runBlocking {
+            val id = enqueueProbed("timeout-idle.mp4")
+            // Service timeout arrives while no job is running (must not leave a sticky flag).
+            controller.handleServiceTimeout()
+            sup.runHandler = { _, cancel, _ ->
+                while (cancel?.get() != true) delay(10)
+                RunResult(-1, cancelled = true)
+            }
+            controller.startJob(id)
+            assertTrue(waitUntil { job(id).status == JobStatus.RUNNING })
+            controller.cancelRunning()
+            assertTrue(controller.awaitIdle(5000))
+            val j = job(id)
+            assertEquals(JobStatus.CANCELLED, j.status)
+            assertFalse(j.interrupted)
+        }
+
+    @Test
     fun probeJobFallsBackToFlat2dWhenPixelDetectionInconclusive() =
         runBlocking {
             val id = enqueueProbed("inconclusive.mp4")

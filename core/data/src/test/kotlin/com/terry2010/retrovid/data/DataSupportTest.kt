@@ -388,6 +388,28 @@ class DataSupportTest {
         }
 
     @Test
+    fun presetImportRejectsOversizedPayloadAndSanitizeSettingsClamps() =
+        runBlocking {
+            val root = tempDir("preset-cap")
+            val reg = PresetRegistry(File(root, "user"))
+            val oversized =
+                "[meta]\nid = \"big\"\nname = \"" + "x".repeat(com.terry2010.retrovid.model.Constants.MAX_PRESET_FILE_BYTES + 10) + "\"\n"
+            val res = reg.importToml(oversized)
+            assertTrue(res is PresetLoadResult.Err)
+            assertTrue((res as PresetLoadResult.Err).reason.contains("too large"))
+            assertFalse(File(root, "user/big.toml").exists())
+
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO).also { scopes.add(it) }
+            val repo = SettingsRepository.forFile(File(root, "settings.preferences_pb"), scope)
+            repo.save(Settings(lanPort = 70000, streamCacheCapBytes = -5))
+            assertEquals(8741, repo.state.value.lanPort)
+            assertEquals(64L * 1024 * 1024, repo.state.value.streamCacheCapBytes)
+            repo.update { it.copy(lanPort = 0, streamCacheCapBytes = Long.MAX_VALUE) }
+            assertEquals(8741, repo.state.value.lanPort)
+            assertEquals(64L * 1024 * 1024 * 1024, repo.state.value.streamCacheCapBytes)
+        }
+
+    @Test
     fun settingsRepositorySaveCorruptStylesLaunchAndObserve() =
         runBlocking {
             val root = tempDir("settings")

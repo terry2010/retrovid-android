@@ -7,6 +7,7 @@ import com.terry2010.retrovid.engine.subtitle.AssGenerator
 import com.terry2010.retrovid.engine.subtitle.SubtitleEncoding
 import com.terry2010.retrovid.engine.subtitle.SubtitleEvent
 import com.terry2010.retrovid.engine.subtitle.SubtitleParser
+import com.terry2010.retrovid.model.Constants
 import com.terry2010.retrovid.model.CustomSubtitleStyle
 import com.terry2010.retrovid.model.Job
 import com.terry2010.retrovid.model.Output3DFormat
@@ -173,9 +174,13 @@ class SubtitlePipeline(
                 logTail.add("warning: subtitle file missing: ${effectiveSource.path}")
                 return PreparedSubtitles(options, style = style, warning = "subtitle file missing")
             }
+            if (src.length() > Constants.MAX_SUBTITLE_FILE_BYTES) {
+                logTail.add("warning: subtitle file too large")
+                return PreparedSubtitles(options, style = style, warning = "subtitle file too large")
+            }
             val bytes =
                 try {
-                    src.readBytes()
+                    readBounded(src)
                 } catch (e: Exception) {
                     logTail.add("warning: subtitle read failed: ${e.message}")
                     null
@@ -245,6 +250,21 @@ class SubtitlePipeline(
         return AssGenerator.generateAss(events, layout, style)
     }
 
+    private fun readBounded(file: File): ByteArray? {
+        if (!file.isFile || file.length() > Constants.MAX_SUBTITLE_FILE_BYTES) return null
+        return file.inputStream().use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                if (out.size() + n > Constants.MAX_SUBTITLE_FILE_BYTES) return null
+                out.write(buf, 0, n)
+            }
+            out.toByteArray()
+        }
+    }
+
     /** Stream subtitle source → WebVTT bytes (for /sub/{id}); null if unavailable. */
     suspend fun toVtt(
         job: Job,
@@ -256,7 +276,7 @@ class SubtitlePipeline(
                 val f = File(source.path)
                 if (!f.exists()) return null
                 try {
-                    val text = SubtitleEncoding.decodeToUtf8(f.readBytes())
+                    val text = SubtitleEncoding.decodeToUtf8(readBounded(f) ?: return null)
                     com.terry2010.retrovid.engine.subtitle.VttConverter
                         .convert(text, f.name)
                 } catch (e: Exception) {
@@ -266,7 +286,7 @@ class SubtitlePipeline(
             is SubtitleSource.Platform -> {
                 val f = resolvePlatformSource(source) ?: return null
                 try {
-                    val text = SubtitleEncoding.decodeToUtf8(f.readBytes())
+                    val text = SubtitleEncoding.decodeToUtf8(readBounded(f) ?: return null)
                     com.terry2010.retrovid.engine.subtitle.VttConverter
                         .convert(text, f.name)
                 } catch (e: Exception) {

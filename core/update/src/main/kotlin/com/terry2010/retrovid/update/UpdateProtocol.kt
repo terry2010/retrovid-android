@@ -187,9 +187,26 @@ object UpdateProtocol {
         return try {
             client.newCall(req).execute().use { resp ->
                 if (resp.code != 200) return null
-                val body = resp.body?.string() ?: return null
-                if (body.toByteArray().size > RESPONSE_CAP) return null
-                sanitize(body)
+                val body = resp.body ?: return null
+                val declared = body.contentLength()
+                if (declared > RESPONSE_CAP.toLong()) return null
+                val bytes =
+                    try {
+                        body.byteStream().use { input ->
+                            val out = java.io.ByteArrayOutputStream()
+                            val buf = ByteArray(4096)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n <= 0) break
+                                if (out.size() + n > RESPONSE_CAP) return null
+                                out.write(buf, 0, n)
+                            }
+                            out.toByteArray()
+                        }
+                    } catch (_: Exception) {
+                        return null
+                    }
+                sanitize(bytes.toString(Charsets.UTF_8))
             }
         } catch (e: Exception) {
             null

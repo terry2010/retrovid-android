@@ -74,6 +74,8 @@
 </application>
 ```
 > `usesCleartextTraffic=false` 时需 `network_security_config.xml` 对 `127.0.0.1`/`localhost` 放行明文（OkHttp 连接本机桥），LAN HTTP 是**入站服务器**不受该配置限制。
+>
+> **安全加固（v1.3.0.1–1.3.0.2 全面审计，详见 `docs/APK_AUDIT.md`）**：`UpstreamBridge` key 改为 128-bit 随机 token；校验上游 `Content-Range` 并拒绝忽略 `Range` 的 200 响应/支持后缀范围；`LoopbackBridgeServer` 限制并发 16 与请求行/头大小；`RealProcessSupervisor` 统一 reap 子进程 pid；`KotlinResolver`/`UpdateProtocol` 有界流式读取响应（防 OOM）；字幕/预设/视频复制设字节与磁盘余量上限；ASS 颜色/字号/边距净化；`QueueController` 超时标志仅作用于当前 RUNNING 任务；`SettingsRepository` 端口/缓存上限夹紧。
 
 ## 3. 前台服务（FGS）
 

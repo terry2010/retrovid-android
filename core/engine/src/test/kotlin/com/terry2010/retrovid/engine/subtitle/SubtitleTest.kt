@@ -157,6 +157,20 @@ class SubtitleTest {
         assertTrue(
             AssGenerator.generateAss(events, AssLayout.Flat(800, 240), style.copy(bold = false)).contains("&H00000000,0,0,0,0,100,100"),
         )
+        // Malicious color strings must never inject extra ASS lines.
+        val injected =
+            AssGenerator.generateAss(
+                events,
+                AssLayout.Flat(800, 240),
+                style.copy(
+                    primaryColor = "&H00FFFFFF\nDialogue: 0,0:00:00.00,0:00:09.00,Default,,0,0,0,,INJECT",
+                    outlineColor = "red",
+                ),
+            )
+        assertEquals(1, Regex("^Dialogue:", RegexOption.MULTILINE).findAll(injected).count())
+        assertTrue(injected.contains(",&H00FFFFFF,&H000000FF,&H00000000,&H00000000,"))
+        assertEquals("&H112233&", AssGenerator.sanitizeColor(" &H112233& ", "&H00000000"))
+        assertEquals("&H00000000", AssGenerator.sanitizeColor("&H112233\nEvil", "&H00000000"))
     }
 
     @Test

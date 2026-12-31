@@ -210,7 +210,8 @@ class QueueController(
             File(cacheDir, "relay-dl").listFiles()?.forEach { it.deleteRecursively() }
             val referenced = existing.mapNotNull { it.stagedPath }.toSet()
             inboxDir.listFiles()?.forEach { dir ->
-                val anyRef = referenced.any { p -> p.startsWith(dir.absolutePath) }
+                val dirPrefix = dir.absolutePath + File.separator
+                val anyRef = referenced.any { p -> p.startsWith(dirPrefix) }
                 if (!anyRef) dir.deleteRecursively()
             }
             val demoReferenced =
@@ -347,10 +348,18 @@ class QueueController(
             _jobs.value = store.list()
         }
         toDelete?.let { j ->
-            if (j.demo) {
-                j.outputUri?.removePrefix("file://")?.let { File(it).takeIf(File::exists)?.delete() }
-            }
+            if (j.demo) deleteOwnedDemoOutput(j)
             deleteStagedIfUnreferenced(j)
+        }
+    }
+
+    private fun deleteOwnedDemoOutput(job: Job) {
+        val raw = job.outputUri?.removePrefix("file://") ?: return
+        try {
+            val demoRoot = File(cacheDir, "demo").canonicalFile
+            val f = File(raw).canonicalFile
+            if (f.path.startsWith(demoRoot.path + File.separator) && f.isFile) f.delete()
+        } catch (_: Exception) {
         }
     }
 
@@ -369,7 +378,7 @@ class QueueController(
         }
         for (j in finished) {
             if (j.demo) {
-                j.outputUri?.removePrefix("file://")?.let { File(it).takeIf(File::exists)?.delete() }
+                deleteOwnedDemoOutput(j)
             } else if (remaining.none { it.stagedPath == j.stagedPath } && j.stagedPath != null) {
                 deleteStagedIfUnreferenced(j)
             }
@@ -378,12 +387,12 @@ class QueueController(
 
     private fun deleteStagedIfUnreferenced(job: Job) {
         val path = job.stagedPath ?: return
-        val inboxRoot = inboxDir.absolutePath
+        val inboxRoot = inboxDir.absolutePath + File.separator
         if (!path.startsWith(inboxRoot)) return
         val refs = _jobs.value.any { it.id != job.id && it.stagedPath == path }
         if (!refs) {
             val parent = File(path).parentFile
-            if (parent != null && parent.absolutePath.startsWith(inboxRoot)) parent.deleteRecursively()
+            if (parent != null && (parent.absolutePath + File.separator).startsWith(inboxRoot)) parent.deleteRecursively()
         }
     }
 
@@ -474,18 +483,25 @@ class QueueController(
      * task back to QUEUED with interrupted=true (no automatic restart).
      */
     suspend fun handleServiceTimeout() {
-        interruptedByTimeout.set(true)
-        currentCancel?.set(true)
         val id = currentJobId
-        if (id != null) {
-            ioMutex.withLock {
-                val j = store.get(id)
-                if (j != null && j.status == JobStatus.RUNNING) {
-                    store.update(j.copy(status = JobStatus.QUEUED, interrupted = true, progress = 0f, finishedAt = null))
-                    _jobs.value = store.list()
-                }
+        if (id == null) {
+            // Timeout fired after the worker already drained: do not leave a
+            // sticky timeout flag that would misclassify the next manual cancel.
+            currentCancel?.set(true)
+            return
+        }
+        var marked = false
+        ioMutex.withLock {
+            val j = store.get(id)
+            if (j != null && j.status == JobStatus.RUNNING) {
+                interruptedByTimeout.set(true)
+                marked = true
+                store.update(j.copy(status = JobStatus.QUEUED, interrupted = true, progress = 0f, finishedAt = null))
+                _jobs.value = store.list()
             }
         }
+        if (!marked) interruptedByTimeout.set(false)
+        currentCancel?.set(true)
     }
 
     private fun enqueueRequests(ids: List<Long>) {

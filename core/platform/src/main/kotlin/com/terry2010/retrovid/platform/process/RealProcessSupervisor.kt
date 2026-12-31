@@ -33,6 +33,16 @@ class RealManagedProcess(
         return code
     }
 
+    /** Reap bookkeeping without blocking when the process is still alive. */
+    fun reapIfExited(): Int? {
+        if (process.isAlive) return null
+        return try {
+            waitFor()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     override fun exitValueOrNull(): Int? =
         try {
             if (process.isAlive) null else process.exitValue()
@@ -183,11 +193,7 @@ open class RealProcessSupervisor : ProcessSupervisor {
                 errJob.join()
             } catch (_: Exception) {
             }
-            val code = try {
-                p.exitValue()
-            } catch (e: Exception) {
-                -1
-            }
+            val code = proc.reapIfExited() ?: -1
             CaptureResult(
                 exitCode = code,
                 stdout = outBuf.toString("UTF-8"),
@@ -227,11 +233,7 @@ open class RealProcessSupervisor : ProcessSupervisor {
                 errJob.join()
             } catch (_: Exception) {
             }
-            val code = try {
-                p.exitValue()
-            } catch (e: Exception) {
-                -1
-            }
+            val code = proc.reapIfExited() ?: -1
             CaptureBytesResult(code, outBuf.toByteArray(), errBuf.toString("UTF-8"), timedOut)
         }
 
@@ -315,7 +317,7 @@ open class RealProcessSupervisor : ProcessSupervisor {
             delay(50)
         }
         val code = try {
-            p.waitFor()
+            proc.waitFor()
         } catch (e: Exception) {
             -1
         }

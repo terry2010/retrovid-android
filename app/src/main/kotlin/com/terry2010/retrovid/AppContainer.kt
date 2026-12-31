@@ -65,8 +65,53 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+
+private const val DISK_GUARD_STEP_BYTES = 8L * 1024 * 1024
+
+private fun readStreamLimited(
+    input: InputStream,
+    maxBytes: Int,
+): ByteArray? {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(16 * 1024)
+    while (true) {
+        val n = input.read(buf)
+        if (n <= 0) break
+        if (out.size() + n > maxBytes) return null
+        out.write(buf, 0, n)
+    }
+    return out.toByteArray()
+}
+
+private fun copyStreamLimited(
+    input: InputStream,
+    out: OutputStream,
+    maxBytes: Long,
+    diskDir: File? = null,
+    reserveBytes: Long = 8L * 1024 * 1024,
+): Long {
+    val buf = ByteArray(64 * 1024)
+    var total = 0L
+    var nextCheck = DISK_GUARD_STEP_BYTES
+    while (true) {
+        val n = input.read(buf)
+        if (n <= 0) break
+        if (total + n > maxBytes) throw IOException("file too large")
+        if (diskDir != null && total + n >= nextCheck) {
+            val free = android.os.StatFs(diskDir.absolutePath).availableBytes
+            if (free < reserveBytes + n) throw IOException("not enough storage")
+            nextCheck = total + DISK_GUARD_STEP_BYTES
+        }
+        out.write(buf, 0, n)
+        total += n
+    }
+    return total
+}
 
 data class ServerUiStatus(
     val running: Boolean = false,
@@ -474,16 +519,36 @@ class AppContainer(
                                 }.takeIf { it.hasVideo }
                         OutputCacheEntry(f.absolutePath, probe)
                     } else if (uri.startsWith("content://")) {
-                        val ext = job.outputDisplayName?.substringAfterLast('.', "mp4") ?: "mp4"
+                        val ext =
+                            job.outputDisplayName
+                                ?.substringAfterLast('.', "mp4")
+                                ?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,8}")) }
+                                ?: "mp4"
                         val dir = File(context.cacheDir, "library")
                         dir.mkdirs()
                         val target = File(dir, "${job.id}.$ext")
                         if (!target.exists() || target.length() == 0L) {
                             context.contentResolver.openInputStream(Uri.parse(uri))?.use { input ->
                                 val part = File(dir, "${job.id}.$ext.part")
-                                part.outputStream().use { out -> input.copyTo(out) }
-                                if (target.exists()) target.delete()
-                                part.renameTo(target)
+                                try {
+                                    part.outputStream().use { out ->
+                                        copyStreamLimited(
+                                            input,
+                                            out,
+                                            4L * 1024 * 1024 * 1024,
+                                            context.cacheDir,
+                                            64L * 1024 * 1024,
+                                        )
+                                    }
+                                    if (target.exists()) target.delete()
+                                    if (!part.renameTo(target)) {
+                                        part.copyTo(target, overwrite = true)
+                                        part.delete()
+                                    }
+                                } catch (e: Exception) {
+                                    part.delete()
+                                    throw e
+                                }
                             }
                         }
                         if (!target.exists() || target.length() == 0L) return@withContext OutputCacheEntry(null, null)
@@ -680,20 +745,25 @@ class AppContainer(
                 return@withContext
             }
             for (v in videos) {
+                var inboxDir: File? = null
+                var enqueued = false
                 try {
-                    val inboxDir = File(File(context.filesDir, "inbox"), UUID.randomUUID().toString())
-                    inboxDir.mkdirs()
+                    val dir = File(File(context.filesDir, "inbox"), UUID.randomUUID().toString())
+                    inboxDir = dir
+                    dir.mkdirs()
                     val safeName = v.name.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), "_").ifBlank { "video.${v.ext.ifEmpty { "mp4" }}" }
-                    val dest = File(inboxDir, safeName)
+                    val dest = File(dir, safeName)
                     val stat = android.os.StatFs(context.filesDir.absolutePath)
                     val free = stat.availableBytes
                     if (v.size > 0 && free < v.size + 8L * 1024 * 1024) {
                         errors.add(tr("error_space"))
-                        inboxDir.deleteRecursively()
+                        dir.deleteRecursively()
                         continue
                     }
                     context.contentResolver.openInputStream(v.uri)?.use { input ->
-                        dest.outputStream().use { out -> input.copyTo(out) }
+                        dest.outputStream().use { out ->
+                            copyStreamLimited(input, out, Long.MAX_VALUE, context.filesDir)
+                        }
                     } ?: throw IllegalStateException("cannot open input stream")
                     var subtitlePath: String? = null
                     val videoStem = safeName.substringBeforeLast('.', safeName).lowercase()
@@ -707,9 +777,15 @@ class AppContainer(
                     if (matched != null) {
                         try {
                             val subName = "sub_" + matched.name.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), "_")
-                            val subDest = File(inboxDir, subName)
+                            val subDest = File(dir, subName)
                             context.contentResolver.openInputStream(matched.uri)?.use { input ->
-                                subDest.outputStream().use { out -> input.copyTo(out) }
+                                subDest.outputStream().use { out ->
+                                    copyStreamLimited(
+                                        input,
+                                        out,
+                                        com.terry2010.retrovid.model.Constants.MAX_SUBTITLE_FILE_BYTES.toLong(),
+                                    )
+                                }
                             }
                             if (subDest.exists()) subtitlePath = subDest.absolutePath
                         } catch (_: Exception) {
@@ -722,8 +798,10 @@ class AppContainer(
                         sizeBytes = dest.length(),
                         subtitleExternalPath = subtitlePath,
                     )
+                    enqueued = true
                     added++
                 } catch (e: Exception) {
+                    if (!enqueued) inboxDir?.deleteRecursively()
                     errors.add(e.message ?: "import failed")
                 }
             }
@@ -748,10 +826,27 @@ class AppContainer(
                 val displayName = name ?: "subtitles.srt"
                 val dir = File(websubsDir, "manual")
                 dir.mkdirs()
-                val dest = File(dir, "${System.currentTimeMillis()}_" + displayName.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), "_"))
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    dest.outputStream().use { out -> input.copyTo(out) }
-                } ?: return@withContext null
+                val dest =
+                    File(
+                        dir,
+                        "${System.currentTimeMillis()}_" +
+                            displayName.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), "_").take(120),
+                    )
+                try {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        dest.outputStream().use { out ->
+                            copyStreamLimited(
+                                input,
+                                out,
+                                com.terry2010.retrovid.model.Constants.MAX_SUBTITLE_FILE_BYTES.toLong(),
+                                context.filesDir,
+                            )
+                        }
+                    } ?: return@withContext null
+                } catch (e: Exception) {
+                    dest.delete()
+                    return@withContext null
+                }
                 dest.absolutePath
             } catch (e: Exception) {
                 null
@@ -761,9 +856,11 @@ class AppContainer(
     suspend fun importPresetFile(uri: Uri): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                val text =
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                        ?: return@withContext false
+                val bytes =
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        readStreamLimited(input, com.terry2010.retrovid.model.Constants.MAX_PRESET_FILE_BYTES)
+                    } ?: return@withContext false
+                val text = bytes.toString(Charsets.UTF_8)
                 val res = presets.importToml(text)
                 if (res is com.terry2010.retrovid.model.PresetLoadResult.Ok) {
                     showToast(
@@ -1133,7 +1230,14 @@ class AppContainer(
     }
 
     fun deleteDemoFile(job: Job) {
-        job.outputUri?.removePrefix("file://")?.let { File(it).takeIf { f -> f.exists() }?.delete() }
+        if (!job.demo) return
+        val raw = job.outputUri?.removePrefix("file://") ?: return
+        try {
+            val demoRoot = File(context.cacheDir, "demo").canonicalFile
+            val f = File(raw).canonicalFile
+            if (f.path.startsWith(demoRoot.path + File.separator) && f.isFile) f.delete()
+        } catch (_: Exception) {
+        }
     }
 
     /** User-initiated exit: stop server/tasks, release locks, delete ephemeral temp, keep queue/settings. */

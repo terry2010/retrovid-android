@@ -681,7 +681,7 @@ fun Application.installRoutes(
                 call.respondAscii(HttpStatusCode.NotFound, "unknown site")
                 return@get
             }
-            val q = call.request.queryParameters["q"]?.trim() ?: ""
+            val q = (call.request.queryParameters["q"]?.trim() ?: "").take(200)
             val resolver = deps.resolverProvider()
             if (resolver == null) {
                 call.respondText(

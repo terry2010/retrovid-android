@@ -27,10 +27,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Semaphore
 
 object RemoteJson {
     private val json =
@@ -57,6 +60,7 @@ class LoopbackBridgeServer(
 ) {
     private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
+    private val connectionPermits = Semaphore(16)
 
     @Volatile
     var port: Int = 0
@@ -78,7 +82,20 @@ class LoopbackBridgeServer(
                             } catch (e: Exception) {
                                 break
                             }
-                        Thread { handle(sock) }.apply {
+                        if (!connectionPermits.tryAcquire()) {
+                            try {
+                                sock.close()
+                            } catch (_: Exception) {
+                            }
+                            continue
+                        }
+                        Thread {
+                            try {
+                                handle(sock)
+                            } finally {
+                                connectionPermits.release()
+                            }
+                        }.apply {
                             isDaemon = true
                             start()
                         }
@@ -106,12 +123,32 @@ class LoopbackBridgeServer(
 
     fun url(key: String): String = "http://127.0.0.1:$port/relay/up/$key"
 
+    private fun readHttpLine(
+        input: InputStream,
+        maxBytes: Int,
+    ): String? {
+        val out = ByteArrayOutputStream()
+        while (true) {
+            val b = input.read()
+            if (b < 0) {
+                return if (out.size() == 0) null else out.toString("ISO-8859-1")
+            }
+            if (b == '\n'.code) {
+                val arr = out.toByteArray()
+                val len = if (arr.isNotEmpty() && arr[arr.size - 1] == '\r'.code.toByte()) arr.size - 1 else arr.size
+                return String(arr, 0, len, Charsets.ISO_8859_1)
+            }
+            if (out.size() >= maxBytes) return null
+            out.write(b)
+        }
+    }
+
     private fun handle(sock: Socket) {
         try {
             sock.use { s ->
                 s.soTimeout = 15_000
-                val input = s.getInputStream().bufferedReader(Charsets.ISO_8859_1)
-                val requestLine = input.readLine() ?: return
+                val input = s.getInputStream()
+                val requestLine = readHttpLine(input, 8192) ?: return
                 val parts = requestLine.split(' ')
                 if (parts.size < 2 || parts[0] != "GET") {
                     s.getOutputStream().write(
@@ -120,9 +157,11 @@ class LoopbackBridgeServer(
                     return
                 }
                 var rangeHeader: String? = null
+                var headerCount = 0
                 while (true) {
-                    val line = input.readLine() ?: break
+                    val line = readHttpLine(input, 8192) ?: return
                     if (line.isEmpty()) break
+                    if (++headerCount > 64) return
                     val idx = line.indexOf(':')
                     if (idx > 0) {
                         val k = line.substring(0, idx).trim()
@@ -132,7 +171,7 @@ class LoopbackBridgeServer(
                 }
                 val path = parts[1].substringBefore('?')
                 val prefix = "/relay/up/"
-                if (!path.startsWith(prefix)) {
+                if (!path.startsWith(prefix) || path.length > prefix.length + 128) {
                     s.getOutputStream().write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
                     return
                 }

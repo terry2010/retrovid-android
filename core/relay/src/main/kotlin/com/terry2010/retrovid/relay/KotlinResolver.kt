@@ -33,6 +33,35 @@ import java.io.File
  * Bilibili: public web APIs. YouTube: InnerTube client. All network calls go
  * through okhttp with per-site proxy policy; no runtime self-update of resolver.
  */
+private const val MAX_JSON_BODY_BYTES = 4 * 1024 * 1024
+private const val MAX_SUBTITLE_BODY_BYTES = 8 * 1024 * 1024
+
+private fun urlEnc(value: String): String = java.net.URLEncoder.encode(value, "UTF-8")
+
+private fun readBodyCapped(
+    resp: okhttp3.Response,
+    maxBytes: Int = MAX_JSON_BODY_BYTES,
+): String {
+    val body = resp.body ?: return ""
+    val declared = body.contentLength()
+    if (declared > maxBytes.toLong()) return ""
+    return try {
+        body.byteStream().use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                if (out.size() + n > maxBytes) return ""
+                out.write(buf, 0, n)
+            }
+            out.toString("UTF-8")
+        }
+    } catch (_: Exception) {
+        ""
+    }
+}
+
 class KotlinResolver(
     private val proxySettingsProvider: () -> com.terry2010.retrovid.model.Settings,
     private val proxyClients: ProxyClientFactory = ProxyClientFactory(),
@@ -86,6 +115,7 @@ class KotlinResolver(
     private fun httpGet(
         site: Site,
         url: String,
+        maxBytes: Int = MAX_JSON_BODY_BYTES,
         headers: (Request.Builder) -> Unit = {},
     ): Pair<Int, String> {
         val req =
@@ -96,7 +126,7 @@ class KotlinResolver(
                 .also(headers)
                 .build()
         clientFor(site).newCall(req).execute().use { resp ->
-            return resp.code to ((resp.body?.string() ?: ""))
+            return resp.code to readBodyCapped(resp, maxBytes)
         }
     }
 
@@ -131,9 +161,9 @@ class KotlinResolver(
         }
         val api =
             if (vid.startsWith("BV")) {
-                "https://api.bilibili.com/x/web-interface/view?bvid=$vid"
+                "https://api.bilibili.com/x/web-interface/view?bvid=${urlEnc(vid)}"
             } else {
-                "https://api.bilibili.com/x/web-interface/view?aid=${vid.removePrefix("av")}"
+                "https://api.bilibili.com/x/web-interface/view?aid=${urlEnc(vid.removePrefix("av"))}"
             }
         val resp = httpGet(Site.BILIBILI, api) { biliHeaders(it) }
         if (resp.first == 200) {
@@ -155,7 +185,10 @@ class KotlinResolver(
     private fun canonicalBiliVid(raw: String): String {
         extractDirectBiliVid(raw)?.let { return it }
         val finalUrl =
-            biliShortCache[raw] ?: fetchFinalUrl(raw)?.also { biliShortCache[raw] = it }
+            biliShortCache[raw] ?: fetchFinalUrl(raw)?.also {
+                if (biliShortCache.size > 64) biliShortCache.clear()
+                biliShortCache[raw] = it
+            }
                 ?: throw RemoteException(RemoteErrorKind.NETWORK, "bilibili short link resolve failed")
         return extractDirectBiliVid(finalUrl)
             ?: throw RemoteException(RemoteErrorKind.VIDEO_UNAVAILABLE, "invalid bilibili url")
@@ -225,7 +258,12 @@ class KotlinResolver(
                     durationSecs = data.long("duration") ?: 0,
                     uploader = (data["owner"] as? JsonObject)?.str("name") ?: "",
                 )
-            val idParam = if (bvid.startsWith("av")) "avid=${bvid.removePrefix("av")}" else "bvid=$bvid"
+            val idParam =
+                if (bvid.startsWith("av")) {
+                    "avid=${urlEnc(bvid.removePrefix("av"))}"
+                } else {
+                    "bvid=${urlEnc(bvid)}"
+                }
             val playApis =
                 listOf(
                     // DASH first: anonymous try_look=1 returns AVC 1080P (id 80) and
@@ -334,7 +372,7 @@ class KotlinResolver(
                     if (!visitorData.isNullOrEmpty()) b.header("X-Goog-Visitor-Id", visitorData)
                 }.build()
         return clientFor(Site.YOUTUBE).newCall(req).execute().use { resp ->
-            resp.code to (resp.body?.string() ?: "")
+            resp.code to readBodyCapped(resp)
         }
     }
 
@@ -625,7 +663,7 @@ class KotlinResolver(
                     .build()
             val (code, body) =
                 clientFor(Site.YOUTUBE).newCall(req).execute().use { resp ->
-                    resp.code to (resp.body?.string() ?: "")
+                    resp.code to readBodyCapped(resp)
                 }
             if (code != 200) throw RemoteException(RemoteErrorKind.NETWORK, "youtube search http $code")
             val root = parseObj(body) ?: throw RemoteException(RemoteErrorKind.NETWORK, "bad search response")
@@ -681,9 +719,9 @@ class KotlinResolver(
                     val v = extractDirectBiliVid(vid) ?: vid
                     val api =
                         if (v.startsWith("BV")) {
-                            "https://api.bilibili.com/x/web-interface/archive/related?bvid=$v"
+                            "https://api.bilibili.com/x/web-interface/archive/related?bvid=${urlEnc(v)}"
                         } else {
-                            "https://api.bilibili.com/x/web-interface/archive/related?aid=${v.removePrefix("av")}"
+                            "https://api.bilibili.com/x/web-interface/archive/related?aid=${urlEnc(v.removePrefix("av"))}"
                         }
                     val (code, body) = httpGet(Site.BILIBILI, api) { biliHeaders(it) }
                     if (code != 200) throw RemoteException(RemoteErrorKind.NETWORK, "related http $code")
@@ -769,7 +807,7 @@ class KotlinResolver(
                                     .build()
                             val (code, body) =
                                 clientFor(Site.YOUTUBE).newCall(req).execute().use {
-                                    it.code to (it.body?.string() ?: "")
+                                    it.code to readBodyCapped(it)
                                 }
                             if (code != 200) return@withPermit null
                             val root = parseObj(body) ?: return@withPermit null
@@ -841,10 +879,12 @@ class KotlinResolver(
                     } ?: tracks.firstOrNull()
                 val baseUrl = chosen?.str("baseUrl") ?: return@withContext emptyList()
                 destDir.mkdirs()
-                val out = File(destDir, "$stem.srt")
-                val (code, vtt) = httpGet(Site.YOUTUBE, baseUrl + "&fmt=vtt") { ytHeaders(it) }
+                val out = File(destDir, "${stem.replace(Regex("[^A-Za-z0-9._-]"), "_")}.srt")
+                val sep = if (baseUrl.contains('?')) "&" else "?"
+                val (code, vtt) =
+                    httpGet(Site.YOUTUBE, baseUrl + sep + "fmt=vtt", maxBytes = MAX_SUBTITLE_BODY_BYTES) { ytHeaders(it) }
                 if (code != 200 || vtt.isBlank()) return@withContext emptyList()
-                out.writeText(vttToSrt(vtt))
+                out.writeText(vttToSrt(vtt).take(MAX_SUBTITLE_BODY_BYTES * 2))
                 listOf(out)
             } catch (e: Exception) {
                 emptyList()

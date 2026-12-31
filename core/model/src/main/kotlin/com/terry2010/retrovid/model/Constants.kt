@@ -31,4 +31,7 @@ object Constants {
     const val RELATED_LIMIT = 12
     const val MAX_FILENAME_LEN = 180
     const val MAX_SESSIONS_WAIT_MS = 90_000L
+    const val MAX_SUBTITLE_FILE_BYTES: Int = 16 * 1024 * 1024
+    const val MAX_PRESET_FILE_BYTES: Int = 512 * 1024
+    const val MAX_LOG_LINE_CHARS: Int = 4096
 }

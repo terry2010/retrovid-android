@@ -68,6 +68,18 @@ class SettingsRepository(
         val schemaVersion = intPreferencesKey("schema_version")
     }
 
+    private fun sanitizeSettings(s: Settings): Settings {
+        val d = Settings()
+        return s.copy(
+            lanPort = if (Settings.validPort(s.lanPort)) s.lanPort else d.lanPort,
+            streamCacheCapBytes =
+                s.streamCacheCapBytes.coerceIn(
+                    64L * 1024 * 1024,
+                    64L * 1024 * 1024 * 1024,
+                ),
+        )
+    }
+
     private fun decode(prefs: Preferences): Settings {
         val d = Settings()
         val styles =
@@ -78,27 +90,29 @@ class SettingsRepository(
                     emptyList()
                 }
             } ?: d.customSubtitleStyles
-        return Settings(
-            language = prefs[Keys.language] ?: d.language,
-            theme = prefs[Keys.theme] ?: d.theme,
-            defaultPreset = prefs[Keys.defaultPreset] ?: d.defaultPreset,
-            lanPort = prefs[Keys.lanPort] ?: d.lanPort,
-            lanServer = prefs[Keys.lanServer] ?: d.lanServer,
-            lanAutostartOnAppStart = prefs[Keys.lanAutostart] ?: d.lanAutostartOnAppStart,
-            proxyYoutube = prefs[Keys.proxyYoutube] ?: d.proxyYoutube,
-            proxyBilibili = prefs[Keys.proxyBilibili] ?: d.proxyBilibili,
-            quickTermsYoutube = prefs[Keys.quickTermsYoutube]?.split('\n')?.filter { it.isNotBlank() } ?: emptyList(),
-            quickTermsBilibili = prefs[Keys.quickTermsBilibili]?.split('\n')?.filter { it.isNotBlank() } ?: emptyList(),
-            customSubtitleStyles = styles,
-            installId = prefs[Keys.installId],
-            updateLastAttemptDay = prefs[Keys.updateLastAttemptDay] ?: d.updateLastAttemptDay,
-            updateSkipVersion = prefs[Keys.updateSkipVersion] ?: d.updateSkipVersion,
-            updateAutoCheck = prefs[Keys.updateAutoCheck] ?: d.updateAutoCheck,
-            notifPrompted = prefs[Keys.notifPrompted] ?: d.notifPrompted,
-            batteryGuideShown = prefs[Keys.batteryGuideShown] ?: d.batteryGuideShown,
-            diagnosticsEnabled = prefs[Keys.diagnosticsEnabled] ?: d.diagnosticsEnabled,
-            streamCacheCapBytes = prefs[Keys.streamCacheCapBytes] ?: d.streamCacheCapBytes,
-            schemaVersion = prefs[Keys.schemaVersion] ?: d.schemaVersion,
+        return sanitizeSettings(
+            Settings(
+                language = prefs[Keys.language] ?: d.language,
+                theme = prefs[Keys.theme] ?: d.theme,
+                defaultPreset = prefs[Keys.defaultPreset] ?: d.defaultPreset,
+                lanPort = prefs[Keys.lanPort] ?: d.lanPort,
+                lanServer = prefs[Keys.lanServer] ?: d.lanServer,
+                lanAutostartOnAppStart = prefs[Keys.lanAutostart] ?: d.lanAutostartOnAppStart,
+                proxyYoutube = prefs[Keys.proxyYoutube] ?: d.proxyYoutube,
+                proxyBilibili = prefs[Keys.proxyBilibili] ?: d.proxyBilibili,
+                quickTermsYoutube = prefs[Keys.quickTermsYoutube]?.split('\n')?.filter { it.isNotBlank() } ?: emptyList(),
+                quickTermsBilibili = prefs[Keys.quickTermsBilibili]?.split('\n')?.filter { it.isNotBlank() } ?: emptyList(),
+                customSubtitleStyles = styles,
+                installId = prefs[Keys.installId],
+                updateLastAttemptDay = prefs[Keys.updateLastAttemptDay] ?: d.updateLastAttemptDay,
+                updateSkipVersion = prefs[Keys.updateSkipVersion] ?: d.updateSkipVersion,
+                updateAutoCheck = prefs[Keys.updateAutoCheck] ?: d.updateAutoCheck,
+                notifPrompted = prefs[Keys.notifPrompted] ?: d.notifPrompted,
+                batteryGuideShown = prefs[Keys.batteryGuideShown] ?: d.batteryGuideShown,
+                diagnosticsEnabled = prefs[Keys.diagnosticsEnabled] ?: d.diagnosticsEnabled,
+                streamCacheCapBytes = prefs[Keys.streamCacheCapBytes] ?: d.streamCacheCapBytes,
+                schemaVersion = prefs[Keys.schemaVersion] ?: d.schemaVersion,
+            ),
         )
     }
 
@@ -145,7 +159,7 @@ class SettingsRepository(
 
     override suspend fun save(settings: Settings) =
         mutex.withLock {
-            val effective = settings.copy(installId = effectiveInstallId(settings.installId))
+            val effective = sanitizeSettings(settings.copy(installId = effectiveInstallId(settings.installId)))
             dataStore.edit { prefs -> write(prefs, effective) }
             syncInstallIdFile(effective.installId)
             _state.value = effective.copy(installId = effectiveInstallId(effective.installId))
@@ -156,7 +170,7 @@ class SettingsRepository(
             var result = Settings()
             dataStore.edit { prefs ->
                 val current = decode(prefs)
-                result = transform(current.copy(installId = effectiveInstallId(current.installId)))
+                result = sanitizeSettings(transform(current.copy(installId = effectiveInstallId(current.installId))))
                 stableInstallId()?.let { result = result.copy(installId = it) }
                 write(prefs, result)
             }

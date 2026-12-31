@@ -6,7 +6,6 @@ import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
 
 data class UpstreamTarget(
     val url: String,
@@ -49,6 +48,12 @@ object RangeHeader {
         if (slash < 0) return null
         val total = value.substring(slash + 1).trim()
         return total.toLongOrNull()
+    }
+
+    fun parseContentRangeStart(value: String?): Long? {
+        if (value == null) return null
+        val m = Regex("^bytes\\s+(\\d+)-(\\d+)/(\\d+|\\*)$").matchEntire(value.trim()) ?: return null
+        return m.groupValues[1].toLongOrNull()
     }
 }
 
@@ -94,7 +99,8 @@ class OkHttpWindowFetcher : UpstreamWindowFetcher {
         val req = builder.get().build()
         return try {
             client.newCall(req).execute().use { resp ->
-                val total = RangeHeader.parseContentRangeTotal(resp.header("Content-Range"))
+                val cr = resp.header("Content-Range")
+                val total = RangeHeader.parseContentRangeTotal(cr)
                 val status = resp.code
                 if (status == 416) {
                     return WindowResponse(416, total = total)
@@ -104,17 +110,53 @@ class OkHttpWindowFetcher : UpstreamWindowFetcher {
                 }
                 val want = (endInclusive - start + 1).coerceAtMost(Constants.RELAY_WINDOW_BYTES.toLong()).toInt()
                 val body = resp.body ?: return WindowResponse(502, error = "upstream: empty body")
-                val out = java.io.ByteArrayOutputStream()
                 val stream = body.byteStream()
                 val buf = ByteArray(64 * 1024)
-                var remaining = want
-                while (remaining > 0) {
-                    val n = stream.read(buf, 0, minOf(buf.size, remaining))
-                    if (n <= 0) break
-                    out.write(buf, 0, n)
-                    remaining -= n
+
+                fun readUpTo(max: Int): ByteArray {
+                    val out = java.io.ByteArrayOutputStream()
+                    var remaining = max
+                    while (remaining > 0) {
+                        val n = stream.read(buf, 0, minOf(buf.size, remaining))
+                        if (n <= 0) break
+                        out.write(buf, 0, n)
+                        remaining -= n
+                    }
+                    return out.toByteArray()
                 }
-                WindowResponse(status, out.toByteArray(), total, null, start)
+
+                when (status) {
+                    206 -> {
+                        val crStart = RangeHeader.parseContentRangeStart(cr)
+                        if (crStart == null || crStart != start) {
+                            return WindowResponse(502, error = "upstream range mismatch", total = total)
+                        }
+                        val bytes = readUpTo(want)
+                        WindowResponse(status, bytes, total, null, start)
+                    }
+                    200 -> {
+                        if (start > 0) {
+                            return WindowResponse(502, error = "upstream ignored Range", total = total)
+                        }
+                        // A 200 response is only usable when the whole entity fits in
+                        // one window; otherwise Range is being ignored and streaming
+                        // further windows would duplicate bytes.
+                        val bytes = readUpTo(want + 1)
+                        if (bytes.size > want) {
+                            return WindowResponse(502, error = "upstream ignored Range", total = total)
+                        }
+                        val contentLength = resp.header("Content-Length")?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
+                        val effectiveTotal = total ?: contentLength ?: bytes.size.toLong()
+                        WindowResponse(status, bytes, effectiveTotal, null, 0)
+                    }
+                    else -> {
+                        // Other 2xx statuses: treat like a complete body only when not
+                        // seeking past the start.
+                        if (start > 0) return WindowResponse(502, error = "upstream unsupported status $status", total = total)
+                        val bytes = readUpTo(want + 1)
+                        WindowResponse(status, bytes.take(want).toByteArray(), total, null, 0)
+                    }
+                }
             }
         } catch (e: Exception) {
             WindowResponse(502, error = "upstream: ${e.message ?: "network error"}")
@@ -144,7 +186,6 @@ class UpstreamBridge(
     private val maxRelayBytes: Long = Constants.MAX_RELAY_BYTES,
     private val windowBytes: Int = Constants.RELAY_WINDOW_BYTES,
 ) {
-    private val nextKey = AtomicLong(1)
     private val targets = java.util.concurrent.ConcurrentHashMap<String, UpstreamTarget>()
 
     /** Idempotent registration: same url+headers+proxy returns the same key. */
@@ -153,7 +194,12 @@ class UpstreamBridge(
         for ((k, v) in targets) {
             if (v == target) return k
         }
-        val key = nextKey.getAndIncrement().toString()
+        // Unguessable capability token: loopback/LAN relay endpoints are reachable
+        // from other apps on this device, so bridge keys must not be predictable.
+        var key: String
+        do {
+            key = java.util.UUID.randomUUID().toString().replace("-", "")
+        } while (targets.containsKey(key))
         targets[key] = target
         return key
     }
@@ -177,24 +223,44 @@ class UpstreamBridge(
         target: UpstreamTarget,
         range: ClientRange,
     ): BridgeOpenResult {
-        val start = if (range.start < 0) 0 else range.start
-        if (range.start < 0 && range.endInclusive == null) {
-            // Suffix range cannot be resolved before knowing total; treat as full.
+        val client = clientFor(target)
+        var start = if (range.start < 0) 0 else range.start
+        var suffix = range.start < 0
+        var knownTotal: Long? = null
+        if (suffix) {
+            // Resolve bytes=-N against the upstream total with a minimal probe.
+            val probe = fetcher.fetch(target, 0, 0, client)
+            if (probe.status == 416) return BridgeOpenResult.RangeNotSatisfiable
+            if (probe.status !in 200..299) {
+                return BridgeOpenResult.Failed(502, probe.error ?: "upstream: HTTP ${probe.status}")
+            }
+            val total = probe.total
+            if (total == null || total <= 0) {
+                return BridgeOpenResult.Failed(502, "suffix range requires known total")
+            }
+            knownTotal = total
+            start = maxOf(0L, total + range.start)
         }
         val winEnd = maxOf(start, start + windowBytes.toLong() - 1)
         val cappedEnd = range.endInclusive?.let { minOf(winEnd, it) } ?: winEnd
-        val resp = fetcher.fetch(target, start, cappedEnd, clientFor(target))
+        val resp = fetcher.fetch(target, start, cappedEnd, client)
         if (resp.status == 416) return BridgeOpenResult.RangeNotSatisfiable
         if (resp.status !in 200..299) {
             return BridgeOpenResult.Failed(502, resp.error ?: "upstream: HTTP ${resp.status}")
         }
-        val total = resp.total
-        val effEnd = range.endInclusive ?: total?.minus(1)
+        val total = resp.total ?: knownTotal
         if (total != null && start >= total) return BridgeOpenResult.RangeNotSatisfiable
+        val effEnd =
+            if (suffix) {
+                total?.minus(1)
+            } else {
+                range.endInclusive ?: total?.minus(1)
+            }
         val clampedEnd = effEnd?.let { minOf(it, total?.minus(1) ?: it) }
         val bytes =
             if (clampedEnd != null) {
-                resp.bytes.take((clampedEnd - start + 1).coerceAtLeast(0).toInt()).toByteArray()
+                val allowed = (clampedEnd - start + 1).coerceAtLeast(0).coerceAtMost(resp.bytes.size.toLong()).toInt()
+                resp.bytes.take(allowed).toByteArray()
             } else {
                 resp.bytes
             }
@@ -262,7 +328,7 @@ class UpstreamBridge(
                         open.endInclusive,
                         open.total,
                     ) { out.write(it) }
-                if (out.size().toLong() + emitted > maxRelayBytes) {
+                if (out.size().toLong() > maxRelayBytes) {
                     200 to out.toByteArray().take(maxRelayBytes.toInt()).toByteArray()
                 } else {
                     200 to out.toByteArray()
