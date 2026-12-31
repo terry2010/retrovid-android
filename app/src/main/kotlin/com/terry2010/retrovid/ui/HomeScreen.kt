@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -55,15 +56,12 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.WifiTethering
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -107,6 +105,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.terry2010.retrovid.AppContainer
 import com.terry2010.retrovid.ConversionService
 import com.terry2010.retrovid.StreamServerService
@@ -272,28 +271,28 @@ fun HomeScreen(
                         Modifier
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 28.dp, vertical = 12.dp),
+                            .padding(horizontal = 24.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-                        modifier = Modifier.size(72.dp),
+                        modifier = Modifier.size(64.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Outlined.VideoLibrary,
                                 contentDescription = null,
-                                modifier = Modifier.size(32.dp),
+                                modifier = Modifier.size(28.dp),
                             )
                         }
                     }
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(20.dp))
                     Text(
                         tr("empty_title"),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
@@ -388,7 +387,7 @@ fun HomeScreen(
                 if (!resolving) closeDialog()
             },
             shape = MaterialTheme.shapes.large,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(tr("paste_video_url"), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column {
@@ -435,8 +434,8 @@ fun HomeScreen(
                     OutlinedButton(
                         onClick = { pasteFromClipboard() },
                         enabled = !resolving,
-                        shape = CircleShape,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = ButtonShape,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     ) {
                         Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -451,7 +450,7 @@ fun HomeScreen(
                     ) { Text(tr("cancel"), maxLines = 1) }
                     Button(
                         enabled = !resolving && urlText.isNotBlank(),
-                        shape = CircleShape,
+                        shape = ButtonShape,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         onClick = { submitUrl() },
                     ) {
@@ -552,12 +551,12 @@ private fun JobCard(
             JobStatus.FAILED -> tr("status_failed")
             JobStatus.CANCELLED -> tr("status_cancelled")
         }
-    val statusColor =
+    val statusTone =
         when (job.status) {
-            JobStatus.RUNNING -> MaterialTheme.colorScheme.primary
-            JobStatus.DONE -> MaterialTheme.colorScheme.success
-            JobStatus.FAILED -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
+            JobStatus.RUNNING -> MaterialTheme.colorScheme.runInk
+            JobStatus.DONE -> MaterialTheme.colorScheme.okInk
+            JobStatus.FAILED -> MaterialTheme.colorScheme.badInk
+            else -> MaterialTheme.colorScheme.neutralInk
         }
     val preset = container.presets.get(job.presetId)
     val presetName = preset?.meta?.name?.ifEmpty { job.presetId } ?: job.presetId
@@ -810,10 +809,10 @@ private fun JobCard(
                 Modifier
                     .fillMaxWidth()
                     .offset { IntOffset(offsetX.roundToInt(), 0) },
-            contentPadding = PaddingValues(14.dp),
+            contentPadding = PaddingValues(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SourceLogo(job.kind, job.remoteSite, Modifier.size(22.dp))
+                SourceLogo(job.kind, job.remoteSite, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     job.displayName,
@@ -828,11 +827,12 @@ private fun JobCard(
                         text = statusLabel,
                         containerColor =
                             when (job.status) {
-                                JobStatus.RUNNING -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-                                JobStatus.DONE -> MaterialTheme.colorScheme.success.copy(alpha = 0.14f)
-                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                                JobStatus.RUNNING -> MaterialTheme.colorScheme.runFill
+                                JobStatus.DONE -> MaterialTheme.colorScheme.okFill
+                                JobStatus.FAILED -> MaterialTheme.colorScheme.badFill
+                                else -> MaterialTheme.colorScheme.neutralFill
                             },
-                        contentColor = statusColor,
+                        contentColor = statusTone,
                     )
                 }
             }
@@ -932,9 +932,9 @@ private fun JobCard(
             if (job.status == JobStatus.RUNNING) {
                 LinearProgressIndicator(
                     progress = { job.progress.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(6.dp).clip(CircleShape),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(5.dp).clip(RoundedCornerShape(2.dp)),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    trackColor = MaterialTheme.colorScheme.outlineVariant,
                     drawStopIndicator = {},
                 )
             }
@@ -966,6 +966,7 @@ private fun JobCard(
                 TextButton(
                     onClick = onOpenTest,
                     enabled = !working && inputAvailable,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(tr("action_test_page"), maxLines = 1, style = MaterialTheme.typography.labelLarge)
@@ -975,8 +976,8 @@ private fun JobCard(
                     JobStatus.RUNNING -> {
                         OutlinedButton(
                             onClick = { container.queueController.cancelRunning() },
-                            shape = CircleShape,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shape = ButtonShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         ) {
                             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -986,9 +987,9 @@ private fun JobCard(
                     }
                     JobStatus.DONE -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            FilledTonalButton(
+                            OutlinedButton(
                                 onClick = { showOpenOutput = true },
-                                shape = CircleShape,
+                                shape = ButtonShape,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             ) {
                                 Icon(
@@ -1020,7 +1021,7 @@ private fun JobCard(
                                     ConversionService.start(context)
                                 }
                             },
-                            shape = CircleShape,
+                            shape = ButtonShape,
                             contentPadding = PaddingValues(start = 10.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1073,6 +1074,7 @@ private fun HomeActionRow(
         vararg args: Any?,
     ): String = I18n.translate(lang, key, *args)
     val context = LocalContext.current
+    val actionLabel = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp)
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1080,38 +1082,38 @@ private fun HomeActionRow(
     ) {
         OutlinedButton(
             onClick = onPaste,
-            modifier = Modifier.weight(0.9f).height(48.dp).testTag("home_paste_button"),
-            shape = CircleShape,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+            modifier = Modifier.weight(0.9f).height(44.dp).testTag("home_paste_button"),
+            shape = ButtonShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface),
+            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
         ) {
-            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(3.dp))
-            Text(tr("paste_link"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(2.dp))
+            Text(tr("paste_link"), style = actionLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = onAdd,
-            modifier = Modifier.weight(1.25f).height(48.dp).testTag("home_add_button"),
-            shape = CircleShape,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+            modifier = Modifier.weight(1.25f).height(44.dp).testTag("home_add_button"),
+            shape = ButtonShape,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface),
+            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(3.dp))
-            Text(tr("add_videos"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(2.dp))
+            Text(tr("add_videos"), style = actionLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (running) {
             Button(
                 onClick = { StreamServerService.stop(context) },
-                modifier = Modifier.weight(1f).height(48.dp).testTag("home_stream_toggle"),
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).height(44.dp).testTag("home_stream_toggle"),
+                shape = ButtonShape,
+                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(3.dp))
-                Text(tr("stream_toggle_stop"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(2.dp))
+                Text(tr("stream_toggle_stop"), style = actionLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         } else {
             Button(
@@ -1119,13 +1121,13 @@ private fun HomeActionRow(
                     container.refreshAddresses()
                     StreamServerService.start(context)
                 },
-                modifier = Modifier.weight(1f).height(48.dp).testTag("home_stream_toggle"),
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).height(44.dp).testTag("home_stream_toggle"),
+                shape = ButtonShape,
+                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(3.dp))
-                Text(tr("nav_stream"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(2.dp))
+                Text(tr("nav_stream"), style = actionLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -1170,10 +1172,10 @@ private fun HomeStreamPanel(
                 Column(modifier = Modifier.weight(1f)) {
                     val selectable = status.hotspotAddresses + status.wifiAddresses + status.otherAddresses
                     Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = ButtonShape,
+                        color = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                         modifier =
                             Modifier
                                 .height(30.dp)
@@ -1232,10 +1234,9 @@ private fun HomeStreamPanel(
                         )
                         Spacer(Modifier.width(4.dp))
                         Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = PillShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.primary,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier =
                                 Modifier
                                     .height(24.dp)
@@ -1364,23 +1365,23 @@ private fun StatusPill(
     contentColor: Color,
 ) {
     Surface(
-        shape = CircleShape,
+        shape = PillShape,
         color = containerColor,
         contentColor = contentColor,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier =
                     Modifier
-                        .size(6.dp)
+                        .size(5.dp)
                         .clip(CircleShape)
                         .background(contentColor),
             )
-            Spacer(Modifier.width(6.dp))
-            Text(text, style = MaterialTheme.typography.labelMedium.tabular, maxLines = 1)
+            Spacer(Modifier.width(5.dp))
+            Text(text, style = MaterialTheme.typography.labelSmall.tabular, maxLines = 1)
         }
     }
 }

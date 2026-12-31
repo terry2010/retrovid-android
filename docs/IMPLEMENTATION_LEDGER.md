@@ -8,8 +8,9 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-31（v1.3.2 正式发布完成并核验；Android SEO/GEO/AEO 站点优化 + PC GitHub Pages 创建，Apache-2.0 许可描述修正与结构化数据/HowTo/FAQ 扩展）
-- **当前阶段**：v1.3.2 线上正式版（仅 sideload）；最近本地开发版 1.3.1.2
+- **最后更新**：2026-12-31（unslop-dashboard 思路 UI 改版，本地开发版 1.3.2.1/10065 已构建并截图验证）
+- **当前阶段**：v1.3.2 线上正式版（仅 sideload）；最近本地开发版 1.3.2.1
+- **最近本地交付（1.3.2.1 / 10065，未发布）**：`dist/RetroVid-1.3.2.1-android.apk`（30,565,742 bytes，sha256 `26d9ae1003cb528519961007a1e9af40f257ded135f4a3734cc0c5ff593c1ddc`）；aapt2 1.3.2.1/10065、zipalign -P16、apksigner v2+v3（证书 `f989f7da…`）通过；全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL + 仪器 20/20 PASSED；UI 改版截图存 `docs/screenshots/unslop/`（home-streaming/stream/settings/detail/before-home）
 - **最终交付物（正式版 v1.3.2 已发布，仅 sideload）**：
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.3.2`：仅 `RetroVid-1.3.2-android.apk`（30,580,442 bytes，sha256 `5a6a44f15a2647cc9e91994b0c4c452d1deaf418e1049e3c29eaa8202d150173`；GitHub 资产 digest `264edcb3…`）+ `SHA256SUMS.txt`；Release run 52959832313 success（7m18s）、Android CI 52959827228 success、Pages 52959827226 success；线上 API latest=1.3.2 + 三语 notes_i18n；release commit `5c78b74` + tag `v1.3.2`
 - **已发布 v1.3.2 本地构建（发布前验证）**：`dist/RetroVid-1.3.2-android.apk`（30,580,442 bytes，sha256 `5a6a44f15a2647cc9e91994b0c4c452d1deaf418e1049e3c29eaa8202d150173`）；aapt2 1.3.2/10064、zipalign -P16、apksigner v2+v3 证书 `f989f7da…` 通过；全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL + 仪器 20/20 PASSED；`release-notes/v1.3.2.md` 三语公告 + 安装说明；site 三语 softwareVersion / CITATION 更新 1.3.2；包含 debug 自动更新检查禁用、桌面同款图标
@@ -455,3 +456,5 @@
 - [x] M5 更新/打磨/发布（T5-01..T5-10）
 - [x] 最终交付：签名 `sideloadRelease` APK → `dist/RetroVid-<version>-android.apk` + sha256 + 报告（不安装）
 
+
+| 2026-12-31 | unslop-dashboard 思路 UI 改版（本地开发版 1.3.2.1） | 按 `docs/code/unslop-dashboard` 方法改视觉层（不改文案/数据）：Theme.kt 白底表面 + `#E5E7EB` hairline + 单一 `#194AFB` 主色 + 中性 `#F7F7F8` 页面底 + 语义软底状态色（ok/wait/bad/run/neutral）+ 圆角阶梯（卡片 16/pill 4/按钮 6/输入 8）+ 字号层级（页面标题 18/600、正文 14、标签 12/11、关键数字 38/600）；Common.kt 新增统一 Button/OutlinedButton 包装（6dp 圆角、主按钮实心蓝、次按钮白底 hairline）、DropdownSelect/OptionChip 白底 hairline 紧凑高度、AppCard 白底 16 圆角、PickerSheet 白底 16 顶角、SectionTitle 13/500 句首式灰标签；Home 品牌蓝 tile、底部导航/侧栏改中性灰选中（去蓝 tint）、卡片白底 16 padding、状态 pill 软底深字 4dp、进度条 5dp 圆角 2、Open 改 OutlinedButton、操作行 44dp/13sp 防截断；Stream 拆成 Server / 连接指引两张步骤卡 + 支持掌机卡（一卡一主题），地址选项白底 hairline 行；Settings 所有 Save/次要按钮改白底 hairline 圆角 6、版本号用 tabular 标题样式；JobDetail/Test 同步圆角/描边/进度条；新增 `docs/screenshots/unslop/` 截图；模拟器实机导入 3 个视频（Avatar.3D.HSBS.mkv / Family.Trip.2025.mp4 / Concert.3D.SBS.mkv）并启动串流验证 Home 吸顶 QR 面板 | `./gradlew ktlintFormat`；`ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK `dist/RetroVid-1.3.2.1-android.apk` 30,565,742 bytes sha256 `26d9ae10…`，zipalign -P16 / apksigner v2+v3 证书 `f989f7da…` / aapt2 1.3.2.1/10065 通过；模拟器截图实拍（Home 串流 + 3 卡片 / Stream / Settings / 详情） | 本地 commit（不 push/tag/发版）；待用户查看截图反馈 |

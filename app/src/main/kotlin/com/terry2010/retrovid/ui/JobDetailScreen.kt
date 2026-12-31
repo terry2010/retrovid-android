@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -22,12 +22,10 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -175,7 +173,7 @@ fun JobDetailScreen(
                     )
                     LinearProgressIndicator(
                         progress = { job.progress.coerceIn(0f, 1f) },
-                        modifier = Modifier.weight(1f).height(6.dp).clip(CircleShape),
+                        modifier = Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(2.dp)),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         drawStopIndicator = {},
@@ -253,8 +251,8 @@ fun JobDetailScreen(
                         onClick = {
                             container.scope.launch { container.reprobeJob(jobId) }
                         },
-                        shape = CircleShape,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = ButtonShape,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                     ) { Text(tr("probe_refresh")) }
                 }
@@ -298,8 +296,8 @@ fun JobDetailScreen(
                     onClick = {
                         container.scope.launch { container.redetectInput(jobId) }
                     },
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = ButtonShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                 ) { Text(tr("detail_redetect_auto")) }
             }
@@ -634,7 +632,7 @@ fun JobDetailScreen(
                 OutlinedButton(
                     enabled = !working && inputAvailable,
                     modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                     onClick = {
                         container.scope.launch {
                             container.queueController.enqueueDemo(jobId, 10.0)

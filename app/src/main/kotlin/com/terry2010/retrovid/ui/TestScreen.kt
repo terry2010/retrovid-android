@@ -18,19 +18,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Forward5
 import androidx.compose.material.icons.outlined.Replay5
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -393,15 +390,15 @@ fun TestConversionScreen(
                         Button(
                             enabled = !running,
                             onClick = { durationSecs = d },
-                            shape = CircleShape,
+                            shape = ButtonShape,
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         ) { Text("${d}s") }
                     } else {
                         OutlinedButton(
                             enabled = !running,
                             onClick = { durationSecs = d },
-                            shape = CircleShape,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shape = ButtonShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         ) { Text("${d}s") }
                     }
@@ -479,8 +476,8 @@ fun TestConversionScreen(
                 }
                 OutlinedButton(
                     enabled = state is TestUiState.Done,
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = ButtonShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                     onClick = {
                         val done = state as? TestUiState.Done ?: return@OutlinedButton
                         container.scope.launch(Dispatchers.IO) {

@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,18 +21,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.WifiTethering
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -170,9 +167,9 @@ fun StreamScreen(
             AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusDot(
-                        color = if (status.running) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.outline,
-                        size = 10.dp,
-                        modifier = Modifier.padding(end = 10.dp),
+                        color = if (status.running) MaterialTheme.colorScheme.okInk else MaterialTheme.colorScheme.outline,
+                        size = 8.dp,
+                        modifier = Modifier.padding(end = 8.dp),
                     )
                     Text(
                         if (status.running) tr("stream_running") else tr("stream_stopped"),
@@ -182,15 +179,15 @@ fun StreamScreen(
                     if (status.running) {
                         OutlinedButton(
                             onClick = { showStopConfirm = true },
-                            shape = CircleShape,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shape = ButtonShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         ) { Text(tr("stream_stop_server")) }
                     } else {
                         Button(
                             onClick = { StreamServerService.start(context) },
-                            shape = CircleShape,
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                            shape = ButtonShape,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         ) { Text(tr("stream_start_server")) }
                     }
                 }
@@ -200,8 +197,8 @@ fun StreamScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(top = 12.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .clip(ButtonShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(start = 12.dp, end = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -217,7 +214,12 @@ fun StreamScreen(
                             onClick = { status.primaryUrl?.let { copyText("url", it) } },
                             enabled = status.primaryUrl != null,
                         ) {
-                            Icon(Icons.Outlined.ContentCopy, contentDescription = tr("stream_copy_address"))
+                            Icon(
+                                Icons.Outlined.ContentCopy,
+                                contentDescription = tr("stream_copy_address"),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                     }
                 }
@@ -235,7 +237,7 @@ fun StreamScreen(
                     tr("stream_start_hint"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
+                    modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),
                 )
             }
         }
@@ -248,25 +250,45 @@ fun StreamScreen(
                         tr("stream_qr_address"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                        modifier = Modifier.padding(top = 4.dp, start = 2.dp),
                     )
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         for (a in selectableAddresses) {
-                            FilterChip(
-                                selected = status.primaryAddress?.ip == a.ip,
-                                onClick = { container.selectAddress(a.ip) },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = {
-                                    Text(
-                                        "${addressRoleLabel(a)} · ${a.ip} (${a.interfaceName})",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        modifier = Modifier.padding(vertical = 4.dp),
-                                    )
-                                },
-                            )
+                            val selected = status.primaryAddress?.ip == a.ip
+                            Surface(
+                                shape = ButtonShape,
+                                color =
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surface
+                                    },
+                                contentColor =
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                border =
+                                    BorderStroke(
+                                        1.dp,
+                                        if (selected) {
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                        } else {
+                                            MaterialTheme.colorScheme.hairline
+                                        },
+                                    ),
+                                modifier = Modifier.fillMaxWidth().clickable { container.selectAddress(a.ip) },
+                            ) {
+                                Text(
+                                    "${addressRoleLabel(a)} · ${a.ip} (${a.interfaceName})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -293,10 +315,10 @@ fun StreamScreen(
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             SectionTitle(tr("stream_instructions_title"))
             AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         tr("stream_step1_title"),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
@@ -305,17 +327,17 @@ fun StreamScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = CircleShape,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        shape = ButtonShape,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         onClick = {
                             if (!HotspotGuidance.openHotspotSettings(context)) {
                                 container.showToast(tr("hotspot_settings_unavailable"))
                             }
                         },
                     ) {
-                        Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.WifiTethering, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(tr("hotspot_open_settings"))
                     }
@@ -326,13 +348,14 @@ fun StreamScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         tr("stream_step2_title"),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
@@ -340,21 +363,29 @@ fun StreamScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+                Column {
+                    Text(
+                        tr("stream_clients_title"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Text(tr("stream_clients_title"), style = MaterialTheme.typography.titleSmall)
                     Text(
                         tr("stream_client_3ds"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
                     )
+                    Hairline(modifier = Modifier.padding(vertical = 8.dp))
                     Text(
                         tr("stream_client_vita"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Hairline(modifier = Modifier.padding(vertical = 8.dp))
                     Text(
                         tr("stream_client_psp"),
                         style = MaterialTheme.typography.bodySmall,
@@ -382,10 +413,10 @@ fun StreamScreen(
                         }
                     val tone =
                         when {
-                            s.failed -> MaterialTheme.colorScheme.error
-                            s.suspended -> MaterialTheme.colorScheme.onSurfaceVariant
-                            s.done -> MaterialTheme.colorScheme.success
-                            else -> MaterialTheme.colorScheme.primary
+                            s.failed -> MaterialTheme.colorScheme.badInk
+                            s.suspended -> MaterialTheme.colorScheme.neutralInk
+                            s.done -> MaterialTheme.colorScheme.okInk
+                            else -> MaterialTheme.colorScheme.runInk
                         }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
@@ -420,22 +451,22 @@ fun StreamScreen(
 
             SectionTitle(tr("stream_diag"))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("stream_diag_toggle"), modifier = Modifier.weight(1f))
+                Text(tr("stream_diag_toggle"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Switch(
                     checked = settings.diagnosticsEnabled,
                     onCheckedChange = { v -> container.scope.launch { container.setDiagnosticsEnabled(v) } },
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                 OutlinedButton(
                     onClick = onOpenLogs,
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = ButtonShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                 ) { Text(tr("stream_view_log")) }
                 OutlinedButton(
                     onClick = { shareText(context, "RetroVid log", container.appLog.tail(400)) },
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = ButtonShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                 ) { Text(tr("stream_share_log")) }
             }
             Spacer(Modifier.height(20.dp))
@@ -466,7 +497,7 @@ private fun AddressQrBlock(
 ) {
     val qr = remember(url, qrSizePx) { generateQrBitmap(url, qrSizePx) }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             if (qr != null) {
                 Image(
                     bitmap = qr.asImageBitmap(),
@@ -476,7 +507,7 @@ private fun AddressQrBlock(
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 )
             }
-            Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, start = 2.dp, end = 2.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 Text(roleLabel, style = MaterialTheme.typography.titleMedium)
                 Text(
                     contentLabel,

@@ -58,7 +58,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -116,24 +115,22 @@ private fun MainTopBar(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
-                            modifier = Modifier.size(34.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(30.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Outlined.Movie,
                                     contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = Modifier.size(18.dp),
                                 )
                             }
                         }
-                        Spacer(Modifier.size(10.dp))
+                        Spacer(Modifier.size(8.dp))
                         Text(
                             "RetroVid",
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                     }
@@ -359,7 +356,7 @@ fun MainUi(container: AppContainer) {
                                 Row(modifier = Modifier.fillMaxSize()) {
                                     NavigationRail(
                                         modifier = Modifier.fillMaxHeight(),
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        containerColor = MaterialTheme.colorScheme.surface,
                                         contentColor = MaterialTheme.colorScheme.onSurface,
                                     ) {
                                         val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
@@ -369,9 +366,9 @@ fun MainUi(container: AppContainer) {
                                                 onClick = { tab = id },
                                                 colors =
                                                     NavigationRailItemDefaults.colors(
-                                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                                        selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                                                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                                        indicatorColor = MaterialTheme.colorScheme.surfaceVariant,
                                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     ),
@@ -424,10 +421,10 @@ fun MainUi(container: AppContainer) {
                                     }
                                     Column(modifier = Modifier.fillMaxWidth()) {
                                         HorizontalDivider(
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                                            color = MaterialTheme.colorScheme.hairline,
                                         )
                                         NavigationBar(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            containerColor = MaterialTheme.colorScheme.surface,
                                             tonalElevation = 0.dp,
                                         ) {
                                             val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
@@ -437,9 +434,9 @@ fun MainUi(container: AppContainer) {
                                                     onClick = { tab = id },
                                                     colors =
                                                         NavigationBarItemDefaults.colors(
-                                                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                                            selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                                                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                                            indicatorColor = MaterialTheme.colorScheme.surfaceVariant,
                                                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         ),

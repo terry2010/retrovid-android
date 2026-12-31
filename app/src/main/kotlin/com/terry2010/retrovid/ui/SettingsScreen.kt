@@ -20,20 +20,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -156,7 +153,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_general"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             DropdownSelect(
                 label = tr("settings_language"),
                 selectedKey = settings.language,
@@ -184,7 +181,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_conversion"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             DropdownSelect(
                 label = tr("settings_default_preset"),
                 selectedKey = settings.defaultPreset,
@@ -203,22 +200,22 @@ fun SettingsScreen(
             OutlinedButton(
                 onClick = onManagePresets,
                 modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = ButtonShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
             ) { Text(tr("settings_presets")) }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { showClearCacheConfirm = true },
                 modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = ButtonShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
             ) {
                 Text(tr("settings_clear_stream_cache", formatBytes(cacheSize)))
             }
         }
 
         SectionTitle(tr("settings_lan"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = portText,
@@ -231,7 +228,7 @@ fun SettingsScreen(
                     keyboardActions = KeyboardActions(onDone = { applyPort() }),
                     modifier = Modifier.weight(1f),
                 )
-                Button(onClick = { applyPort() }, shape = CircleShape) { Text(tr("save")) }
+                OutlinedButton(onClick = { applyPort() }) { Text(tr("save")) }
             }
             if (portError != null) {
                 Text(
@@ -250,7 +247,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_online"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             Text(tr("settings_proxy_youtube") + ": " + settings.proxyYoutube, style = MaterialTheme.typography.bodySmall)
             Text(tr("settings_proxy_bilibili") + ": " + settings.proxyBilibili, style = MaterialTheme.typography.bodySmall)
             Text(
@@ -262,8 +259,8 @@ fun SettingsScreen(
             OutlinedButton(
                 onClick = { showProxy = true },
                 modifier = Modifier.padding(top = 8.dp),
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = ButtonShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
             ) { Text(tr("proxy")) }
             Hairline(modifier = Modifier.padding(top = 12.dp))
 
@@ -275,7 +272,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 minLines = 2,
             )
-            Button(
+            OutlinedButton(
                 onClick = {
                     container.scope.launch {
                         container.settingsRepo.update {
@@ -283,7 +280,6 @@ fun SettingsScreen(
                         }
                     }
                 },
-                shape = CircleShape,
                 modifier = Modifier.align(Alignment.End).padding(top = 6.dp),
             ) { Text(tr("save")) }
             OutlinedTextField(
@@ -294,7 +290,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 minLines = 2,
             )
-            Button(
+            OutlinedButton(
                 onClick = {
                     container.scope.launch {
                         container.settingsRepo.update {
@@ -302,16 +298,15 @@ fun SettingsScreen(
                         }
                     }
                 },
-                shape = CircleShape,
                 modifier = Modifier.align(Alignment.End).padding(top = 6.dp),
             ) { Text(tr("save")) }
         }
 
         SectionTitle(tr("settings_updates"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             Text(
                 tr("settings_version", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMedium.tabular,
             )
             Text(
                 tr("settings_last_check", settings.updateLastAttemptDay.ifEmpty { tr("settings_never") }),
@@ -326,8 +321,8 @@ fun SettingsScreen(
             ) {
                 OutlinedButton(
                     enabled = updateState !is UpdateUiState.Checking && updateState !is UpdateUiState.Downloading,
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = ButtonShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                     onClick = {
                         container.scope.launch {
                             updateState.let { }
@@ -349,7 +344,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_about"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             Text(
                 tr("settings_resolver", "${container.resolver.version().name} ${container.resolver.version().version}"),
                 style = MaterialTheme.typography.bodySmall,
@@ -380,23 +375,23 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_diagnostics"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onOpenLogs,
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = ButtonShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                 ) { Text(tr("stream_view_log")) }
                 OutlinedButton(
                     onClick = { shareText(context, "RetroVid log", container.appLog.tail(400)) },
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = ButtonShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                 ) { Text(tr("stream_share_log")) }
             }
         }
 
         SectionTitle(tr("settings_battery"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
             Text(
                 tr("settings_battery_text"),
                 style = MaterialTheme.typography.bodySmall,
@@ -412,8 +407,8 @@ fun SettingsScreen(
                     } catch (_: Exception) {
                     }
                 },
-                shape = CircleShape,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = ButtonShape,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
                 modifier = Modifier.padding(top = 10.dp),
             ) { Text(tr("settings_open_battery_settings")) }
         }
@@ -428,9 +423,13 @@ fun SettingsScreen(
                 }
             },
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            shape = CircleShape,
+            shape = ButtonShape,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
         ) { Text(tr("settings_exit")) }
         Spacer(Modifier.height(28.dp))
     }
