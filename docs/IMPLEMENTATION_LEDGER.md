@@ -8,8 +8,10 @@
 
 ## 1. 当前快照（永远保持最新）
 
-- **最后更新**：2026-12-31（v1.3.1 正式发布完成并核验；修复 debug/instrumentation 自动更新检查污染生产安装统计 → 本地开发版 1.3.1.1/10062）
-- **当前阶段**：v1.3.1 线上正式版（仅 sideload）；最近本地开发版 1.3.1.1
+- **最后更新**：2026-12-31（v1.3.1 正式发布完成并核验；APK 图标改为 PC 同款双屏图标 → 本地开发版 1.3.1.2/10063）
+- **当前阶段**：v1.3.1 线上正式版（仅 sideload）；最近本地开发版 1.3.1.2
+- **最近本地交付（1.3.1.2 / 10063，未发布）**：`dist/RetroVid-1.3.1.2-android.apk`（30,580,458 bytes，sha256 `8a3ad2b7c8882f62e812852c4459bbf52082f5e0cce73475ee7ad3e32717e718`）；aapt2 1.3.1.2/10063、zipalign -P16、apksigner v2+v3 通过；全量门禁 + 仪器 20/20 PASSED
+  - 图标：删除旧矢量 `res/drawable/ic_launcher.xml`，从桌面 `assets/icon.*` 同源 1024px 生成 legacy `mipmap-{mdpi..xxxhdpi}/ic_launcher(_round).png` + 自适应图标 `mipmap-anydpi-v26/ic_launcher(_round).xml`（全出血渐变背景层 + 居中 2/3 PC 图标前景层）；通知小图标改专用白色双屏矢量 `res/drawable/ic_stat_retrovid.xml`，`NotificationHelper` 同步引用。
 - **最终交付物（正式版 v1.3.1 已发布，仅 sideload）**：
   - GitHub Release `https://github.com/terry2010/retrovid-android/releases/tag/v1.3.1`：仅 `RetroVid-1.3.1-android.apk`（30,490,490 bytes，sha256 `b5b52ea62e1d14dfce7a6ea40374a2d1809df2a36963b8f8401001da729ade30`）+ `SHA256SUMS.txt`（`shasum -c` OK）；Release run 52902716172 success（6m54s）、Android CI 52902710342 success、Pages 52902710332 success；线上 API latest=1.3.1 + 三语 notes_i18n（用户指定公告：使用大模型对项目进行安全审计，修复多个安全问题）；站点三语 softwareVersion=1.3.1；release commit `598f8da` + tag `v1.3.1`
   - 本地发布构建 `dist/RetroVid-1.3.1-android.apk`（30,490,490 bytes，sha256 `4562668418d49135b0460d33d0412e5e4fbb66e7123e6c26a5e851fecd6a6e79`）
@@ -422,6 +424,7 @@
 | 2026-12-31 | 发布 1.3.1 准备（用户确认公告：使用大模型对项目进行安全审计，修复多个安全问题） | 版本 1.3.1/10061；新增 `release-notes/v1.3.1.md` 三语 marker 公告 + 三语安装说明；site 三语 softwareVersion / CITATION 更新 1.3.1；完整门禁 + 仪器 20/20；本地 APK 30,490,490 bytes sha256 `45626684…` zipalign -P16 / apksigner v2+v3 / aapt2 1.3.1/10061 通过 | 待 commit/push main（含 9fde887/fd7dced 审计修复）+ tag v1.3.1，核验 Release/CI/Pages/更新 API | 核验线上发布结果后更新台账并推送 |
 | 2026-12-31 | 修复 debug 自动更新检查污染生产安装统计（本地开发版 1.3.1.1） | 根因：`connectedSideloadDebugAndroidTest` 启动 versionName=1.3.1 的 debug 构建，bootstrap 自动更新检查早于测试 `@Before` 关闭 `updateAutoCheck`，上报签名 `version=1.3.1` 到生产 stats（统计表按版本×iid 计 1 安装）；修复 `AppContainer` 启动自动检查加 `!BuildConfig.DEBUG` 门控（release 行为不变，手动检查保留）；docs/09 补记 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK 30,490,490 bytes sha256 `ca8c455a…` zipalign -P16/apksigner v2+v3/aapt2 1.3.1.1/10062 通过 | 本地提交（不 push/tag/发版）；后续 1.3.1.2/10063 起 |
 | 2026-12-31 | v1.3.1 发布完成验证（仅 sideload） | Release run 52902716172 success（6m54s）、Android CI 52902710342 success、Pages 52902710332 success；Release 仅 `RetroVid-1.3.1-android.apk`（30,490,490 bytes sha256 `b5b52ea6…`）+ SHA256SUMS.txt，下载 `shasum -c` OK；线上 API latest=1.3.1 + 三语 notes_i18n 为「使用大模型对项目进行安全审计，修复多个安全问题」；站点三语 softwareVersion=1.3.1 | 发布完成并核验；仅 main 本地领先 7766152（debug 更新检查门控+文档）未 push | 交付线上 1.3.1；如需发布该修复待用户指示 |
+| 2026-12-31 | APK 图标改为 PC 同款图标（本地开发版 1.3.1.2） | 图标来源桌面 `assets/icon.icns` 1024px（与 `assets/icon.png` 同源）；legacy 五密度 `ic_launcher.png`/`ic_launcher_round.png` + adaptive v26 背景/前景层 + Manifest 改 `@mipmap/...`；删除旧 `drawable/ic_launcher.xml`；新增 `drawable/ic_stat_retrovid.xml` 通知小图标并更新 `NotificationHelper` 引用 | 全量 `ktlintCheck detekt lint test :app:assembleSideloadRelease` BUILD SUCCESSFUL；`connectedSideloadDebugAndroidTest` 20/20 PASSED；APK 30,580,458 bytes sha256 `8a3ad2b7…` zipalign -P16/apksigner v2+v3/aapt2 1.3.1.2/10063 通过 | 本地 commit（不 push/tag/发版）；后续 1.3.1.3/10064 起 |
 ## 4. M0/M1–M5 任务勾选（与 `docs/11-roadmap.md` 同步）
 
 > 状态：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成（必须在流水里有验证证据）。

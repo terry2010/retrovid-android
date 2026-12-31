@@ -89,7 +89,7 @@ class NotificationHelper(
         val b =
             NotificationCompat
                 .Builder(context, CH_CONVERSION)
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_retrovid)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(contentIntent())
@@ -111,7 +111,7 @@ class NotificationHelper(
     ): Notification =
         NotificationCompat
             .Builder(context, CH_RESULT)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_retrovid)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(contentIntent())
@@ -126,7 +126,7 @@ class NotificationHelper(
         val b =
             NotificationCompat
                 .Builder(context, CH_STREAM)
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_retrovid)
                 .setContentTitle(if (running) "RetroVid streaming" else "RetroVid stream starting")
                 .setContentText(error ?: address)
                 .setContentIntent(contentIntent())
@@ -152,7 +152,7 @@ class NotificationHelper(
             )
         return NotificationCompat
             .Builder(context, CH_PERMISSION)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_retrovid)
             .setContentTitle("RetroVid streaming paused")
             .setContentText("Tap to resume the streaming server")
             .setContentIntent(pi)
@@ -169,7 +169,7 @@ class NotificationHelper(
         val b =
             NotificationCompat
                 .Builder(context, CH_UPDATES)
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_retrovid)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(contentIntent())
@@ -189,7 +189,7 @@ class NotificationHelper(
     ): Notification =
         NotificationCompat
             .Builder(context, CH_PERMISSION)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_retrovid)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(contentIntent())
