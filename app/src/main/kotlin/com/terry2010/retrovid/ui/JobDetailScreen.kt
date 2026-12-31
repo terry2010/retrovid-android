@@ -142,7 +142,7 @@ fun JobDetailScreen(
                 when (job.status) {
                     JobStatus.FAILED -> MaterialTheme.colorScheme.error
                     JobStatus.DONE -> MaterialTheme.colorScheme.success
-                    JobStatus.RUNNING -> MaterialTheme.colorScheme.primary
+                    JobStatus.RUNNING -> MaterialTheme.colorScheme.accentInk
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
             Row(
@@ -168,13 +168,13 @@ fun JobDetailScreen(
                     Text(
                         "${(job.progress * 100).toInt()}%",
                         style = MaterialTheme.typography.headlineLarge.tabular,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.accentInk,
                         maxLines = 1,
                     )
                     LinearProgressIndicator(
                         progress = { job.progress.coerceIn(0f, 1f) },
                         modifier = Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(2.dp)),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.accentInk,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         drawStopIndicator = {},
                     )

@@ -22,81 +22,81 @@ import androidx.compose.ui.unit.sp
 // reserved for the primary action and live state. Color only carries meaning.
 private val DarkColors =
     darkColorScheme(
-        primary = Color(0xFF7AA2FF),
-        onPrimary = Color(0xFF0A1E4D),
-        primaryContainer = Color(0xFF1B2F66),
-        onPrimaryContainer = Color(0xFFDCE6FF),
-        inversePrimary = Color(0xFF194AFB),
-        secondary = Color(0xFFA9B1BE),
-        onSecondary = Color(0xFF1C2736),
-        secondaryContainer = Color(0xFF252B33),
-        onSecondaryContainer = Color(0xFFDCE5F0),
-        tertiary = Color(0xFF5CD6C8),
-        onTertiary = Color(0xFF003731),
-        tertiaryContainer = Color(0xFF0E4E47),
-        onTertiaryContainer = Color(0xFFB8F4EC),
-        background = Color(0xFF0E1014),
-        onBackground = Color(0xFFE7EAF0),
-        surface = Color(0xFF15181D),
-        onSurface = Color(0xFFE7EAF0),
-        surfaceVariant = Color(0xFF222831),
-        onSurfaceVariant = Color(0xFFA0A7B4),
-        surfaceTint = Color(0xFF7AA2FF),
-        inverseSurface = Color(0xFFE7EAF0),
-        inverseOnSurface = Color(0xFF1A1E24),
-        error = Color(0xFFFFB4AB),
-        onError = Color(0xFF690005),
-        errorContainer = Color(0xFF5C1511),
-        onErrorContainer = Color(0xFFFFDAD6),
-        outline = Color(0xFF6A7482),
-        outlineVariant = Color(0xFF2C333D),
+        primary = Color(0xFFE0903E),
+        onPrimary = Color(0xFF1A1206),
+        primaryContainer = Color(0xFF3A2C1B),
+        onPrimaryContainer = Color(0xFFF1C48C),
+        inversePrimary = Color(0xFFC97A28),
+        secondary = Color(0xFF9CA0A3),
+        onSecondary = Color(0xFF17191B),
+        secondaryContainer = Color(0xFF2A2D30),
+        onSecondaryContainer = Color(0xFFE8E8E4),
+        tertiary = Color(0xFF7CC08A),
+        onTertiary = Color(0xFF10240F),
+        tertiaryContainer = Color(0xFF1E3323),
+        onTertiaryContainer = Color(0xFFC8E8CF),
+        background = Color(0xFF141516),
+        onBackground = Color(0xFFE8E8E4),
+        surface = Color(0xFF222528),
+        onSurface = Color(0xFFE8E8E4),
+        surfaceVariant = Color(0xFF2A2D30),
+        onSurfaceVariant = Color(0xFFB5B8B7),
+        surfaceTint = Color(0xFFE0903E),
+        inverseSurface = Color(0xFFE8E8E4),
+        inverseOnSurface = Color(0xFF1C1E20),
+        error = Color(0xFFE07A6A),
+        onError = Color(0xFF3A0A05),
+        errorContainer = Color(0xFF4A1B16),
+        onErrorContainer = Color(0xFFF7D5CF),
+        outline = Color(0xFF7E8386),
+        outlineVariant = Color(0xFF33373B),
         scrim = Color(0xFF000000),
-        surfaceBright = Color(0xFF252B33),
-        surfaceDim = Color(0xFF0E1014),
-        surfaceContainer = Color(0xFF1A1E24),
-        surfaceContainerHigh = Color(0xFF1F242B),
-        surfaceContainerHighest = Color(0xFF252B33),
-        surfaceContainerLow = Color(0xFF15181D),
-        surfaceContainerLowest = Color(0xFF0E1014),
+        surfaceBright = Color(0xFF2A2D30),
+        surfaceDim = Color(0xFF141516),
+        surfaceContainer = Color(0xFF202326),
+        surfaceContainerHigh = Color(0xFF282C2F),
+        surfaceContainerHighest = Color(0xFF303438),
+        surfaceContainerLow = Color(0xFF222528),
+        surfaceContainerLowest = Color(0xFF17191B),
     )
 
 private val LightColors =
     lightColorScheme(
-        primary = Color(0xFF194AFB),
-        onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFFE8EDFF),
-        onPrimaryContainer = Color(0xFF0A2A63),
-        inversePrimary = Color(0xFF9DB7FF),
-        secondary = Color(0xFF5E5E60),
+        primary = Color(0xFFE0903E),
+        onPrimary = Color(0xFF1A1206),
+        primaryContainer = Color(0xFFF8E9D7),
+        onPrimaryContainer = Color(0xFF6B4214),
+        inversePrimary = Color(0xFFC97A28),
+        secondary = Color(0xFF5F646A),
         onSecondary = Color(0xFFFFFFFF),
-        secondaryContainer = Color(0xFFF1F3F7),
-        onSecondaryContainer = Color(0xFF111111),
-        tertiary = Color(0xFF0F766E),
+        secondaryContainer = Color(0xFFE9ECEF),
+        onSecondaryContainer = Color(0xFF17191B),
+        tertiary = Color(0xFF2F6B4F),
         onTertiary = Color(0xFFFFFFFF),
-        tertiaryContainer = Color(0xFFCCFBF1),
-        onTertiaryContainer = Color(0xFF042F2E),
-        background = Color(0xFFF7F7F8),
-        onBackground = Color(0xFF111111),
-        surface = Color(0xFFFFFFFF),
-        onSurface = Color(0xFF111111),
-        surfaceVariant = Color(0xFFF1F3F7),
-        onSurfaceVariant = Color(0xFF5E5E60),
-        surfaceTint = Color(0xFF194AFB),
-        inverseSurface = Color(0xFF1C2430),
-        inverseOnSurface = Color(0xFFF2F4F7),
-        error = Color(0xFFC4262E),
+        tertiaryContainer = Color(0xFFE2EFE8),
+        onTertiaryContainer = Color(0xFF143524),
+        background = Color(0xFFF1F2F3),
+        onBackground = Color(0xFF17191B),
+        surface = Color(0xFFFCFCFD),
+        onSurface = Color(0xFF17191B),
+        surfaceVariant = Color(0xFFE9ECEF),
+        onSurfaceVariant = Color(0xFF5F646A),
+        surfaceTint = Color(0xFFE0903E),
+        inverseSurface = Color(0xFF2A2D30),
+        inverseOnSurface = Color(0xFFF2F3F4),
+        error = Color(0xFFA63024),
         onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFFFE9EA),
-        onErrorContainer = Color(0xFF7A1014),
-        outline = Color(0xFF8A9099),
-        outlineVariant = Color(0xFFE5E7EB),
+        errorContainer = Color(0xFFF6E1DD),
+        onErrorContainer = Color(0xFF4A100B),
+        outline = Color(0xFF868C94),
+        outlineVariant = Color(0xFFD9DDE2),
         scrim = Color(0xFF000000),
-        surfaceBright = Color(0xFFFFFFFF),
-        surfaceDim = Color(0xFFECEEF1),
-        surfaceContainer = Color(0xFFF2F4F7),
-        surfaceContainerHigh = Color(0xFFFFFFFF),
-        surfaceContainerHighest = Color(0xFFECEFF2),
-        surfaceContainerLow = Color(0xFFFFFFFF),
+        surfaceBright = Color(0xFFFCFCFD),
+        surfaceDim = Color(0xFFE3E6E9),
+        surfaceContainer = Color(0xFFE9ECEF),
+        surfaceContainerHigh = Color(0xFFFCFCFD),
+        surfaceContainerHighest = Color(0xFFE3E7EA),
+        surfaceContainerLow = Color(0xFFFCFCFD),
         surfaceContainerLowest = Color(0xFFFFFFFF),
     )
 
@@ -228,7 +228,7 @@ val PillShape: Shape = RoundedCornerShape(6.dp)
 val AppShapes =
     Shapes(
         extraSmall = RoundedCornerShape(6.dp),
-        small = RoundedCornerShape(10.dp),
+        small = RoundedCornerShape(12.dp),
         medium = RoundedCornerShape(14.dp),
         large = RoundedCornerShape(20.dp),
         extraLarge = RoundedCornerShape(28.dp),
@@ -244,42 +244,46 @@ val androidx.compose.material3.ColorScheme.hairline: Color
 
 /** Semantic success tone, derived from the active theme so light/dark stay legible. */
 val androidx.compose.material3.ColorScheme.success: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF6EE7A0) else Color(0xFF187A33)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF7CC08A) else Color(0xFF2F6B4F)
 
 val androidx.compose.material3.ColorScheme.onSuccessContainer: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF0B3A1F) else Color(0xFFFFFFFF)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF10240F) else Color(0xFFFFFFFF)
+
+/** Readable ember ink for links, selected chrome and tonal-button labels on light grounds. */
+val androidx.compose.material3.ColorScheme.accentInk: Color
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE9A45C) else Color(0xFF7A4A12)
 
 // Soft-fill status tones: the fill marks the category, the darker ink keeps
 // 4.5:1 contrast and the word always accompanies the color.
 val androidx.compose.material3.ColorScheme.okFill: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF12351F) else Color(0xFFE4F9EB)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF1F2E25) else Color(0xFFE2EFE8)
 
 val androidx.compose.material3.ColorScheme.okInk: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF6EE7A0) else Color(0xFF187A33)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF7CC08A) else Color(0xFF2F6B4F)
 
 val androidx.compose.material3.ColorScheme.waitFill: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF3A2C0C) else Color(0xFFFEF3C7)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF332B1B) else Color(0xFFF5ECD5)
 
 val androidx.compose.material3.ColorScheme.waitInk: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFF2C66D) else Color(0xFFA15600)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFD9A84E) else Color(0xFF8F6418)
 
 val androidx.compose.material3.ColorScheme.badFill: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF3B1714) else Color(0xFFFFE9EA)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF3A211D) else Color(0xFFF6E1DD)
 
 val androidx.compose.material3.ColorScheme.badInk: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFFFB4AB) else Color(0xFFC4262E)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE07A6A) else Color(0xFFA63024)
 
 val androidx.compose.material3.ColorScheme.runFill: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF1A2B5E) else Color(0xFFE8EDFF)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF3A2A18) else Color(0xFFF8E9D7)
 
 val androidx.compose.material3.ColorScheme.runInk: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF9DB7FF) else Color(0xFF1D3FBF)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFE9A45C) else Color(0xFF7A4A12)
 
 val androidx.compose.material3.ColorScheme.neutralFill: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF252B33) else Color(0xFFF1F3F7)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFF2A2D30) else Color(0xFFE9ECEF)
 
 val androidx.compose.material3.ColorScheme.neutralInk: Color
-    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFA9B1BE) else Color(0xFF5E5E60)
+    @Composable get() = if (background.luminance() < 0.5f) Color(0xFFB5B8B7) else Color(0xFF5F646A)
 
 @Composable
 fun RetroVidTheme(

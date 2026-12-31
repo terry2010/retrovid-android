@@ -46,9 +46,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -78,6 +78,7 @@ import java.util.Date
 import java.util.Locale
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.OutlinedButton as M3OutlinedButton
+import androidx.compose.material3.TextButton as M3TextButton
 
 /**
  * Unslop controls: 6dp rounded corners (not pills), one solid blue primary
@@ -133,6 +134,29 @@ fun OutlinedButton(
         enabled = enabled,
         shape = shape,
         border = null,
+        colors = colors,
+        contentPadding = contentPadding,
+        content = content,
+    )
+}
+
+@Composable
+fun TextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors =
+        ButtonDefaults.textButtonColors(
+            contentColor = MaterialTheme.colorScheme.accentInk,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+        ),
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    M3TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
         colors = colors,
         contentPadding = contentPadding,
         content = content,
@@ -219,7 +243,11 @@ private fun PickerSheet(
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButton(selected = selected, onClick = null)
+                    RadioButton(
+                        selected = selected,
+                        onClick = null,
+                        colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.accentInk),
+                    )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text,
@@ -249,19 +277,19 @@ fun DropdownSelect(
     val fieldModifier =
         modifier
             .fillMaxWidth()
-            .heightIn(min = if (compact) 36.dp else 40.dp)
+            .heightIn(min = if (compact) 38.dp else 42.dp)
             .glassField(MaterialTheme.shapes.small)
             .clickable(enabled = enabled, role = Role.Button) { expanded = true }
     if (compact) {
         Row(
-            modifier = fieldModifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            modifier = fieldModifier.padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 if (label.isNotEmpty()) {
                     Text(
                         label,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -269,7 +297,7 @@ fun DropdownSelect(
                 }
                 Text(
                     currentLabel,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.5f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -284,14 +312,14 @@ fun DropdownSelect(
         }
     } else {
         Row(
-            modifier = fieldModifier.padding(horizontal = 12.dp),
+            modifier = fieldModifier.padding(horizontal = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (label.isNotEmpty()) {
                 Text(
                     label,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -299,7 +327,7 @@ fun DropdownSelect(
             }
             Text(
                 currentLabel,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.5f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -417,7 +445,7 @@ fun SectionTitle(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
-    Column(modifier = modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text,
@@ -582,16 +610,17 @@ fun NumberStepper(
 @Composable
 fun glassTextFieldColors(): TextFieldColors {
     val dark = isDarkScheme()
-    val container = if (dark) Color.White.copy(alpha = 0.07f) else Color(0xFFF0F2F7)
+    val container = if (dark) Color(0xFF1B1D1F) else Color(0xFFE9ECEF)
+    val edge = if (dark) Color(0xFF34383C) else Color(0xFFCAD1D9)
     return OutlinedTextFieldDefaults.colors(
         focusedContainerColor = container,
         unfocusedContainerColor = container,
         disabledContainerColor = container,
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = if (dark) Color.White.copy(alpha = 0.14f) else Color(0xFFD5DBE4),
-        disabledBorderColor = if (dark) Color.White.copy(alpha = 0.08f) else Color(0xFFDDE2EA),
+        focusedBorderColor = MaterialTheme.colorScheme.accentInk,
+        unfocusedBorderColor = edge,
+        disabledBorderColor = edge.copy(alpha = 0.6f),
         errorBorderColor = MaterialTheme.colorScheme.error,
-        cursorColor = MaterialTheme.colorScheme.primary,
+        cursorColor = MaterialTheme.colorScheme.accentInk,
     )
 }
 

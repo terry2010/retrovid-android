@@ -290,7 +290,7 @@ fun HomeScreen(
                         Icon(
                             Icons.Outlined.VideoLibrary,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accentInk,
                             modifier = Modifier.size(30.dp),
                         )
                     }
@@ -942,7 +942,7 @@ private fun JobCard(
                 LinearProgressIndicator(
                     progress = { job.progress.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(5.dp).clip(RoundedCornerShape(2.dp)),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.accentInk,
                     trackColor = MaterialTheme.colorScheme.outlineVariant,
                     drawStopIndicator = {},
                 )
@@ -1241,9 +1241,9 @@ private fun HomeStreamPanel(
                         Spacer(Modifier.width(4.dp))
                         Surface(
                             shape = PillShape,
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.86f),
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.accentInk,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.accentInk.copy(alpha = 0.30f)),
                             modifier =
                                 Modifier
                                     .height(24.dp)

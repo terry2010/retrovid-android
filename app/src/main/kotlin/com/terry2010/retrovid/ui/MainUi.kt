@@ -129,18 +129,12 @@ private fun MainTopBar(
                                         ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
                                         spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
                                     ).clip(RoundedCornerShape(9.dp))
-                                    .background(
-                                        androidx.compose.ui.graphics.Brush.linearGradient(
-                                            listOf(
-                                                androidx.compose.ui.graphics.lerp(
-                                                    MaterialTheme.colorScheme.primary,
-                                                    androidx.compose.ui.graphics.Color.White,
-                                                    0.28f,
-                                                ),
-                                                MaterialTheme.colorScheme.primary,
-                                            ),
-                                        ),
-                                    ).border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.36f), RoundedCornerShape(9.dp)),
+                                    .background(MaterialTheme.colorScheme.primary)
+                                    .border(
+                                        1.dp,
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.28f),
+                                        RoundedCornerShape(9.dp),
+                                    ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -223,14 +217,18 @@ fun MainUi(container: AppContainer) {
                         Icon(
                             Icons.Outlined.Movie,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.accentInk,
                             modifier = Modifier.size(32.dp),
                         )
                     }
                     Spacer(Modifier.height(14.dp))
                     Text("RetroVid", style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(18.dp))
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.5.dp,
+                        color = MaterialTheme.colorScheme.accentInk,
+                    )
                 }
             }
         }
@@ -401,8 +399,8 @@ fun MainUi(container: AppContainer) {
                                                             onClick = { tab = id },
                                                             colors =
                                                                 NavigationRailItemDefaults.colors(
-                                                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                                    selectedIconColor = MaterialTheme.colorScheme.accentInk,
+                                                                    selectedTextColor = MaterialTheme.colorScheme.accentInk,
                                                                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                                                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -478,8 +476,8 @@ fun MainUi(container: AppContainer) {
                                                             onClick = { tab = id },
                                                             colors =
                                                                 NavigationBarItemDefaults.colors(
-                                                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                                    selectedIconColor = MaterialTheme.colorScheme.accentInk,
+                                                                    selectedTextColor = MaterialTheme.colorScheme.accentInk,
                                                                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                                                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,

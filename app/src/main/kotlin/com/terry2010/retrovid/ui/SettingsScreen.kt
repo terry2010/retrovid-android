@@ -154,7 +154,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_general"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             DropdownSelect(
                 label = tr("settings_language"),
                 selectedKey = settings.language,
@@ -167,7 +167,7 @@ fun SettingsScreen(
                     ),
                 onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(language = v) } } },
             )
-            Hairline(modifier = Modifier.padding(vertical = 10.dp))
+            Hairline(modifier = Modifier.padding(vertical = 4.dp))
             DropdownSelect(
                 label = tr("settings_theme"),
                 selectedKey = settings.theme,
@@ -182,32 +182,37 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_conversion"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             DropdownSelect(
                 label = tr("settings_default_preset"),
                 selectedKey = settings.defaultPreset,
                 options = container.presets.list().map { it.id to (it.meta.name.ifEmpty { it.id }) },
                 onSelect = { v -> container.scope.launch { container.settingsRepo.update { it.copy(defaultPreset = v) } } },
             )
-            Hairline(modifier = Modifier.padding(vertical = 12.dp))
-            Text(tr("settings_output"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Hairline(modifier = Modifier.padding(vertical = 4.dp))
+            Text(
+                tr("settings_output"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
             Text(
                 tr("settings_output_desc"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp),
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = onManagePresets,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(42.dp),
                 shape = ButtonShape,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
             ) { Text(tr("settings_presets")) }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { showClearCacheConfirm = true },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(42.dp),
                 shape = ButtonShape,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
             ) {
@@ -216,7 +221,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_lan"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = portText,
@@ -230,7 +235,7 @@ fun SettingsScreen(
                     keyboardActions = KeyboardActions(onDone = { applyPort() }),
                     modifier = Modifier.weight(1f),
                 )
-                OutlinedButton(onClick = { applyPort() }) { Text(tr("save")) }
+                OutlinedButton(onClick = { applyPort() }, modifier = Modifier.height(42.dp)) { Text(tr("save")) }
             }
             if (portError != null) {
                 Text(
@@ -249,7 +254,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_online"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             Text(tr("settings_proxy_youtube") + ": " + settings.proxyYoutube, style = MaterialTheme.typography.bodySmall)
             Text(tr("settings_proxy_bilibili") + ": " + settings.proxyBilibili, style = MaterialTheme.typography.bodySmall)
             Text(
@@ -264,7 +269,7 @@ fun SettingsScreen(
                 shape = ButtonShape,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.hairline),
             ) { Text(tr("proxy")) }
-            Hairline(modifier = Modifier.padding(top = 12.dp))
+            Hairline(modifier = Modifier.padding(top = 8.dp))
 
             OutlinedTextField(
                 value = ytTerms,
@@ -307,7 +312,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_updates"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             Text(
                 tr("settings_version", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()),
                 style = MaterialTheme.typography.titleMedium.tabular,
@@ -348,7 +353,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_about"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             Text(
                 tr("settings_resolver", "${container.resolver.version().name} ${container.resolver.version().version}"),
                 style = MaterialTheme.typography.bodySmall,
@@ -379,7 +384,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_diagnostics"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onOpenLogs,
@@ -395,7 +400,7 @@ fun SettingsScreen(
         }
 
         SectionTitle(tr("settings_battery"))
-        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
             Text(
                 tr("settings_battery_text"),
                 style = MaterialTheme.typography.bodySmall,

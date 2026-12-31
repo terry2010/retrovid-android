@@ -260,7 +260,7 @@ fun StreamScreen(
                                 shape = ButtonShape,
                                 color =
                                     if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.86f)
+                                        MaterialTheme.colorScheme.primaryContainer
                                     } else {
                                         Color.Transparent
                                     },
@@ -274,7 +274,7 @@ fun StreamScreen(
                                     BorderStroke(
                                         1.dp,
                                         if (selected) {
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+                                            MaterialTheme.colorScheme.accentInk.copy(alpha = 0.32f)
                                         } else {
                                             MaterialTheme.colorScheme.hairline
                                         },

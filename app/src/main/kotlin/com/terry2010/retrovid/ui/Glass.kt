@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -63,25 +64,20 @@ fun backdropSpec(): BackdropSpec {
     val dark = isDarkScheme()
     return if (dark) {
         BackdropSpec(
-            base = Color(0xFF070B15),
+            base = Color(0xFF141516),
             pools =
                 listOf(
-                    BackdropPool(0.08f, 0.08f, 0.95f, Color(0xFF2C4DFF), 0.42f),
-                    BackdropPool(0.98f, 0.26f, 0.85f, Color(0xFF7A3BFF), 0.30f),
-                    BackdropPool(0.06f, 0.82f, 0.85f, Color(0xFF0B7F8C), 0.30f),
-                    BackdropPool(0.94f, 0.95f, 0.75f, Color(0xFF9A4A1F), 0.16f),
+                    BackdropPool(0.12f, 0.0f, 0.90f, Color.White, 0.055f),
+                    BackdropPool(1.0f, 1.0f, 0.75f, Color(0xFFE0903E), 0.07f),
                 ),
         )
     } else {
         BackdropSpec(
-            base = Color(0xFFECEFF6),
+            base = Color(0xFFF1F2F3),
             pools =
                 listOf(
-                    BackdropPool(0.08f, 0.08f, 0.90f, Color(0xFF5B7CFF), 0.32f),
-                    BackdropPool(0.98f, 0.24f, 0.80f, Color(0xFFB18CFF), 0.26f),
-                    BackdropPool(0.04f, 0.78f, 0.80f, Color(0xFF58CFE0), 0.22f),
-                    BackdropPool(0.96f, 0.94f, 0.75f, Color(0xFFFFB68A), 0.24f),
-                    BackdropPool(0.5f, 0.45f, 0.85f, Color.White, 0.28f),
+                    BackdropPool(0.12f, 0.0f, 0.90f, Color.White, 0.68f),
+                    BackdropPool(1.0f, 1.0f, 0.75f, Color(0xFF17191B), 0.035f),
                 ),
         )
     }
@@ -129,7 +125,7 @@ fun AppBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) { drawBackdrop(spec, size) }
 }
 
-/** Frosted card body: clear white, barely tinted from top to bottom (Apple clear material). */
+/** Frosted card body: cool neutral clear material with near-flat vertical falloff. */
 @Composable
 internal fun glassFillBrush(strong: Boolean = false): Brush {
     val dark = isDarkScheme()
@@ -137,9 +133,9 @@ internal fun glassFillBrush(strong: Boolean = false): Brush {
         Brush.verticalGradient(
             colors =
                 if (strong) {
-                    listOf(Color(0xFF1E2738), Color(0xFF131A27))
+                    listOf(Color(0xFF222528), Color(0xFF1D2023))
                 } else {
-                    listOf(Color(0xFF232D3F).copy(alpha = 0.74f), Color(0xFF161D2B).copy(alpha = 0.66f))
+                    listOf(Color(0xFF24272A).copy(alpha = 0.86f), Color(0xFF1B1E21).copy(alpha = 0.80f))
                 },
             startY = 0f,
             endY = 1200f,
@@ -148,9 +144,9 @@ internal fun glassFillBrush(strong: Boolean = false): Brush {
         Brush.verticalGradient(
             colors =
                 if (strong) {
-                    listOf(Color(0xFFFCFDFF), Color(0xFFF7F9FD))
+                    listOf(Color(0xFFFCFCFD), Color(0xFFFAFAFB))
                 } else {
-                    listOf(Color.White.copy(alpha = 0.76f), Color.White.copy(alpha = 0.62f))
+                    listOf(Color(0xFFFCFCFD).copy(alpha = 0.86f), Color(0xFFFAFAFC).copy(alpha = 0.80f))
                 },
             startY = 0f,
             endY = 1200f,
@@ -158,16 +154,16 @@ internal fun glassFillBrush(strong: Boolean = false): Brush {
     }
 }
 
-/** Thin clear-material rim: bright top edge fading to a quiet lower edge. */
+/** Thin clear-material rim: bright top edge fading to the cool hairline. */
 @Composable
 internal fun glassEdgeBrush(): Brush {
     val dark = isDarkScheme()
     return Brush.verticalGradient(
         colors =
             if (dark) {
-                listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.06f))
+                listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.06f))
             } else {
-                listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.42f))
+                listOf(Color.White.copy(alpha = 0.95f), Color(0xFFD9DDE2))
             },
         startY = 0f,
         endY = 1200f,
@@ -209,16 +205,16 @@ fun Modifier.liquidGlass(
     val dark = isDarkScheme()
     val fill =
         if (dark) {
-            Color(0xFF1A2231)
+            Color(0xFF1F2225)
         } else {
-            Color(0xFFFAFBFE)
+            Color(0xFFFBFBFC)
         }
-    val shadowTone = if (dark) Color.Black else Color(0xFF16264A)
+    val shadowTone = if (dark) Color.Black else Color(0xFF14181E)
     val rim =
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = if (dark) 0.30f else 0.95f),
-                Color.White.copy(alpha = if (dark) 0.05f else 0.45f),
+                Color.White.copy(alpha = if (dark) 0.14f else 0.95f),
+                Color.White.copy(alpha = if (dark) 0.06f else 0.55f),
             ),
         )
     return this
@@ -236,7 +232,7 @@ fun Modifier.liquidGlass(
                 Brush.radialGradient(
                     colors =
                         listOf(
-                            Color.White.copy(alpha = if (dark) 0.16f else 0.75f),
+                            Color.White.copy(alpha = if (dark) 0.08f else 0.55f),
                             Color.Transparent,
                         ),
                     center = Offset(size.width * 0.14f, -size.height * 0.35f),
@@ -251,8 +247,8 @@ fun Modifier.liquidGlass(
 fun Modifier.glassField(shape: Shape? = null): Modifier {
     val s = shape ?: MaterialTheme.shapes.small
     val dark = isDarkScheme()
-    val fill = if (dark) Color.White.copy(alpha = 0.07f) else Color(0xFFF0F2F7)
-    val edge = if (dark) Color.White.copy(alpha = 0.14f) else Color(0xFFD5DBE4)
+    val fill = if (dark) Color(0xFF1B1D1F) else Color(0xFFE9ECEF)
+    val edge = if (dark) Color(0xFF34383C) else Color(0xFFCAD1D9)
     return this
         .clip(s)
         .background(fill, s)
@@ -269,11 +265,11 @@ fun Modifier.glassButtonModifier(
     val dark = isDarkScheme()
     val fill =
         if (dark) {
-            Color.White.copy(alpha = 0.10f)
+            Color(0xFF282C2F).copy(alpha = 0.94f)
         } else {
-            Color(0xFFF8FAFE).copy(alpha = 0.94f)
+            Color(0xFFFBFBFC).copy(alpha = 0.96f)
         }
-    val shadowTone = if (dark) Color.Black else Color(0xFF1B2A55)
+    val shadowTone = if (dark) Color.Black else Color(0xFF14181E)
     val base =
         this.shadow(
             elevation = 4.dp,
@@ -291,8 +287,8 @@ fun Modifier.glassButtonModifier(
                 1.dp,
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = if (dark) 0.24f else 0.98f),
-                        if (dark) Color.White.copy(alpha = 0.07f) else Color(0xFFD4DCE8),
+                        Color.White.copy(alpha = if (dark) 0.14f else 0.98f),
+                        if (dark) Color.White.copy(alpha = 0.06f) else Color(0xFFCED4DB),
                     ),
                 ),
                 shape,
@@ -301,27 +297,25 @@ fun Modifier.glassButtonModifier(
     return edged.alpha(if (enabled) 1f else 0.45f)
 }
 
-/** Primary action: solid blue with a faint top light and a soft blue shadow. */
+/** Primary action: flat ember fill with dark ink, a thin edge and a soft warm shadow. */
 @Composable
 fun Modifier.primaryButtonModifier(
     shape: Shape,
     enabled: Boolean,
 ): Modifier {
     val scheme = MaterialTheme.colorScheme
-    val sheen =
-        Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.02f)),
-        )
+    val dark = isDarkScheme()
+    val shadowTone = if (dark) scheme.primary else Color(0xFFAA6216)
+    val edge = if (dark) Color(0x61E0903E) else Color(0x6BAA6216)
     return this.shadow(
         elevation = 6.dp,
         shape = shape,
         clip = false,
-        ambientColor = scheme.primary.copy(alpha = 0.26f),
-        spotColor = scheme.primary.copy(alpha = 0.34f),
+        ambientColor = shadowTone.copy(alpha = 0.26f),
+        spotColor = shadowTone.copy(alpha = 0.30f),
     ).clip(shape)
         .background(scheme.primary, shape)
-        .background(sheen, shape)
-        .border(1.dp, Color.White.copy(alpha = 0.24f), shape)
+        .border(1.dp, edge, shape)
         .alpha(if (enabled) 1f else 0.45f)
 }
 
@@ -341,10 +335,13 @@ fun TonalGlassButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = isDarkScheme()
-    val fill = scheme.primary.copy(alpha = if (dark) 0.24f else 0.11f)
-    val edge = scheme.primary.copy(alpha = if (dark) 0.30f else 0.20f)
+    val fill = if (dark) scheme.primary.copy(alpha = 0.16f) else Color(0xFFF8E9D7)
+    val edge = if (dark) Color(0x61E0903E) else Color(0x6BAA6216)
     val labelStyle = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp)
-    CompositionLocalProvider(LocalTextStyle provides labelStyle) {
+    CompositionLocalProvider(
+        LocalTextStyle provides labelStyle,
+        LocalContentColor provides scheme.onPrimaryContainer,
+    ) {
         Row(
             modifier =
                 modifier
