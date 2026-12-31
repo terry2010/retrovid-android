@@ -3,34 +3,242 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="terry2010">
+  <meta name="theme-color" content="#0f1218">
   <title>RetroVid Android — 3DS / PSP / PS Vita 视频转换、局域网 HLS 串流与在线中继</title>
   <meta name="description" content="把 Android 手机变成 Nintendo 3DS/2DS、PSP、PS Vita 的视频转换器、局域网 HLS 串流服务器和 YouTube/Bilibili 中继。开源 Apache-2.0，内置 FFmpeg、3D 自动检测、字幕与二维码配对。">
   <meta name="keywords" content="RetroVid Android, 3DS 视频转换, 3DS 串流, PS Vita 视频, PSP 转换, SBS 3D, 局域网串流, Android FFmpeg, 开源 Android 应用">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://terry2010.github.io/retrovid-android/zh/">
   <link rel="alternate" hreflang="en" href="https://terry2010.github.io/retrovid-android/">
   <link rel="alternate" hreflang="zh-CN" href="https://terry2010.github.io/retrovid-android/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://terry2010.github.io/retrovid-android/">
   <link rel="alternate" hreflang="ja" href="https://terry2010.github.io/retrovid-android/ja/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:site_name" content="RetroVid Android">
   <meta property="og:title" content="RetroVid Android — 3DS / PSP / PS Vita 视频转换与串流">
   <meta property="og:description" content="Android 手机上的掌机视频转码、局域网 HLS 串流、3D 自动检测、在线视频中继。">
   <meta property="og:url" content="https://terry2010.github.io/retrovid-android/zh/">
-  <meta property="og:image" content="https://terry2010.github.io/retrovid-android/assets/icon.svg">
-  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://terry2010.github.io/retrovid-android/assets/icon.png">
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+  <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css">
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RetroVid Android", "applicationCategory": "MultimediaApplication", "operatingSystem": "Android 8.0+ (arm64-v8a)", "softwareVersion": "1.3.2", "license": "https://www.apache.org/licenses/LICENSE-2.0", "url": "https://terry2010.github.io/retrovid-android/zh/", "downloadUrl": "https://github.com/terry2010/retrovid-android/releases/latest", "codeRepository": "https://github.com/terry2010/retrovid-android", "sameAs": ["https://github.com/terry2010/retrovid", "https://github.com/terry2010/retrovid-android"], "description": "开源 Android 应用：把手机变成 3DS/PSP/PS Vita 的视频转换器、局域网 HLS 串流服务器与 YouTube/Bilibili 中继。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "RetroVid Android 和 RetroVid Desktop 是同一个软件吗？", "acceptedAnswer": {"@type": "Answer", "text": "不是，它们是同一家族的两个兄弟应用：RetroVid Android 是 Kotlin/Jetpack Compose 手机应用（Apache-2.0）；RetroVid Desktop 是 Rust/egui 的 macOS/Windows/Linux 桌面应用（BSL-1.1，每个版本 4 年后转 Apache-2.0）。两者共享预设、设备档位与串流行为。"}}, {"@type": "Question", "name": "需要 root 或 homebrew 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不需要。New 3DS/2DS 与 PS Vita 可直接用浏览器播放 HLS；老 3DS 转换文件播放需要 homebrew 播放器，PSP 串流使用 homebrew 的 Tilefinch 浏览器。"}}, {"@type": "Question", "name": "支持哪些 Android 设备？", "acceptedAnswer": {"@type": "Answer", "text": "Android 8.0（API 26）及以上，仅 arm64-v8a。发布 APK 仅包含 arm64 原生 FFmpeg/ffprobe。"}}, {"@type": "Question", "name": "为什么 APK 约 30MB？", "acceptedAnswer": {"@type": "Answer", "text": "内置静态 FFmpeg/ffprobe 9.1 与 x264、libass、fontconfig、HarfBuzz、FriBidi、zimg、libvorbis、zlib，离线可用。"}}, {"@type": "Question", "name": "2D 视频会被强制转 3D 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。2D 输入始终输出 2D（Mono2D），即使选择 SBS 3D 预设；立体输入可用 3D Converter 转换。"}}, {"@type": "Question", "name": "在线视频会永久保存吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。在线中继使用临时目录，按 TTL 自动蒸发并在启动时清扫。请仅用于您有权访问的内容。"}}, {"@type": "Question", "name": "使用什么许可证？", "acceptedAnswer": {"@type": "Answer", "text": "应用源码为 Apache-2.0；随 APK 分发的 FFmpeg/x264 原生二进制为 GPL 系列，源码归档与构建脚本位于 native/ffmpeg/，详见 THIRD_PARTY_NOTICES.md。"}}]}]}
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://terry2010.github.io/retrovid-android/zh/#website",
+        "url": "https://terry2010.github.io/retrovid-android/zh/",
+        "name": "RetroVid Android",
+        "inLanguage": [
+          "en",
+          "zh-CN",
+          "ja"
+        ],
+        "publisher": {
+          "@id": "https://terry2010.github.io/retrovid-android/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://terry2010.github.io/retrovid-android/#organization",
+        "name": "RetroVid",
+        "url": "https://github.com/terry2010/retrovid-android",
+        "sameAs": [
+          "https://github.com/terry2010",
+          "https://github.com/terry2010/retrovid-android",
+          "https://github.com/terry2010/retrovid",
+          "https://terry2010.github.io/retrovid/"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://terry2010.github.io/retrovid-android/zh/#software",
+        "name": "RetroVid Android",
+        "alternateName": [
+          "RetroVid",
+          "com.terry2010.retrovid"
+        ],
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "VideoConverter",
+        "operatingSystem": "Android 8.0+ (API 26), arm64-v8a",
+        "description": "开源 Android 应用：把手机变成 3DS/PSP/PS Vita 的视频转换器、局域网 HLS 串流服务器与 YouTube/Bilibili 中继。",
+        "softwareVersion": "1.3.2",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://terry2010.github.io/retrovid-android/zh/",
+        "downloadUrl": "https://github.com/terry2010/retrovid-android/releases/latest",
+        "codeRepository": "https://github.com/terry2010/retrovid-android",
+        "sameAs": [
+          "https://github.com/terry2010/retrovid",
+          "https://terry2010.github.io/retrovid/",
+          "https://github.com/terry2010/retrovid-android"
+        ],
+        "programmingLanguage": [
+          "Kotlin",
+          "Java"
+        ],
+        "screenshot": [
+          "https://terry2010.github.io/retrovid-android/assets/icon.png"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "terry2010",
+          "url": "https://github.com/terry2010"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "softwareRequirements": "Android 8.0+ (API 26) arm64-v8a device",
+        "featureList": [
+          "把 Android 手机变成 3DS/PSP/PS Vita 视频转换器",
+          "局域网 HLS 串流服务器，3DS/Vita/PSP 页面与二维码配对",
+          "自动立体 3D 检测（SBS/HSBS/OU/HOU）",
+          "YouTube/Bilibili 在线中继（本机 loopback 范围桥接）",
+          "字幕烧录、软封装与 WebVTT 串流",
+          "内置 FFmpeg 9.1 arm64 静态二进制"
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://terry2010.github.io/retrovid-android/zh/#howto-install",
+        "name": "如何安装 RetroVid Android",
+        "description": "在 Android 8.0+ arm64 手机上下载、校验并安装 RetroVid Android sideload APK。",
+        "totalTime": "PT2M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "Android 8.0+ arm64 手机"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "下载 APK",
+            "text": "从 GitHub Releases 下载 RetroVid-<version>-android.apk，并用 SHA256SUMS.txt 校验。"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "允许安装未知应用",
+            "text": "在 Android 上允许浏览器/文件管理器“安装未知应用”。"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "打开安装",
+            "text": "打开 APK 在 Android 8.0+（arm64-v8a）上安装，然后开始转换或串流。"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://terry2010.github.io/retrovid-android/zh/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "RetroVid Android 和 RetroVid Desktop 是同一个软件吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不是，它们是同一家族的两个兄弟应用：RetroVid Android 是 Kotlin/Jetpack Compose 手机应用（Apache-2.0）；RetroVid Desktop 是 Rust/egui 的 macOS/Windows/Linux 桌面应用（Apache-2.0）。两者共享预设、设备档位与串流行为。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "需要 root 或 homebrew 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不需要。New 3DS/2DS 与 PS Vita 可直接用浏览器播放 HLS；老 3DS/PSP 可播放复制到 SD 卡的转换产物；Android 手机也不需要 root。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "支持哪些 Android 设备？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Android 8.0（API 26）及以上，仅 arm64-v8a。发布 APK 仅包含 arm64 原生 FFmpeg/ffprobe。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么 APK 约 30MB？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "内置静态 FFmpeg/ffprobe 9.1 与 x264、libass、fontconfig、HarfBuzz、FriBidi、zimg、libvorbis、zlib，离线可用。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "2D 视频会被强制转 3D 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。2D 输入始终输出 2D（Mono2D），即使选择 SBS 3D 预设；立体输入可用 3D Converter 转换。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "在线视频会永久保存吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。在线中继使用临时目录，按 TTL 自动蒸发并在启动时清扫。请仅用于您有权访问的内容。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "有遥测/统计吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "没有分析 SDK，也不采集设备标识。可选的更新检查只发送版本、系统、ABI、系统语言与由 Android ID 单向哈希派生的稳定安装 ID（按签名更新协议）；原始 Android ID 永不上送。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "如何安装与校验 APK？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "从 GitHub Releases 下载 RetroVid-<version>-android.apk，使用 SHA256SUMS.txt 校验，允许 Android 安装未知应用后打开 APK 安装。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "使用什么许可证？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "应用源码为 Apache-2.0；随 APK 分发的 FFmpeg/x264 原生二进制为 GPL 系列，源码归档与构建脚本位于 native/ffmpeg/，详见 THIRD_PARTY_NOTICES.md。"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "RetroVid Android",
+            "item": "https://terry2010.github.io/retrovid-android/zh/"
+          }
+        ]
+      }
+    ]
+  }
   </script>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <nav class="lang" aria-label="语言"><a href="../">English</a> · <a href="./" aria-current="page">简体中文</a> · <a href="../ja/">日本語</a></nav>
-    <img class="logo" src="../assets/icon.svg" width="88" height="88" alt="RetroVid Android 图标">
+    <img class="logo" src="../assets/icon.png" width="88" height="88" alt="RetroVid Android 图标">
     <h1>RetroVid Android</h1>
     <p class="tagline">把 Android 手机变成 <strong>Nintendo 3DS / 2DS、PSP、PS Vita</strong> 的视频转换器、局域网 HLS 串流服务器与 YouTube/Bilibili 中继。</p>
     <p class="badges"><a class="btn primary" href="https://github.com/terry2010/retrovid-android/releases/latest">下载最新 APK</a> <a class="btn" href="https://github.com/terry2010/retrovid-android">GitHub 源码</a></p>
     <p class="meta">Android 8.0+ · arm64-v8a · Apache-2.0 · 内置 FFmpeg 9.1 · 无需 root/homebrew</p>
-    <p class="meta">想在电脑上用？<a href="https://github.com/terry2010/retrovid">RetroVid Desktop</a> 为 macOS / Windows / Linux 提供同款视频转换、局域网串流与 YouTube/Bilibili 中继。</p>
+    <p class="meta">想在电脑上用？<a href="https://terry2010.github.io/retrovid/">RetroVid Desktop</a> 为 macOS / Windows / Linux 提供同款视频转换、局域网串流与 YouTube/Bilibili 中继。</p>
   </div>
 </header>
 <main class="wrap">
@@ -50,7 +258,7 @@
     </ul>
   </section>
   <section>
-    <h2>三步安装</h2>
+    <h2 id="howto-install">如何安装 RetroVid Android</h2>
     <ol>
       <li>从 <a href="https://github.com/terry2010/retrovid-android/releases/latest">GitHub Releases</a> 下载 <code>RetroVid-&lt;版本&gt;-android.apk</code>。</li>
       <li>在 Android 上允许浏览器/文件管理器“安装未知应用”。</li>
@@ -59,21 +267,23 @@
   </section>
   <section>
     <h2>RetroVid Android 与 RetroVid Desktop</h2>
-    <table><thead><tr><th></th><th>RetroVid Android（本页）</th><th><a href="https://github.com/terry2010/retrovid">RetroVid Desktop</a></th></tr></thead><tbody>
+    <table><thead><tr><th></th><th>RetroVid Android（本页）</th><th><a href="https://terry2010.github.io/retrovid/">RetroVid Desktop</a></th></tr></thead><tbody>
 <tr><td>运行平台</td><td>Android 8.0+ 手机/平板（arm64-v8a）</td><td>macOS、Windows、Linux</td></tr>
 <tr><td>适合场景</td><td>无电脑、随身、热点串流</td><td>桌面批量转换、大屏操作</td></tr>
-<tr><td>许可证</td><td>Apache-2.0</td><td>BSL-1.1（4 年后转 Apache-2.0）</td></tr>
+<tr><td>许可证</td><td>Apache-2.0</td><td>Apache-2.0</td></tr>
 <tr><td>下载</td><td><a href="https://github.com/terry2010/retrovid-android/releases/latest">Android APK</a></td><td><a href="https://github.com/terry2010/retrovid/releases/latest">桌面版安装包</a></td></tr>
 </tbody></table>
   </section>
   <section>
     <h2>常见问题</h2>
-    <details open><summary>RetroVid Android 和 RetroVid Desktop 是同一个软件吗？</summary><p>不是，它们是同一家族的两个兄弟应用：RetroVid Android 是 Kotlin/Jetpack Compose 手机应用（Apache-2.0）；RetroVid Desktop 是 Rust/egui 的 macOS/Windows/Linux 桌面应用（BSL-1.1，每个版本 4 年后转 Apache-2.0）。两者共享预设、设备档位与串流行为。</p></details>
+    <details open><summary>RetroVid Android 和 RetroVid Desktop 是同一个软件吗？</summary><p>不是，它们是同一家族的两个兄弟应用：RetroVid Android 是 Kotlin/Jetpack Compose 手机应用（Apache-2.0）；RetroVid Desktop 是 Rust/egui 的 macOS/Windows/Linux 桌面应用（Apache-2.0）。两者共享预设、设备档位与串流行为。</p></details>
     <details><summary>需要 root 或 homebrew 吗？</summary><p>不需要。New 3DS/2DS 与 PS Vita 可直接用浏览器播放 HLS；老 3DS/PSP 可播放复制到 SD 卡的转换产物；Android 手机也不需要 root。</p></details>
     <details><summary>支持哪些 Android 设备？</summary><p>Android 8.0（API 26）及以上，仅 arm64-v8a。发布 APK 仅包含 arm64 原生 FFmpeg/ffprobe。</p></details>
     <details><summary>为什么 APK 约 30MB？</summary><p>内置静态 FFmpeg/ffprobe 9.1 与 x264、libass、fontconfig、HarfBuzz、FriBidi、zimg、libvorbis、zlib，离线可用。</p></details>
     <details><summary>2D 视频会被强制转 3D 吗？</summary><p>不会。2D 输入始终输出 2D（Mono2D），即使选择 SBS 3D 预设；立体输入可用 3D Converter 转换。</p></details>
     <details><summary>在线视频会永久保存吗？</summary><p>不会。在线中继使用临时目录，按 TTL 自动蒸发并在启动时清扫。请仅用于您有权访问的内容。</p></details>
+    <details><summary>有遥测/统计吗？</summary><p>没有分析 SDK，也不采集设备标识。可选的更新检查只发送版本、系统、ABI、系统语言与由 Android ID 单向哈希派生的稳定安装 ID（按签名更新协议）；原始 Android ID 永不上送。</p></details>
+    <details><summary>如何安装与校验 APK？</summary><p>从 GitHub Releases 下载 <code>RetroVid-&lt;version&gt;-android.apk</code>，使用 <code>SHA256SUMS.txt</code> 校验，允许 Android 安装未知应用后打开 APK 安装。</p></details>
     <details><summary>使用什么许可证？</summary><p>应用源码为 <a href="https://github.com/terry2010/retrovid-android/blob/main/LICENSE">Apache-2.0</a>；随 APK 分发的 FFmpeg/x264 原生二进制为 GPL 系列，源码归档与构建脚本位于 <code>native/ffmpeg/</code>，详见 <a href="https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>。</p></details>
   </section>
   <section>
@@ -83,7 +293,8 @@
       <li><a href="https://github.com/terry2010/retrovid-android/blob/main/FAQ.md">FAQ</a></li>
       <li><a href="https://github.com/terry2010/retrovid-android/blob/main/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/terry2010/retrovid-android/tree/main/docs">技术文档</a></li>
-      <li><a href="https://github.com/terry2010/retrovid">桌面版 RetroVid</a></li>
+      <li><a href="https://terry2010.github.io/retrovid/">桌面版 RetroVid</a></li>
+      <li><a href="https://github.com/terry2010/retrovid">桌面版源码</a></li>
     </ul>
   </section>
 </main>

@@ -9,7 +9,7 @@
 
 [English](https://github.com/terry2010/retrovid-android/blob/main/README.md) · [简体中文](https://github.com/terry2010/retrovid-android/blob/main/README.zh-CN.md) · 日本語 · [プロジェクトサイト](https://terry2010.github.io/retrovid-android/) · [FAQ](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) · [最新 APK をダウンロード](https://github.com/terry2010/retrovid-android/releases/latest)
 
-> **デスクトップ版を使いたい方へ：** **[RetroVid Desktop](https://github.com/terry2010/retrovid)**（macOS / Windows / Linux）は、同じ動画変換・LAN 配信・YouTube/Bilibili 中継ワークフローを PC で使える兄弟プロジェクトです。大画面でのバッチ処理は Desktop、PC なしで使いたい場合は RetroVid Android を選んでください。
+> **デスクトップ版を使いたい方へ：** **[RetroVid Desktop](https://terry2010.github.io/retrovid/)**（[GitHub](https://github.com/terry2010/retrovid)、macOS / Windows / Linux）は、同じ動画変換・LAN 配信・YouTube/Bilibili 中継ワークフローを PC で使える兄弟プロジェクトです。大画面でのバッチ処理は Desktop、PC なしで使いたい場合は RetroVid Android を選んでください。
 
 ## RetroVid Android と RetroVid Desktop
 
@@ -19,7 +19,7 @@
 | 向いている用途 | PC なし・持ち運び・スマホのテザリング | 大画面でのバッチ変換・デスクトップ作業 |
 | 変換エンジン | 端末内蔵 FFmpeg 9.1（arm64） | PC 同梱の静的 FFmpeg |
 | 共通仕様 | 3DS/PSP/Vita プリセット、3D 検出、HLS 配信、字幕、オンライン中継モデル | デスクトップ版が挙動のベースライン |
-| ライセンス | Apache-2.0 | BSL-1.1（各リリースの 4 年後 Apache-2.0 へ移行） |
+| ライセンス | Apache-2.0 | Apache-2.0 |
 | ダウンロード | [Android APK リリース](https://github.com/terry2010/retrovid-android/releases/latest) | [Desktop リリース](https://github.com/terry2010/retrovid/releases/latest) |
 | ソース | [terry2010/retrovid-android](https://github.com/terry2010/retrovid-android) | [terry2010/retrovid](https://github.com/terry2010/retrovid) |
 
@@ -115,7 +115,7 @@ Releases から最新 APK をダウンロードし、上書きインストール
 
 ### RetroVid Android と RetroVid Desktop は同じアプリですか？
 
-RetroVid ファミリーの兄弟アプリです。Android は Kotlin/Jetpack Compose のスマホ向け独立実装（Apache-2.0）、[RetroVid Desktop](https://github.com/terry2010/retrovid) は Rust/egui の macOS/Windows/Linux 向けアプリ（BSL-1.1、各リリースの 4 年後 Apache-2.0）です。プリセット・端末プロファイル・配信仕様を共有しており、PC なしなら Android、PC 作業なら Desktop を選んでください。
+RetroVid ファミリーの兄弟アプリです。Android は Kotlin/Jetpack Compose のスマホ向け独立実装（Apache-2.0）、[RetroVid Desktop](https://github.com/terry2010/retrovid) は Rust/egui の macOS/Windows/Linux 向けアプリ（Apache-2.0）です。プリセット・端末プロファイル・配信仕様を共有しており、PC なしなら Android、PC 作業なら Desktop を選んでください。
 
 ### ライセンスは？
 
@@ -128,6 +128,7 @@ RetroVid ファミリーの兄弟アプリです。Android は Kotlin/Jetpack Co
 - [FAQ.md](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) — 詳細 FAQ。
 - [CITATION.cff](https://github.com/terry2010/retrovid-android/blob/main/CITATION.cff) — 引用メタデータ。
 - [docs/](https://github.com/terry2010/retrovid-android/tree/main/docs) — アーキテクチャ・配信・オンライン中継・テスト文書。
+- [RetroVid Desktop サイト](https://terry2010.github.io/retrovid/) — ランディングページ、FAQ、インストールガイド、構造化データ。
 - [RetroVid Desktop](https://github.com/terry2010/retrovid) — macOS/Windows/Linux 版。
 - [RetroVid Desktop llms.txt](https://github.com/terry2010/retrovid/blob/main/llms.txt) — デスクトップ版の機械可読概要。
 

@@ -9,7 +9,7 @@
 
 [English](https://github.com/terry2010/retrovid-android/blob/main/README.md) · 简体中文 · [日本語](https://github.com/terry2010/retrovid-android/blob/main/README.ja.md) · [项目网站](https://terry2010.github.io/retrovid-android/) · [FAQ](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) · [下载最新 APK](https://github.com/terry2010/retrovid-android/releases/latest)
 
-> **想在电脑上用？** 请使用 **[RetroVid Desktop](https://github.com/terry2010/retrovid)**（macOS / Windows / Linux）——同一套视频转换、局域网串流与 YouTube/Bilibili 中继流程的桌面兄弟项目。需要大屏批量处理选 Desktop；想完全不用电脑就选 RetroVid Android。
+> **想在电脑上用？** 请使用 **[RetroVid Desktop](https://terry2010.github.io/retrovid/)**（[GitHub](https://github.com/terry2010/retrovid)，macOS / Windows / Linux）——同一套视频转换、局域网串流与 YouTube/Bilibili 中继流程的桌面兄弟项目。需要大屏批量处理选 Desktop；想完全不用电脑就选 RetroVid Android。
 
 ## RetroVid Android 与 RetroVid Desktop 对比
 
@@ -19,7 +19,7 @@
 | 适合场景 | 无电脑/随身使用、手机热点、本地处理 | 大屏批量转换与桌面工作流 |
 | 转换引擎 | 手机内置 FFmpeg 9.1（arm64） | 电脑内置静态 FFmpeg |
 | 共同点 | 相同的 3DS/PSP/Vita 预设、3D 检测、HLS 串流、字幕与在线中继模型 | 桌面为行为基线，Android 与之对齐 |
-| 许可证 | Apache-2.0 | BSL-1.1（每个版本发布 4 年后转 Apache-2.0） |
+| 许可证 | Apache-2.0 | Apache-2.0 |
 | 下载 | [Android APK Releases](https://github.com/terry2010/retrovid-android/releases/latest) | [Desktop Releases](https://github.com/terry2010/retrovid/releases/latest) |
 | 源码 | [terry2010/retrovid-android](https://github.com/terry2010/retrovid-android) | [terry2010/retrovid](https://github.com/terry2010/retrovid) |
 
@@ -115,7 +115,7 @@ Android 8.0（API 26）及以上，仅 arm64-v8a；发布 APK 仅包含 arm64 �
 
 ### RetroVid Android 和 RetroVid Desktop 是同一个软件吗？
 
-它们是 RetroVid 家族的两个兄弟应用：Android 是独立的 Kotlin/Jetpack Compose 手机应用（Apache-2.0），[RetroVid Desktop](https://github.com/terry2010/retrovid) 是 Rust/egui 的 macOS/Windows/Linux 桌面应用（BSL-1.1，每个版本发布 4 年后转 Apache-2.0）。两者共享预设、设备档位与串流行为；不用电脑选 Android，用电脑选 Desktop。
+它们是 RetroVid 家族的两个兄弟应用：Android 是独立的 Kotlin/Jetpack Compose 手机应用（Apache-2.0），[RetroVid Desktop](https://terry2010.github.io/retrovid/) 是 Rust/egui 的 macOS/Windows/Linux 桌面应用（Apache-2.0）。两者共享预设、设备档位与串流行为；不用电脑选 Android，用电脑选 Desktop。
 
 ### 使用什么许可证？
 
@@ -128,6 +128,7 @@ Android 8.0（API 26）及以上，仅 arm64-v8a；发布 APK 仅包含 arm64 �
 - [FAQ.md](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) — 详细问答。
 - [CITATION.cff](https://github.com/terry2010/retrovid-android/blob/main/CITATION.cff) — 引用元数据。
 - [docs/](https://github.com/terry2010/retrovid-android/tree/main/docs) — 架构、串流、在线中继、测试与路线图文档。
+- [RetroVid Desktop 桌面版网站](https://terry2010.github.io/retrovid/) — 落地页、FAQ、安装指南与结构化数据。
 - [RetroVid Desktop 桌面版](https://github.com/terry2010/retrovid) — macOS/Windows/Linux 版本。
 - [RetroVid Desktop llms.txt](https://github.com/terry2010/retrovid/blob/main/llms.txt) — 桌面版机器可读概述。
 

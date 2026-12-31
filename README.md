@@ -10,7 +10,7 @@
 
 English · [简体中文](https://github.com/terry2010/retrovid-android/blob/main/README.zh-CN.md) · [日本語](https://github.com/terry2010/retrovid-android/blob/main/README.ja.md) · [Website](https://terry2010.github.io/retrovid-android/) · [FAQ](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) · [Download latest APK](https://github.com/terry2010/retrovid-android/releases/latest)
 
-> **Prefer a desktop app?** Use **[RetroVid Desktop](https://github.com/terry2010/retrovid)** for macOS, Windows and Linux — the sibling project with the same conversion, LAN streaming and YouTube/Bilibili relay workflow on a PC. Choose Desktop for a large-screen batch workflow; choose RetroVid Android when you want no PC at all.
+> **Prefer a desktop app?** Use **[RetroVid Desktop](https://terry2010.github.io/retrovid/)** ([GitHub](https://github.com/terry2010/retrovid)) for macOS, Windows and Linux — the sibling project with the same conversion, LAN streaming and YouTube/Bilibili relay workflow on a PC. Choose Desktop for a large-screen batch workflow; choose RetroVid Android when you want no PC at all.
 
 ## RetroVid Android vs RetroVid Desktop
 
@@ -20,7 +20,7 @@ English · [简体中文](https://github.com/terry2010/retrovid-android/blob/mai
 | Best for | Portable/no-PC use, phone hotspot, on-device conversion | Large-screen batch conversion and desktop workflow |
 | Conversion engine | Bundled FFmpeg 9.1 on-device (arm64) | Bundled static FFmpeg on PC |
 | Shared behavior | Same 3DS/PSP/Vita presets, 3D detection, HLS streaming, subtitle and online-relay model | Same feature set, behavior baseline for Android |
-| License | Apache-2.0 | BSL-1.1 (converts to Apache-2.0 four years after each release) |
+| License | Apache-2.0 | Apache-2.0 |
 | Download | [Android APK releases](https://github.com/terry2010/retrovid-android/releases/latest) | [Desktop releases](https://github.com/terry2010/retrovid/releases/latest) |
 | Source | [terry2010/retrovid-android](https://github.com/terry2010/retrovid-android) | [terry2010/retrovid](https://github.com/terry2010/retrovid) |
 
@@ -144,7 +144,7 @@ Download the latest APK from Releases and install it over the old version (same 
 
 ### Is RetroVid Android the same as RetroVid Desktop?
 
-They are sibling apps in the same RetroVid family: Android is a separate Kotlin/Jetpack Compose implementation for phones (Apache-2.0), while [RetroVid Desktop](https://github.com/terry2010/retrovid) is the Rust/egui macOS/Windows/Linux app (BSL-1.1, becoming Apache-2.0 four years after each release). They share presets, device profiles and streaming behavior; choose Android for a no-PC workflow and Desktop for a PC workflow.
+They are sibling apps in the same RetroVid family: Android is a separate Kotlin/Jetpack Compose implementation for phones (Apache-2.0), while [RetroVid Desktop](https://github.com/terry2010/retrovid) is the Rust/egui macOS/Windows/Linux app (Apache-2.0). They share presets, device profiles and streaming behavior; choose Android for a no-PC workflow and Desktop for a PC workflow.
 
 ### What license applies?
 
@@ -157,6 +157,7 @@ The RetroVid Android source code is **Apache-2.0** ([LICENSE](https://github.com
 - [FAQ.md](https://github.com/terry2010/retrovid-android/blob/main/FAQ.md) — detailed question/answer reference.
 - [CITATION.cff](https://github.com/terry2010/retrovid-android/blob/main/CITATION.cff) — citation metadata.
 - [docs/](https://github.com/terry2010/retrovid-android/tree/main/docs) — architecture, streaming, online relay, testing and roadmap documents.
+- [RetroVid Desktop website](https://terry2010.github.io/retrovid/) — landing page, FAQ, install guide and structured data.
 - [RetroVid Desktop companion project](https://github.com/terry2010/retrovid) — macOS/Windows/Linux version.
 - [RetroVid Desktop llms.txt](https://github.com/terry2010/retrovid/blob/main/llms.txt) — machine-readable desktop overview.
 

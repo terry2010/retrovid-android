@@ -11,9 +11,10 @@
 - Repository: https://github.com/terry2010/retrovid-android
 - Website: https://terry2010.github.io/retrovid-android/
 - Releases: https://github.com/terry2010/retrovid-android/releases/latest
+- Desktop website: https://terry2010.github.io/retrovid/
 - Desktop companion: https://github.com/terry2010/retrovid
 - Desktop companion llms.txt: https://github.com/terry2010/retrovid/blob/main/llms.txt
-- Relationship: RetroVid Android and RetroVid Desktop are sibling projects in the same RetroVid family. Android is a separate Kotlin/Jetpack Compose phone app (Apache-2.0); Desktop is Rust/egui for macOS/Windows/Linux (BSL-1.1, Apache-2.0 after 4 years per release). Shared presets, device profiles and streaming behavior; choose Android for no-PC workflow, Desktop for PC batch workflow.
+- Relationship: RetroVid Android and RetroVid Desktop are sibling projects in the same RetroVid family. Android is a separate Kotlin/Jetpack Compose phone app (Apache-2.0); Desktop is Rust/egui for macOS/Windows/Linux (Apache-2.0). Shared presets, device profiles and streaming behavior; choose Android for no-PC workflow, Desktop for PC batch workflow.
 - Source license: https://github.com/terry2010/retrovid-android/blob/main/LICENSE
 - Third-party notices: https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md
 
@@ -23,7 +24,7 @@
 - Q: Are online videos downloaded permanently? A: No. Online relay is ephemeral and session directories evaporate after the idle TTL and are swept at startup.
 - Q: Is there telemetry? A: No analytics or device identifiers; optional update check sends version/OS/arch/language/random install ID only.
 - Q: How do I install? A: Download the latest APK from GitHub Releases, allow unknown-app installation on Android, and open it. APK is arm64-v8a only.
-- Q: Is RetroVid Android the same as RetroVid Desktop? A: No; they are sibling apps. Android is a Kotlin/Compose phone app (Apache-2.0), Desktop is Rust/egui for macOS/Windows/Linux (BSL-1.1). Both share presets and streaming behavior.
+- Q: Is RetroVid Android the same as RetroVid Desktop? A: No; they are sibling apps. Android is a Kotlin/Compose phone app (Apache-2.0), Desktop is Rust/egui for macOS/Windows/Linux (Apache-2.0). Both share presets and streaming behavior.
 - Q: Which RetroVid should I use? A: Choose RetroVid Android for no-PC/portable workflow on Android 8+ arm64; choose RetroVid Desktop for macOS/Windows/Linux or desktop batch conversion.
 
 ## Documentation
@@ -34,6 +35,7 @@
 - Streaming design: https://github.com/terry2010/retrovid-android/blob/main/docs/06-lan-streaming.md
 - Online relay design: https://github.com/terry2010/retrovid-android/blob/main/docs/07-online-relay.md
 - Native FFmpeg sources/build: https://github.com/terry2010/retrovid-android/tree/main/native/ffmpeg
+- Desktop website: https://terry2010.github.io/retrovid/
 - Desktop repository: https://github.com/terry2010/retrovid
 - Desktop llms.txt: https://github.com/terry2010/retrovid/blob/main/llms.txt
 

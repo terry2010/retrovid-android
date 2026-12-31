@@ -3,34 +3,242 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="terry2010">
+  <meta name="theme-color" content="#0f1218">
   <title>RetroVid Android — 3DS / PSP / PS Vita 動画変換・LAN HLS 配信・オンライン中継</title>
   <meta name="description" content="Android スマートフォンを Nintendo 3DS/2DS・PSP・PS Vita 向けの動画変換ツール、LAN HLS ストリーミングサーバー、YouTube/Bilibili 中継に。Apache-2.0 オープンソース、FFmpeg 同梱、3D 自動検出、字幕、QR ペアリング対応。">
   <meta name="keywords" content="RetroVid Android, 3DS 動画変換, 3DS ストリーミング, PS Vita 動画, PSP 変換, SBS 3D, LAN 配信, Android FFmpeg, オープンソース Android アプリ">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://terry2010.github.io/retrovid-android/ja/">
   <link rel="alternate" hreflang="en" href="https://terry2010.github.io/retrovid-android/">
   <link rel="alternate" hreflang="zh-CN" href="https://terry2010.github.io/retrovid-android/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://terry2010.github.io/retrovid-android/">
   <link rel="alternate" hreflang="ja" href="https://terry2010.github.io/retrovid-android/ja/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="RetroVid Android">
   <meta property="og:title" content="RetroVid Android — 3DS / PSP / PS Vita 動画変換・配信">
   <meta property="og:description" content="Android スマホでレトロ携帯機向けに動画変換・HLS 配信・3D 自動検出・オンライン中継。">
   <meta property="og:url" content="https://terry2010.github.io/retrovid-android/ja/">
-  <meta property="og:image" content="https://terry2010.github.io/retrovid-android/assets/icon.svg">
-  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://terry2010.github.io/retrovid-android/assets/icon.png">
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+  <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css">
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RetroVid Android", "applicationCategory": "MultimediaApplication", "operatingSystem": "Android 8.0+ (arm64-v8a)", "softwareVersion": "1.3.2", "license": "https://www.apache.org/licenses/LICENSE-2.0", "url": "https://terry2010.github.io/retrovid-android/ja/", "downloadUrl": "https://github.com/terry2010/retrovid-android/releases/latest", "codeRepository": "https://github.com/terry2010/retrovid-android", "sameAs": ["https://github.com/terry2010/retrovid", "https://github.com/terry2010/retrovid-android"], "description": "Android スマートフォンを 3DS/PSP/PS Vita 向けの動画変換ツール・LAN HLS 配信サーバー・YouTube/Bilibili 中継にするオープンソースアプリ。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "RetroVid Android と RetroVid Desktop は同じアプリですか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。同じ RetroVid ファミリーの兄弟アプリです。RetroVid Android は Kotlin/Jetpack Compose のスマホ向けアプリ（Apache-2.0）、RetroVid Desktop は Rust/egui の macOS/Windows/Linux 向けアプリ（BSL-1.1、各リリースの 4 年後 Apache-2.0）です。プリセット・端末プロファイル・配信仕様を共有します。"}}, {"@type": "Question", "name": "root や homebrew は必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "不要です。New 3DS/2DS と PS Vita はブラウザで HLS を直接再生できます。旧 3DS の変換ファイル再生には homebrew プレイヤー、PSP 配信には homebrew の Tilefinch ブラウザーが必要です。"}}, {"@type": "Question", "name": "対応 Android 端末は？", "acceptedAnswer": {"@type": "Answer", "text": "Android 8.0（API 26）以上、arm64-v8a 専用です。リリース APK には arm64 向け FFmpeg/ffprobe のみ同梱されます。"}}, {"@type": "Question", "name": "APK が約 30MB あるのはなぜ？", "acceptedAnswer": {"@type": "Answer", "text": "FFmpeg/ffprobe 9.1 と x264、libass、fontconfig、HarfBuzz、FriBidi、zimg、libvorbis、zlib を静的同梱し、オフラインで変換・配信できるようにしているためです。"}}, {"@type": "Question", "name": "2D 動画が 3D に強制変換されますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。2D 入力は SBS 3D プリセットを選んでも常に 2D（Mono2D）で出力されます。立体入力のみ 3D Format Converter で変換できます。"}}, {"@type": "Question", "name": "オンライン動画は保存されますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。オンライン中継は一時ディレクトリを使い、TTL 経過で自動消去され起動時にも掃除されます。適法にアクセスできるコンテンツにのみ使用してください。"}}, {"@type": "Question", "name": "ライセンスは？", "acceptedAnswer": {"@type": "Answer", "text": "アプリ本体のソースは Apache-2.0。同梱の FFmpeg/x264 ネイティブバイナリは GPL 系で、対応ソースとビルドスクリプトは native/ffmpeg/ にあります。"}}]}]}
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://terry2010.github.io/retrovid-android/ja/#website",
+        "url": "https://terry2010.github.io/retrovid-android/ja/",
+        "name": "RetroVid Android",
+        "inLanguage": [
+          "en",
+          "zh-CN",
+          "ja"
+        ],
+        "publisher": {
+          "@id": "https://terry2010.github.io/retrovid-android/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://terry2010.github.io/retrovid-android/#organization",
+        "name": "RetroVid",
+        "url": "https://github.com/terry2010/retrovid-android",
+        "sameAs": [
+          "https://github.com/terry2010",
+          "https://github.com/terry2010/retrovid-android",
+          "https://github.com/terry2010/retrovid",
+          "https://terry2010.github.io/retrovid/"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://terry2010.github.io/retrovid-android/ja/#software",
+        "name": "RetroVid Android",
+        "alternateName": [
+          "RetroVid",
+          "com.terry2010.retrovid"
+        ],
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "VideoConverter",
+        "operatingSystem": "Android 8.0+ (API 26), arm64-v8a",
+        "description": "Android スマートフォンを 3DS/PSP/PS Vita 向けの動画変換ツール・LAN HLS 配信サーバー・YouTube/Bilibili 中継にするオープンソースアプリ。",
+        "softwareVersion": "1.3.2",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://terry2010.github.io/retrovid-android/ja/",
+        "downloadUrl": "https://github.com/terry2010/retrovid-android/releases/latest",
+        "codeRepository": "https://github.com/terry2010/retrovid-android",
+        "sameAs": [
+          "https://github.com/terry2010/retrovid",
+          "https://terry2010.github.io/retrovid/",
+          "https://github.com/terry2010/retrovid-android"
+        ],
+        "programmingLanguage": [
+          "Kotlin",
+          "Java"
+        ],
+        "screenshot": [
+          "https://terry2010.github.io/retrovid-android/assets/icon.png"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "terry2010",
+          "url": "https://github.com/terry2010"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "softwareRequirements": "Android 8.0+ (API 26) arm64-v8a device",
+        "featureList": [
+          "3DS/PSP/PS Vita 向けローカル動画変換キュー",
+          "3DS/Vita/PSP ページと QR ペアリングを備えた LAN HLS 配信サーバー",
+          "立体 3D 自動検出（SBS/HSBS/OU/HOU）",
+          "ループバック範囲ブリッジによる YouTube/Bilibili オンライン中継",
+          "字幕焼き込み・ソフト多重化・WebVTT 配信",
+          "FFmpeg 9.1 arm64 静的バイナリ同梱"
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://terry2010.github.io/retrovid-android/ja/#howto-install",
+        "name": "RetroVid Android のインストール方法",
+        "description": "Android 8.0+ arm64 スマートフォンに RetroVid Android のサイドロード APK をダウンロード・検証・インストールします。",
+        "totalTime": "PT2M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "Android 8.0+ arm64 スマートフォン"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "APK をダウンロード",
+            "text": "GitHub Releases から RetroVid-<version>-android.apk をダウンロードし、SHA256SUMS.txt で検証します。"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "不明なアプリのインストールを許可",
+            "text": "Android でブラウザ/ファイルマネージャーに「不明なアプリのインストール」を許可します。"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "開いてインストール",
+            "text": "APK を開いて Android 8.0+（arm64-v8a）にインストールし、変換や配信を開始します。"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://terry2010.github.io/retrovid-android/ja/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "RetroVid Android と RetroVid Desktop は同じアプリですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "いいえ。同じ RetroVid ファミリーの兄弟アプリです。RetroVid Android は Kotlin/Jetpack Compose のスマホ向けアプリ（Apache-2.0）、RetroVid Desktop は Rust/egui の macOS/Windows/Linux 向けアプリ（Apache-2.0）です。プリセット・端末プロファイル・配信仕様を共有します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "root や homebrew は必要ですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不要です。New 3DS/2DS と PS Vita はブラウザで HLS を直接再生でき、Old 3DS/PSP は SD カードにコピーした変換ファイルを再生できます。Android 側も root 不要です。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "対応 Android 端末は？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Android 8.0（API 26）以上、arm64-v8a 専用です。リリース APK には arm64 向け FFmpeg/ffprobe のみ同梱されます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "APK が約 30MB あるのはなぜ？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "FFmpeg/ffprobe 9.1 と x264、libass、fontconfig、HarfBuzz、FriBidi、zimg、libvorbis、zlib を静的同梱し、オフラインで変換・配信できるようにしているためです。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "2D 動画が 3D に強制変換されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "いいえ。2D 入力は SBS 3D プリセットを選んでも常に 2D（Mono2D）で出力されます。立体入力のみ 3D Format Converter で変換できます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "オンライン動画は保存されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "いいえ。オンライン中継は一時ディレクトリを使い、TTL 経過で自動消去され起動時にも掃除されます。適法にアクセスできるコンテンツにのみ使用してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "テレメトリーはありますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "分析 SDK や端末識別子の収集はありません。任意のアップデート確認は、署名付き更新プロトコルでアプリバージョン・OS・ABI・システム言語・Android ID の一方向ハッシュから作られた安定インストール ID のみを送信し、生の Android ID は送信しません。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "APK のインストールと検証方法は？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GitHub Releases から RetroVid-<version>-android.apk をダウンロードし、SHA256SUMS.txt で検証、Android で不明なアプリのインストールを許可して APK を開いてインストールします。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ライセンスは？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "アプリ本体のソースは Apache-2.0。同梱の FFmpeg/x264 ネイティブバイナリは GPL 系で、対応ソースとビルドスクリプトは native/ffmpeg/ にあります（THIRD_PARTY_NOTICES.md）。"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "RetroVid Android",
+            "item": "https://terry2010.github.io/retrovid-android/ja/"
+          }
+        ]
+      }
+    ]
+  }
   </script>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <nav class="lang" aria-label="言語"><a href="../">English</a> · <a href="../zh/">简体中文</a> · <a href="./" aria-current="page">日本語</a></nav>
-    <img class="logo" src="../assets/icon.svg" width="88" height="88" alt="RetroVid Android アイコン">
+    <img class="logo" src="../assets/icon.png" width="88" height="88" alt="RetroVid Android アイコン">
     <h1>RetroVid Android</h1>
     <p class="tagline">Android スマートフォンを <strong>Nintendo 3DS / 2DS・PSP・PS Vita</strong> 向けの動画変換ツール、LAN HLS 配信サーバー、YouTube/Bilibili 中継に変えるアプリ。</p>
     <p class="badges"><a class="btn primary" href="https://github.com/terry2010/retrovid-android/releases/latest">最新 APK をダウンロード</a> <a class="btn" href="https://github.com/terry2010/retrovid-android">GitHub ソース</a></p>
     <p class="meta">Android 8.0+ · arm64-v8a · Apache-2.0 · FFmpeg 9.1 同梱 · root/homebrew 不要</p>
-    <p class="meta">デスクトップ版をお探しですか？ <a href="https://github.com/terry2010/retrovid">RetroVid Desktop</a> は同じ動画変換・LAN 配信・YouTube/Bilibili 中継を macOS / Windows / Linux で提供します。</p>
+    <p class="meta">デスクトップ版をお探しですか？ <a href="https://terry2010.github.io/retrovid/">RetroVid Desktop</a> は同じ動画変換・LAN 配信・YouTube/Bilibili 中継を macOS / Windows / Linux で提供します。</p>
   </div>
 </header>
 <main class="wrap">
@@ -50,7 +258,7 @@
     </ul>
   </section>
   <section>
-    <h2>3 ステップでインストール</h2>
+    <h2 id="howto-install">RetroVid Android のインストール方法</h2>
     <ol>
       <li><a href="https://github.com/terry2010/retrovid-android/releases/latest">GitHub Releases</a> から <code>RetroVid-&lt;version&gt;-android.apk</code> をダウンロード。</li>
       <li>Android でブラウザ/ファイルマネージャーに「不明なアプリのインストール」を許可。</li>
@@ -59,21 +267,23 @@
   </section>
   <section>
     <h2>RetroVid Android と RetroVid Desktop</h2>
-    <table><thead><tr><th></th><th>RetroVid Android（本ページ）</th><th><a href="https://github.com/terry2010/retrovid">RetroVid Desktop</a></th></tr></thead><tbody>
+    <table><thead><tr><th></th><th>RetroVid Android（本ページ）</th><th><a href="https://terry2010.github.io/retrovid/">RetroVid Desktop</a></th></tr></thead><tbody>
 <tr><td>動作環境</td><td>Android 8.0+ スマホ/タブレット（arm64-v8a）</td><td>macOS・Windows・Linux</td></tr>
 <tr><td>向いている用途</td><td>PC なし・持ち運び・テザリング</td><td>デスクトップでのバッチ変換・大画面</td></tr>
-<tr><td>ライセンス</td><td>Apache-2.0</td><td>BSL-1.1（4 年後 Apache-2.0）</td></tr>
+<tr><td>ライセンス</td><td>Apache-2.0</td><td>Apache-2.0</td></tr>
 <tr><td>ダウンロード</td><td><a href="https://github.com/terry2010/retrovid-android/releases/latest">Android APK</a></td><td><a href="https://github.com/terry2010/retrovid/releases/latest">デスクトップ版</a></td></tr>
 </tbody></table>
   </section>
   <section>
     <h2>よくある質問</h2>
-    <details open><summary>RetroVid Android と RetroVid Desktop は同じアプリですか？</summary><p>いいえ。同じ RetroVid ファミリーの兄弟アプリです。RetroVid Android は Kotlin/Jetpack Compose のスマホ向けアプリ（Apache-2.0）、RetroVid Desktop は Rust/egui の macOS/Windows/Linux 向けアプリ（BSL-1.1、各リリースの 4 年後 Apache-2.0）です。プリセット・端末プロファイル・配信仕様を共有します。</p></details>
+    <details open><summary>RetroVid Android と RetroVid Desktop は同じアプリですか？</summary><p>いいえ。同じ RetroVid ファミリーの兄弟アプリです。RetroVid Android は Kotlin/Jetpack Compose のスマホ向けアプリ（Apache-2.0）、RetroVid Desktop は Rust/egui の macOS/Windows/Linux 向けアプリ（Apache-2.0）です。プリセット・端末プロファイル・配信仕様を共有します。</p></details>
     <details><summary>root や homebrew は必要ですか？</summary><p>不要です。New 3DS/2DS と PS Vita はブラウザで HLS を直接再生でき、Old 3DS/PSP は SD カードにコピーした変換ファイルを再生できます。Android 側も root 不要です。</p></details>
     <details><summary>対応 Android 端末は？</summary><p>Android 8.0（API 26）以上、arm64-v8a 専用です。リリース APK には arm64 向け FFmpeg/ffprobe のみ同梱されます。</p></details>
     <details><summary>APK が約 30MB あるのはなぜ？</summary><p>FFmpeg/ffprobe 9.1 と x264、libass、fontconfig、HarfBuzz、FriBidi、zimg、libvorbis、zlib を静的同梱し、オフラインで変換・配信できるようにしているためです。</p></details>
     <details><summary>2D 動画が 3D に強制変換されますか？</summary><p>いいえ。2D 入力は SBS 3D プリセットを選んでも常に 2D（Mono2D）で出力されます。立体入力のみ 3D Format Converter で変換できます。</p></details>
     <details><summary>オンライン動画は保存されますか？</summary><p>いいえ。オンライン中継は一時ディレクトリを使い、TTL 経過で自動消去され起動時にも掃除されます。適法にアクセスできるコンテンツにのみ使用してください。</p></details>
+    <details><summary>テレメトリーはありますか？</summary><p>分析 SDK や端末識別子の収集はありません。任意のアップデート確認は、署名付き更新プロトコルでアプリバージョン・OS・ABI・システム言語・Android ID の一方向ハッシュから作られた安定インストール ID のみを送信し、生の Android ID は送信しません。</p></details>
+    <details><summary>APK のインストールと検証方法は？</summary><p>GitHub Releases から <code>RetroVid-&lt;version&gt;-android.apk</code> をダウンロードし、<code>SHA256SUMS.txt</code> で検証、Android で不明なアプリのインストールを許可して APK を開いてインストールします。</p></details>
     <details><summary>ライセンスは？</summary><p>アプリ本体のソースは <a href="https://github.com/terry2010/retrovid-android/blob/main/LICENSE">Apache-2.0</a>。同梱の FFmpeg/x264 ネイティブバイナリは GPL 系で、対応ソースとビルドスクリプトは <code>native/ffmpeg/</code> にあります（<a href="https://github.com/terry2010/retrovid-android/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>）。</p></details>
   </section>
   <section>
@@ -83,7 +293,8 @@
       <li><a href="https://github.com/terry2010/retrovid-android/blob/main/FAQ.md">FAQ</a></li>
       <li><a href="https://github.com/terry2010/retrovid-android/blob/main/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/terry2010/retrovid-android/tree/main/docs">技術ドキュメント</a></li>
-      <li><a href="https://github.com/terry2010/retrovid">デスクトップ版 RetroVid</a></li>
+      <li><a href="https://terry2010.github.io/retrovid/">デスクトップ版 RetroVid</a></li>
+      <li><a href="https://github.com/terry2010/retrovid">デスクトップ版ソース</a></li>
     </ul>
   </section>
 </main>
