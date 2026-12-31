@@ -225,6 +225,7 @@ fun SettingsScreen(
                     singleLine = true,
                     isError = portError != null,
                     shape = MaterialTheme.shapes.small,
+                    colors = glassTextFieldColors(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { applyPort() }),
                     modifier = Modifier.weight(1f),
@@ -270,6 +271,7 @@ fun SettingsScreen(
                 onValueChange = { ytTerms = it },
                 label = { Text(tr("settings_quick_terms_youtube")) },
                 shape = MaterialTheme.shapes.small,
+                colors = glassTextFieldColors(),
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 minLines = 2,
             )
@@ -288,6 +290,7 @@ fun SettingsScreen(
                 onValueChange = { blTerms = it },
                 label = { Text(tr("settings_quick_terms_bilibili")) },
                 shape = MaterialTheme.shapes.small,
+                colors = glassTextFieldColors(),
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 minLines = 2,
             )

@@ -769,6 +769,7 @@ fun JobDetailScreen(
                         onValueChange = { newStyleName = it },
                         label = { Text(tr("sub_style_name")) },
                         singleLine = true,
+                        colors = glassTextFieldColors(),
                     )
                     ColorField(tr("sub_primary_color"), newStylePrimary) { newStylePrimary = it }
                     ColorField(tr("sub_outline_color"), newStyleOutline) { newStyleOutline = it }

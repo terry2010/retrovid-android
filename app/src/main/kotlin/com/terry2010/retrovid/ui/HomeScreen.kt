@@ -80,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -93,6 +94,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -156,6 +159,9 @@ fun HomeScreen(
     val revealedJobIdState = remember { mutableStateOf<Long?>(null) }
     val revealedJobId = revealedJobIdState.value
     val jobListState = rememberLazyListState()
+    val backdrop = backdropSpec()
+    val backdropRoot = LocalBackdropRoot.current
+    var streamHeaderTopPx by remember { mutableStateOf(0f) }
 
     // Starting the stream prepends the sticky QR panel below the top bar and
     // action row; scroll to the top so the panel is visible immediately instead
@@ -349,7 +355,8 @@ fun HomeScreen(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.background)
+                                    .onGloballyPositioned { streamHeaderTopPx = it.positionInRoot().y }
+                                    .drawBehind { drawBackdropSlice(backdrop, backdropRoot, streamHeaderTopPx) }
                                     .padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
                         ) {
                             HomeStreamPanel(container, lang, Modifier.fillMaxWidth())
@@ -396,6 +403,7 @@ fun HomeScreen(
                         placeholder = { Text(tr("url_hint"), maxLines = 1) },
                         singleLine = true,
                         shape = MaterialTheme.shapes.small,
+                        colors = glassTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { submitUrl() }),
@@ -1023,10 +1031,10 @@ private fun JobCard(
                                 }
                             },
                             shape = ButtonShape,
-                            contentPadding = PaddingValues(start = 10.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp),
                         ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(2.dp))
+                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(3.dp))
                             Text(tr("start"), maxLines = 1)
                         }
                     }
@@ -1473,6 +1481,7 @@ fun ProxyDialog(
                         onValueChange = { ytUrl = it },
                         placeholder = { Text("http://127.0.0.1:7890") },
                         singleLine = true,
+                        colors = glassTextFieldColors(),
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     )
@@ -1491,6 +1500,7 @@ fun ProxyDialog(
                         onValueChange = { blUrl = it },
                         placeholder = { Text("http://127.0.0.1:7890") },
                         singleLine = true,
+                        colors = glassTextFieldColors(),
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     )

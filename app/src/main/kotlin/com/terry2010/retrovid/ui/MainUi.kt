@@ -9,6 +9,16 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -46,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -58,6 +69,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -334,115 +348,113 @@ fun MainUi(container: AppContainer) {
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            AppBackdrop(modifier = Modifier.matchParentSize())
-            Scaffold(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onBackground,
-            ) { padding ->
-                Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-                    val detail = detailJobId
-                    val test = testJobId
-                    when {
-                        test != null -> {
-                            TestConversionScreen(container, lang, test, onBack = { testJobId = null })
-                        }
-                        detail != null -> {
-                            JobDetailScreen(
-                                container,
-                                lang,
-                                detail,
-                                onBack = { detailJobId = null },
-                                onOpenTest = { testJobId = it },
-                                onPickSubtitle = { jobId ->
-                                    subtitleForJob = jobId
-                                    subtitlePicker.launch(arrayOf("*/*"))
-                                },
-                                onManagePresets = { presetsOpen = true },
-                            )
-                        }
-                        presetsOpen -> {
-                            PresetManagerScreen(
-                                container,
-                                lang,
-                                onBack = { presetsOpen = false },
-                                onPickPresetFile = { presetPicker.launch(arrayOf("*/*")) },
-                            )
-                        }
-                        logsOpen -> {
-                            LogsScreen(container, lang, onBack = { logsOpen = false })
-                        }
-                        else -> {
-                            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                                val wide = maxWidth >= 840.dp
-                                if (wide) {
-                                    Row(modifier = Modifier.fillMaxSize()) {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
-                                                    .fillMaxHeight()
-                                                    .glass(RoundedCornerShape(24.dp), elevation = 18.dp, strong = true),
-                                        ) {
-                                            NavigationRail(
-                                                modifier = Modifier.fillMaxHeight(),
-                                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                                                contentColor = MaterialTheme.colorScheme.onSurface,
+        var rootSize by remember { mutableStateOf(Size.Zero) }
+        Box(modifier = Modifier.fillMaxSize().onSizeChanged { rootSize = Size(it.width.toFloat(), it.height.toFloat()) }) {
+            CompositionLocalProvider(LocalBackdropRoot provides rootSize) {
+                AppBackdrop(modifier = Modifier.matchParentSize())
+                Scaffold(
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onBackground,
+                ) { padding ->
+                    Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                        val detail = detailJobId
+                        val test = testJobId
+                        when {
+                            test != null -> {
+                                TestConversionScreen(container, lang, test, onBack = { testJobId = null })
+                            }
+                            detail != null -> {
+                                JobDetailScreen(
+                                    container,
+                                    lang,
+                                    detail,
+                                    onBack = { detailJobId = null },
+                                    onOpenTest = { testJobId = it },
+                                    onPickSubtitle = { jobId ->
+                                        subtitleForJob = jobId
+                                        subtitlePicker.launch(arrayOf("*/*"))
+                                    },
+                                    onManagePresets = { presetsOpen = true },
+                                )
+                            }
+                            presetsOpen -> {
+                                PresetManagerScreen(
+                                    container,
+                                    lang,
+                                    onBack = { presetsOpen = false },
+                                    onPickPresetFile = { presetPicker.launch(arrayOf("*/*")) },
+                                )
+                            }
+                            logsOpen -> {
+                                LogsScreen(container, lang, onBack = { logsOpen = false })
+                            }
+                            else -> {
+                                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                                    val wide = maxWidth >= 840.dp
+                                    if (wide) {
+                                        Row(modifier = Modifier.fillMaxSize()) {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                                                        .fillMaxHeight()
+                                                        .liquidGlass(RoundedCornerShape(24.dp), elevation = 20.dp),
                                             ) {
-                                                val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
-                                                for ((id, labelKey) in tabs) {
-                                                    NavigationRailItem(
-                                                        selected = tab == id,
-                                                        onClick = { tab = id },
-                                                        colors =
-                                                            NavigationRailItemDefaults.colors(
-                                                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            ),
-                                                        icon = {
-                                                            Icon(
-                                                                when (id) {
-                                                                    "home" -> Icons.Outlined.VideoLibrary
-                                                                    "stream" -> Icons.Outlined.WifiTethering
-                                                                    else -> Icons.Outlined.Settings
-                                                                },
-                                                                contentDescription = null,
-                                                            )
-                                                        },
-                                                        label = { Text(I18n.translate(lang, labelKey)) },
-                                                    )
+                                                NavigationRail(
+                                                    modifier = Modifier.fillMaxHeight(),
+                                                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                                ) {
+                                                    val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
+                                                    for ((id, labelKey) in tabs) {
+                                                        val selected = tab == id
+                                                        val iconScale by animateFloatAsState(
+                                                            targetValue = if (selected) 1.14f else 1f,
+                                                            animationSpec =
+                                                                spring(
+                                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                                    stiffness = Spring.StiffnessMediumLow,
+                                                                ),
+                                                            label = "rail_icon_scale",
+                                                        )
+                                                        NavigationRailItem(
+                                                            selected = selected,
+                                                            onClick = { tab = id },
+                                                            colors =
+                                                                NavigationRailItemDefaults.colors(
+                                                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                ),
+                                                            icon = {
+                                                                Icon(
+                                                                    when (id) {
+                                                                        "home" -> Icons.Outlined.VideoLibrary
+                                                                        "stream" -> Icons.Outlined.WifiTethering
+                                                                        else -> Icons.Outlined.Settings
+                                                                    },
+                                                                    contentDescription = null,
+                                                                    modifier =
+                                                                        Modifier.graphicsLayer {
+                                                                            scaleX = iconScale
+                                                                            scaleY = iconScale
+                                                                        },
+                                                                )
+                                                            },
+                                                            label = { Text(I18n.translate(lang, labelKey)) },
+                                                        )
+                                                    }
                                                 }
                                             }
-                                        }
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            if (tab != "home") MainTopBar(container, lang, tab)
-                                            MainTabContent(
-                                                container,
-                                                lang,
-                                                tab,
-                                                presetTick,
-                                                onOpenDetail = { detailJobId = it },
-                                                onOpenTest = { testJobId = it },
-                                                onOpenPresets = { presetsOpen = true },
-                                                onOpenLogs = { logsOpen = true },
-                                                onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
-                                                onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    Box(modifier = Modifier.fillMaxSize()) {
-                                        Column(modifier = Modifier.fillMaxSize()) {
-                                            if (tab != "home") MainTopBar(container, lang, tab)
-                                            Box(modifier = Modifier.weight(1f)) {
-                                                MainTabContent(
-                                                    container,
-                                                    lang,
-                                                    tab,
-                                                    presetTick,
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                if (tab != "home") MainTopBar(container, lang, tab)
+                                                AnimatedTabContent(
+                                                    container = container,
+                                                    lang = lang,
+                                                    tab = tab,
+                                                    presetTick = presetTick,
                                                     onOpenDetail = { detailJobId = it },
                                                     onOpenTest = { testJobId = it },
                                                     onOpenPresets = { presetsOpen = true },
@@ -452,45 +464,80 @@ fun MainUi(container: AppContainer) {
                                                 )
                                             }
                                         }
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .align(Alignment.BottomCenter)
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                                                    .glass(RoundedCornerShape(26.dp), elevation = 20.dp, strong = true),
-                                        ) {
-                                            NavigationBar(
-                                                windowInsets = WindowInsets(0, 0, 0, 0),
-                                                modifier = Modifier.fillMaxWidth().height(72.dp),
-                                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                                                tonalElevation = 0.dp,
-                                            ) {
-                                                val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
-                                                for ((id, labelKey) in tabs) {
-                                                    NavigationBarItem(
-                                                        selected = tab == id,
-                                                        onClick = { tab = id },
-                                                        colors =
-                                                            NavigationBarItemDefaults.colors(
-                                                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            ),
-                                                        icon = {
-                                                            Icon(
-                                                                when (id) {
-                                                                    "home" -> Icons.Outlined.VideoLibrary
-                                                                    "stream" -> Icons.Outlined.WifiTethering
-                                                                    else -> Icons.Outlined.Settings
-                                                                },
-                                                                contentDescription = null,
-                                                            )
-                                                        },
-                                                        label = { Text(I18n.translate(lang, labelKey)) },
+                                    } else {
+                                        Box(modifier = Modifier.fillMaxSize()) {
+                                            Column(modifier = Modifier.fillMaxSize()) {
+                                                if (tab != "home") MainTopBar(container, lang, tab)
+                                                Box(modifier = Modifier.weight(1f)) {
+                                                    AnimatedTabContent(
+                                                        container = container,
+                                                        lang = lang,
+                                                        tab = tab,
+                                                        presetTick = presetTick,
+                                                        onOpenDetail = { detailJobId = it },
+                                                        onOpenTest = { testJobId = it },
+                                                        onOpenPresets = { presetsOpen = true },
+                                                        onOpenLogs = { logsOpen = true },
+                                                        onPickFiles = { videoPicker.launch(arrayOf("*/*")) },
+                                                        onPickPreset = { presetPicker.launch(arrayOf("*/*")) },
                                                     )
+                                                }
+                                            }
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .align(Alignment.BottomCenter)
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                                                        .liquidGlass(RoundedCornerShape(30.dp), elevation = 26.dp),
+                                            ) {
+                                                NavigationBar(
+                                                    windowInsets = WindowInsets(0, 0, 0, 0),
+                                                    modifier = Modifier.fillMaxWidth().height(72.dp),
+                                                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                                    tonalElevation = 0.dp,
+                                                ) {
+                                                    val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
+                                                    for ((id, labelKey) in tabs) {
+                                                        val selected = tab == id
+                                                        val iconScale by animateFloatAsState(
+                                                            targetValue = if (selected) 1.14f else 1f,
+                                                            animationSpec =
+                                                                spring(
+                                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                                    stiffness = Spring.StiffnessMediumLow,
+                                                                ),
+                                                            label = "tab_icon_scale",
+                                                        )
+                                                        NavigationBarItem(
+                                                            selected = selected,
+                                                            onClick = { tab = id },
+                                                            colors =
+                                                                NavigationBarItemDefaults.colors(
+                                                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                ),
+                                                            icon = {
+                                                                Icon(
+                                                                    when (id) {
+                                                                        "home" -> Icons.Outlined.VideoLibrary
+                                                                        "stream" -> Icons.Outlined.WifiTethering
+                                                                        else -> Icons.Outlined.Settings
+                                                                    },
+                                                                    contentDescription = null,
+                                                                    modifier =
+                                                                        Modifier.graphicsLayer {
+                                                                            scaleX = iconScale
+                                                                            scaleY = iconScale
+                                                                        },
+                                                                )
+                                                            },
+                                                            label = { Text(I18n.translate(lang, labelKey)) },
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
@@ -503,6 +550,47 @@ fun MainUi(container: AppContainer) {
             }
         }
         UpdateDialog(container, lang)
+    }
+}
+
+@Composable
+private fun AnimatedTabContent(
+    container: AppContainer,
+    lang: String,
+    tab: String,
+    presetTick: Int,
+    onOpenDetail: (Long) -> Unit,
+    onOpenTest: (Long) -> Unit,
+    onOpenPresets: () -> Unit,
+    onOpenLogs: () -> Unit,
+    onPickFiles: () -> Unit,
+    onPickPreset: () -> Unit,
+) {
+    AnimatedContent(
+        targetState = tab,
+        transitionSpec = {
+            (
+                fadeIn(animationSpec = tween(220)) +
+                    slideInHorizontally(animationSpec = tween(260)) { it / 14 }
+            ).togetherWith(
+                fadeOut(animationSpec = tween(140)) +
+                    slideOutHorizontally(animationSpec = tween(200)) { -it / 14 },
+            )
+        },
+        label = "main_tab_content",
+    ) { current ->
+        MainTabContent(
+            container = container,
+            lang = lang,
+            tab = current,
+            presetTick = presetTick,
+            onOpenDetail = onOpenDetail,
+            onOpenTest = onOpenTest,
+            onOpenPresets = onOpenPresets,
+            onOpenLogs = onOpenLogs,
+            onPickFiles = onPickFiles,
+            onPickPreset = onPickPreset,
+        )
     }
 }
 

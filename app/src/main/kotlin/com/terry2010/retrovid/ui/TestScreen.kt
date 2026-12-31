@@ -414,6 +414,7 @@ fun TestConversionScreen(
                         if (n != null && n in 1..600) durationSecs = n
                     },
                     singleLine = true,
+                    colors = glassTextFieldColors(),
                     enabled = !running && totalDuration > 0.0,
                     modifier = Modifier.width(80.dp).padding(horizontal = 4.dp),
                 )
