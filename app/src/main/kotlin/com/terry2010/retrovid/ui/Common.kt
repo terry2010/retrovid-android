@@ -582,14 +582,14 @@ fun NumberStepper(
 @Composable
 fun glassTextFieldColors(): TextFieldColors {
     val dark = isDarkScheme()
-    val container = if (dark) Color(0xFF1C2534) else Color(0xFFF2F5FA)
+    val container = if (dark) Color.White.copy(alpha = 0.07f) else Color(0xFFF0F2F7)
     return OutlinedTextFieldDefaults.colors(
         focusedContainerColor = container,
         unfocusedContainerColor = container,
         disabledContainerColor = container,
         focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = if (dark) Color.White.copy(alpha = 0.18f) else Color(0xFFC9D2E0),
-        disabledBorderColor = if (dark) Color.White.copy(alpha = 0.10f) else Color(0xFFDDE3EC),
+        unfocusedBorderColor = if (dark) Color.White.copy(alpha = 0.14f) else Color(0xFFD5DBE4),
+        disabledBorderColor = if (dark) Color.White.copy(alpha = 0.08f) else Color(0xFFDDE2EA),
         errorBorderColor = MaterialTheme.colorScheme.error,
         cursorColor = MaterialTheme.colorScheme.primary,
     )

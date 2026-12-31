@@ -9,16 +9,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -70,7 +60,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -407,18 +396,8 @@ fun MainUi(container: AppContainer) {
                                                 ) {
                                                     val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
                                                     for ((id, labelKey) in tabs) {
-                                                        val selected = tab == id
-                                                        val iconScale by animateFloatAsState(
-                                                            targetValue = if (selected) 1.14f else 1f,
-                                                            animationSpec =
-                                                                spring(
-                                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                                    stiffness = Spring.StiffnessMediumLow,
-                                                                ),
-                                                            label = "rail_icon_scale",
-                                                        )
                                                         NavigationRailItem(
-                                                            selected = selected,
+                                                            selected = tab == id,
                                                             onClick = { tab = id },
                                                             colors =
                                                                 NavigationRailItemDefaults.colors(
@@ -436,11 +415,6 @@ fun MainUi(container: AppContainer) {
                                                                         else -> Icons.Outlined.Settings
                                                                     },
                                                                     contentDescription = null,
-                                                                    modifier =
-                                                                        Modifier.graphicsLayer {
-                                                                            scaleX = iconScale
-                                                                            scaleY = iconScale
-                                                                        },
                                                                 )
                                                             },
                                                             label = { Text(I18n.translate(lang, labelKey)) },
@@ -450,7 +424,7 @@ fun MainUi(container: AppContainer) {
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
                                                 if (tab != "home") MainTopBar(container, lang, tab)
-                                                AnimatedTabContent(
+                                                MainTabContent(
                                                     container = container,
                                                     lang = lang,
                                                     tab = tab,
@@ -469,7 +443,7 @@ fun MainUi(container: AppContainer) {
                                             Column(modifier = Modifier.fillMaxSize()) {
                                                 if (tab != "home") MainTopBar(container, lang, tab)
                                                 Box(modifier = Modifier.weight(1f)) {
-                                                    AnimatedTabContent(
+                                                    MainTabContent(
                                                         container = container,
                                                         lang = lang,
                                                         tab = tab,
@@ -499,18 +473,8 @@ fun MainUi(container: AppContainer) {
                                                 ) {
                                                     val tabs = listOf("home" to "nav_home", "stream" to "nav_stream", "settings" to "nav_settings")
                                                     for ((id, labelKey) in tabs) {
-                                                        val selected = tab == id
-                                                        val iconScale by animateFloatAsState(
-                                                            targetValue = if (selected) 1.14f else 1f,
-                                                            animationSpec =
-                                                                spring(
-                                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                                    stiffness = Spring.StiffnessMediumLow,
-                                                                ),
-                                                            label = "tab_icon_scale",
-                                                        )
                                                         NavigationBarItem(
-                                                            selected = selected,
+                                                            selected = tab == id,
                                                             onClick = { tab = id },
                                                             colors =
                                                                 NavigationBarItemDefaults.colors(
@@ -528,11 +492,6 @@ fun MainUi(container: AppContainer) {
                                                                         else -> Icons.Outlined.Settings
                                                                     },
                                                                     contentDescription = null,
-                                                                    modifier =
-                                                                        Modifier.graphicsLayer {
-                                                                            scaleX = iconScale
-                                                                            scaleY = iconScale
-                                                                        },
                                                                 )
                                                             },
                                                             label = { Text(I18n.translate(lang, labelKey)) },
@@ -550,47 +509,6 @@ fun MainUi(container: AppContainer) {
             }
         }
         UpdateDialog(container, lang)
-    }
-}
-
-@Composable
-private fun AnimatedTabContent(
-    container: AppContainer,
-    lang: String,
-    tab: String,
-    presetTick: Int,
-    onOpenDetail: (Long) -> Unit,
-    onOpenTest: (Long) -> Unit,
-    onOpenPresets: () -> Unit,
-    onOpenLogs: () -> Unit,
-    onPickFiles: () -> Unit,
-    onPickPreset: () -> Unit,
-) {
-    AnimatedContent(
-        targetState = tab,
-        transitionSpec = {
-            (
-                fadeIn(animationSpec = tween(220)) +
-                    slideInHorizontally(animationSpec = tween(260)) { it / 14 }
-            ).togetherWith(
-                fadeOut(animationSpec = tween(140)) +
-                    slideOutHorizontally(animationSpec = tween(200)) { -it / 14 },
-            )
-        },
-        label = "main_tab_content",
-    ) { current ->
-        MainTabContent(
-            container = container,
-            lang = lang,
-            tab = current,
-            presetTick = presetTick,
-            onOpenDetail = onOpenDetail,
-            onOpenTest = onOpenTest,
-            onOpenPresets = onOpenPresets,
-            onOpenLogs = onOpenLogs,
-            onPickFiles = onPickFiles,
-            onPickPreset = onPickPreset,
-        )
     }
 }
 
