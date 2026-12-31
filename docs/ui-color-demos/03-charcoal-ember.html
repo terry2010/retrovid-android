@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>炭夜 · Charcoal & Ember — RetroVid 配色 Demo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --page-bg: #0B0C0D;
+    --page-ink: #E8E8E4;
+    --page-muted: #9CA0A3;
+    --bg: #141516;
+    --wash: rgba(255,255,255,.055);
+    --wash2: rgba(224,144,62,.07);
+    --surface: rgba(36,39,42,.80);
+    --surface-strong: #222528;
+    --surface-edge: rgba(255,255,255,.075);
+    --surface-btn: #282C2F;
+    --surface-btn-edge: rgba(255,255,255,.12);
+    --ink: #E8E8E4;
+    --ink2: #B5B8B7;
+    --ink3: #7E8386;
+    --line: rgba(255,255,255,.08);
+    --field: #1B1D1F;
+    --field-edge: #34383C;
+    --accent: #E0903E;
+    --accent-hover: #EFA154;
+    --accent-ink: #1A1206;
+    --accent-soft: rgba(224,144,62,.16);
+    --accent-line: rgba(224,144,62,.38);
+    --accent-shadow: rgba(224,144,62,.25);
+    --ok: #7CC08A;
+    --ok-bg: rgba(124,192,138,.15);
+    --warn: #D9A84E;
+    --warn-bg: rgba(217,168,78,.14);
+    --bad: #E07A6A;
+    --bad-bg: rgba(224,122,106,.15);
+    --dock: rgba(31,34,37,.97);
+    --dock-edge: rgba(255,255,255,.12);
+    --shadow: rgba(0,0,0,.55);
+    --shadow-soft: rgba(0,0,0,.35);
+    --qr-ink: #0E1012;
+    --device: #050505;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--page-bg); color: var(--page-ink);
+    -webkit-font-smoothing: antialiased;
+    padding: 48px 28px 56px;
+    line-height: 1.4;
+  }
+  .page { max-width: 1060px; margin: 0 auto; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--page-muted); text-transform: none; }
+  .header h1 { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; font-weight: 650; margin-top: 6px; }
+  .header p.lead { max-width: 62ch; margin-top: 10px; color: var(--page-muted); font-size: 15px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 20px; }
+  .swatch { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .swatch .chip { width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(128,128,128,.28); flex: none; }
+  .swatch .sw-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .swatch b { font-weight: 600; }
+  .swatch code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--page-muted); font-size: 11px; }
+  .motto { margin-top: 16px; font-size: 13px; color: var(--page-muted); display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .motto span { border: 1px solid rgba(128,128,128,.25); padding: 4px 9px; border-radius: 7px; }
+
+  .stage { display: flex; flex-wrap: wrap; gap: 34px; margin-top: 34px; align-items: flex-start; }
+  .phone {
+    position: relative; width: 392px; height: 844px; flex: none;
+    border-radius: 46px; background: var(--bg); color: var(--ink);
+    border: 7px solid var(--device);
+    box-shadow: 0 30px 60px -28px var(--shadow), 0 2px 0 rgba(255,255,255,.08) inset;
+    overflow: hidden; isolation: isolate;
+    font-size: 14px;
+  }
+  .phone::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(120% 70% at 12% 0%, var(--wash), transparent 62%),
+      radial-gradient(80% 60% at 100% 100%, var(--wash2), transparent 65%),
+      var(--bg);
+  }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 26px 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; }
+  .sicons { display: flex; align-items: center; gap: 5px; }
+  .sicons i { display: block; background: currentColor; border-radius: 2px; }
+  .sicons .sig { width: 15px; height: 10px; clip-path: polygon(0 100%,25% 100%,25% 65%,45% 65%,45% 45%,65% 45%,65% 25%,85% 25%,85% 0,100% 0,100% 100%); }
+  .sicons .wifi { width: 13px; height: 10px; border-radius: 10px 10px 0 0; clip-path: polygon(0 20%,50% 0,100% 20%,86% 38%,50% 24%,14% 38%); }
+  .sicons .batt { width: 20px; height: 10px; border-radius: 3px; position: relative; opacity: .9; }
+  .app { padding: 4px 16px 0; height: calc(100% - 44px - 92px); overflow: hidden; }
+  .settings-app { padding-top: 0; }
+
+  .ic { display: inline-flex; width: 18px; height: 18px; flex: none; }
+  .ic svg { width: 100%; height: 100%; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; height: 54px; gap: 12px; }
+  .topbar.plain { height: 56px; }
+  .topbar.plain h1 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-tile { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 4px 10px -3px var(--accent-shadow); }
+  .brand-tile .ic { width: 17px; height: 17px; }
+  .brand-name { font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
+
+  .dropdown { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--field-edge); border-radius: 12px; display: flex; align-items: center; gap: 6px; text-align: left; cursor: default; }
+  .dropdown .ic { color: var(--ink3); width: 17px; height: 17px; }
+  .dropdown.compact { padding: 5px 9px 5px 11px; border-radius: 12px; }
+  .dropdown.compact .dd-text { display: flex; flex-direction: column; line-height: 1.25; }
+  .dropdown.compact small { font-size: 10.5px; font-weight: 500; color: var(--ink2); }
+  .dropdown.compact b { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  .dropdown.row { width: 100%; padding: 0 11px; height: 42px; justify-content: space-between; }
+  .dd-label { font-size: 13.5px; color: var(--ink2); white-space: nowrap; }
+  .dd-value { font-size: 13.5px; font-weight: 600; margin-left: auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .actions { display: flex; gap: 8px; margin-top: 2px; padding-bottom: 12px; }
+  .btn { font: inherit; border-radius: 12px; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 10px; cursor: default; white-space: nowrap; border: 1px solid transparent; }
+  .btn.sm { font-size: 13px; font-weight: 550; }
+  .btn .ic { width: 15px; height: 15px; }
+  .btn.ghost { background: var(--surface-btn); border-color: var(--surface-btn-edge); color: var(--ink); box-shadow: 0 3px 8px -4px var(--shadow-soft), 0 1px 0 rgba(255,255,255,.55) inset; }
+  .btn.primary { background: var(--accent); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 600; box-shadow: 0 6px 14px -6px var(--accent-shadow); }
+  .btn.tonal { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); font-weight: 600; height: 32px; border-radius: 10px; padding: 0 12px; }
+  .btn.tonal .ic { width: 12px; height: 12px; }
+  .btn.full { width: 100%; margin-top: 8px; font-size: 13.5px; font-weight: 550; }
+  .flex9 { flex: 0.9; } .flex10 { flex: 1; } .flex12 { flex: 1.25; }
+
+  .card { background: var(--surface); border: 1px solid var(--surface-edge); border-radius: 20px; box-shadow: 0 12px 26px -18px var(--shadow), 0 1px 0 rgba(255,255,255,.4) inset; backdrop-filter: blur(18px) saturate(1.05); -webkit-backdrop-filter: blur(18px) saturate(1.05); }
+  .card.strong { background: var(--surface-strong); }
+  .card.pad { padding: 12px; margin-bottom: 2px; }
+
+  .stream-card { display: flex; gap: 10px; padding: 12px; margin-bottom: 12px; }
+  .qr-wrap { flex: none; width: 152px; height: 152px; border-radius: 10px; background: #fff; padding: 2px; }
+  .qr { width: 100%; height: 100%; }
+  .stream-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .field { background: var(--field); border: 1px solid var(--field-edge); border-radius: 10px; color: var(--ink); }
+  .addr { display: inline-flex; align-items: center; height: 28px; padding: 0 8px; font-size: 11.5px; font-weight: 550; align-self: flex-start; font-family: inherit; }
+  .url-row { display: flex; align-items: center; gap: 2px; }
+  .url { font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .iconbtn { border: 0; background: transparent; color: var(--ink2); width: 26px; height: 26px; display: grid; place-items: center; padding: 0; }
+  .iconbtn .ic { width: 16px; height: 16px; }
+  .step1 { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+  .step1 span { font-size: 11px; font-weight: 500; line-height: 1.25; flex: 1; }
+  .pill-btn { font: inherit; font-size: 10.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 7px; height: 24px; padding: 0 7px; white-space: nowrap; }
+  .step2 { font-size: 10.5px; color: var(--ink2); line-height: 1.3; }
+
+  .job { padding: 14px 16px; margin-bottom: 12px; }
+  .job.partial { margin-bottom: 0; }
+  .job-head { display: flex; align-items: center; gap: 8px; }
+  .job-head .ic { width: 18px; height: 18px; color: var(--ink2); }
+  .job-head h3 { font-size: 15px; font-weight: 600; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips2 { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+  .chips2 .chip { flex: 1; height: 30px; display: flex; align-items: center; padding: 0 9px; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips2 .arrow { color: var(--ink3); font-size: 13px; }
+  .job-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .text-btn { font: inherit; border: 0; background: transparent; font-size: 13px; font-weight: 500; color: var(--ink2); padding: 0; }
+
+  .dock { position: absolute; left: 20px; right: 20px; bottom: 26px; height: 72px; border-radius: 30px; background: var(--dock); border: 1px solid var(--dock-edge); display: flex; align-items: stretch; padding: 0 8px; box-shadow: 0 22px 34px -18px var(--shadow), 0 6px 14px -8px var(--shadow-soft), 0 1px 0 rgba(255,255,255,.5) inset; backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2); z-index: 3; }
+  .dock-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink3); font-size: 11px; position: relative; }
+  .dock-item .ic { width: 22px; height: 22px; }
+  .dock-item b { font-weight: 500; }
+  .dock-item.active { color: var(--accent); }
+  .dock-item.active .ic { background: var(--accent-soft); border-radius: 12px; width: 44px; height: 28px; padding: 4px 11px; box-sizing: content-box; }
+  .homebar { position: absolute; left: 50%; bottom: 9px; width: 118px; height: 4px; margin-left: -59px; border-radius: 2px; background: var(--ink); opacity: .55; z-index: 3; }
+
+  .section { font-size: 13px; font-weight: 500; color: var(--ink2); padding: 18px 2px 8px; }
+  .hair { height: 1px; background: var(--line); margin: 4px 0; }
+  .caption { font-size: 12px; color: var(--ink2); line-height: 1.4; margin: 10px 2px 2px; }
+  .caption b { font-weight: 550; color: var(--ink); }
+  .lan-row { display: flex; align-items: center; gap: 8px; }
+  .float-field { flex: 1; background: var(--field); border: 1px solid var(--field-edge); border-radius: 10px; height: 48px; padding: 7px 11px 3px; display: flex; flex-direction: column; justify-content: center; }
+  .float-field span { font-size: 10.5px; color: var(--ink2); line-height: 1.25; }
+  .float-field b { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .lan .btn.ghost { height: 40px; padding: 0 14px; font-size: 13px; }
+  .kv { display: flex; align-items: center; justify-content: space-between; height: 40px; font-size: 13.5px; }
+  .kv span { color: var(--ink2); }
+  .kv b { font-weight: 600; }
+  .partial-card { opacity: 1; }
+
+  .notes { max-width: 1060px; margin: 30px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .note { border: 1px solid rgba(128,128,128,.25); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: var(--page-muted); line-height: 1.5; }
+  .note b { color: var(--page-ink); display: block; margin-bottom: 3px; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    body { padding: 28px 14px 40px; }
+    .stage { justify-content: center; gap: 24px; }
+    .phone { transform-origin: top center; }
+  }
+  @media (max-width: 430px) {
+    .phone { width: 100%; max-width: 392px; height: auto; min-height: 844px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="header">
+    <p class="eyebrow">RetroVid Color Direction 03 / 03</p>
+    <h1>炭夜 · Charcoal & Ember</h1>
+    <p class="lead">深炭灰的石墨质感配余烬琥珀：暗色不是蓝紫霓虹，而是低饱和暖灰玻璃与一盏铜色灯。</p>
+    <div class="swatches"><div class="swatch"><span class="chip" style="background:#141516"></span><span class="sw-text"><b>炭面</b><code>#141516</code></span></div>
+<div class="swatch"><span class="chip" style="background:#222528"></span><span class="sw-text"><b>卡片</b><code>#222528</code></span></div>
+<div class="swatch"><span class="chip" style="background:#E8E8E4"></span><span class="sw-text"><b>骨白</b><code>#E8E8E4</code></span></div>
+<div class="swatch"><span class="chip" style="background:#B5B8B7"></span><span class="sw-text"><b>次墨</b><code>#9CA0A3</code></span></div>
+<div class="swatch"><span class="chip" style="background:rgba(255,255,255,.08)"></span><span class="sw-text"><b>发丝线</b><code>#33373B</code></span></div>
+<div class="swatch"><span class="chip" style="background:#E0903E"></span><span class="sw-text"><b>余烬</b><code>#E0903E</code></span></div></div>
+    <div class="motto"><span>暗色中性炭灰</span><span>琥珀是唯一色彩</span><span>无霓虹蓝紫</span></div>
+  </header>
+  <div class="stage">
+
+      <div class="phone">
+        <div class="statusbar"><span>10:56</span><span class="sicons"><i class="sig"></i><i class="wifi"></i><i class="batt"></i></span></div>
+        <div class="app">
+          <header class="topbar">
+            <div class="brand"><span class="brand-tile"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M8 5v14M16 5v14M3.5 9.5h4.5M3.5 14.5h4.5M16 9.5h4.5M16 14.5h4.5"/></svg></span></span><span class="brand-name">RetroVid</span></div>
+            <button class="dropdown compact" type="button" aria-label="Default output">
+              <span class="dd-text"><small>Default output</small><b>3DS (SBS 3D)</b></span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </button>
+          </header>
+
+          <div class="actions">
+            <button class="btn ghost sm flex9"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg></span><span>Paste link</span></button>
+            <button class="btn ghost sm flex12"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Add videos</span></button>
+            <button class="btn primary sm flex10"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a12.5 12.5 0 0 1 16 0M7 13a8 8 0 0 1 10 0M10 16.3a3.6 3.6 0 0 1 4 0"/><circle cx="12" cy="19.2" r=".9" fill="currentColor" stroke="none"/></svg></span><span>Stop streaming</span></button>
+          </div>
+
+          <section class="card stream-card strong">
+            <div class="qr-wrap"><div class="qr" data-qr="demo"></div></div>
+            <div class="stream-info">
+              <button class="field addr">Wi-Fi IP · wlan0</button>
+              <div class="url-row"><span class="url">http://10.0.2.16:8741/</span><button class="iconbtn" aria-label="Copy address"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="10" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></svg></span></button></div>
+              <div class="step1"><span>1. Connect to the same network</span><button class="pill-btn">Start hotspot</button></div>
+              <p class="step2">2. Scan the QR code or enter the address</p>
+            </div>
+          </section>
+
+          <article class="card job">
+            <div class="job-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M8 5v14M16 5v14M3.5 9.5h4.5M3.5 14.5h4.5M16 9.5h4.5M16 14.5h4.5"/></svg></span><h3>Avatar.3D.HSBS.mkv</h3></div>
+            <div class="chips2">
+              <span class="field chip">Auto (3D HSBS)</span><span class="arrow">→</span><span class="field chip">3DS SBS</span>
+            </div>
+            <div class="chips2">
+              <span class="field chip">Audio: Auto</span><span class="field chip">Subtitles: None</span>
+            </div>
+            <div class="job-foot"><button class="text-btn">Test conversion…</button><button class="btn tonal sm"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Convert</span></button></div>
+          </article>
+
+          <article class="card job">
+            <div class="job-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M8 5v14M16 5v14M3.5 9.5h4.5M3.5 14.5h4.5M16 9.5h4.5M16 14.5h4.5"/></svg></span><h3>Family.Trip.2025.mp4</h3></div>
+            <div class="chips2">
+              <span class="field chip">Auto (2D)</span><span class="arrow">→</span><span class="field chip">3DS 2D</span>
+            </div>
+            <div class="chips2">
+              <span class="field chip">Audio: Auto</span><span class="field chip">Subtitles: None</span>
+            </div>
+            <div class="job-foot"><button class="text-btn">Test conversion…</button><button class="btn tonal sm"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Convert</span></button></div>
+          </article>
+
+          <article class="card job partial">
+            <div class="job-head"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M8 5v14M16 5v14M3.5 9.5h4.5M3.5 14.5h4.5M16 9.5h4.5M16 14.5h4.5"/></svg></span><h3>Concert.3D.SBS.mkv</h3></div>
+            <div class="chips2">
+              <span class="field chip">Auto (3D SBS)</span><span class="arrow">→</span><span class="field chip">3DS SBS</span>
+            </div>
+            <div class="chips2">
+              <span class="field chip">Audio: Auto</span><span class="field chip">Subtitles: None</span>
+            </div>
+          </article>
+        </div>
+        <nav class="dock" aria-label="Primary">
+          <span class="dock-item active"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor" stroke="none"/></svg></span><b>Queue</b></span>
+          <span class="dock-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.4 9.4 0 0 1 0-13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/></svg></span><b>Stream</b></span>
+          <span class="dock-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.54 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.54a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.46 9c.07.35.26.67.53.9.26.24.58.37.92.39H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg></span><b>Settings</b></span>
+        </nav>
+        <div class="homebar"></div>
+      </div>
+
+
+      <div class="phone">
+        <div class="statusbar"><span>10:56</span><span class="sicons"><i class="sig"></i><i class="wifi"></i><i class="batt"></i></span></div>
+        <div class="app settings-app">
+          <header class="topbar plain"><h1>Settings</h1></header>
+
+          <p class="section">General</p>
+          <section class="card pad">
+            <button class="dropdown row" type="button"><span class="dd-label">Language</span><span class="dd-value">Follow system</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+            <div class="hair"></div>
+            <button class="dropdown row" type="button"><span class="dd-label">Theme</span><span class="dd-value">Follow system</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+          </section>
+
+          <p class="section">Conversion</p>
+          <section class="card pad">
+            <button class="dropdown row" type="button"><span class="dd-label">Default preset</span><span class="dd-value">3DS (SBS 3D)</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+            <div class="hair"></div>
+            <p class="caption"><b>Output location</b><br>Movies/RetroVid (visible in file managers and via USB)</p>
+            <button class="btn ghost full" type="button">Preset manager</button>
+            <button class="btn ghost full" type="button">Clear stream cache (0 B)</button>
+          </section>
+
+          <p class="section">LAN streaming</p>
+          <section class="card pad lan">
+            <div class="lan-row">
+              <label class="float-field"><span>Port (1024-65535)</span><b>8741</b></label>
+              <button class="btn ghost" type="button">Save</button>
+            </div>
+            <p class="caption">Restart the server to apply a new port while running</p>
+          </section>
+
+          <p class="section">Online video</p>
+          <section class="card pad partial-card">
+            <div class="kv"><span>YouTube</span><b>Auto</b></div>
+            <div class="hair"></div>
+            <div class="kv"><span>Bilibili</span><b>Auto</b></div>
+            <div class="hair"></div>
+            <button class="btn ghost full" type="button">Proxy</button>
+          </section>
+        </div>
+        <nav class="dock" aria-label="Primary">
+          <span class="dock-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor" stroke="none"/></svg></span><b>Queue</b></span>
+          <span class="dock-item"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.4 9.4 0 0 1 0-13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/></svg></span><b>Stream</b></span>
+          <span class="dock-item active"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.54 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.54a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.46 9c.07.35.26.67.53.9.26.24.58.37.92.39H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg></span><b>Settings</b></span>
+        </nav>
+        <div class="homebar"></div>
+      </div>
+
+  </div>
+  <div class="notes">
+    <div class="note"><b>01</b>背景：#141516 中性炭黑，顶部仅一层极淡白雾，无蓝紫径向色团</div>
+    <div class="note"><b>02</b>主色：#E0903E 余烬琥珀，深色文字压在琥珀上保证对比（onAccent #1A1206）</div>
+    <div class="note"><b>03</b>中性：中性炭灰（#E8E8E4 / #9CA0A3 / #33373B），字段凹陷 #1B1D1F</div>
+    <div class="note"><b>04</b>状态：成功 #7CC08A，警告 #D9A84E，错误 #E07A6A（均为低饱和暖调）</div>
+  </div>
+</div>
+<script>
+  // Deterministic pseudo-QR glyph for the mockup (not scannable).
+  (function () {
+    var el = document.querySelector('.qr');
+    if (!el) return;
+    var n = 21, cell = 100 / n, html = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges" width="100%" height="100%" aria-label="QR code placeholder">';
+    function finder(x, y) {
+      for (var j = 0; j < 7; j++) for (var i = 0; i < 7; i++) {
+        var on = i === 0 || j === 0 || i === 6 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4);
+        if (on) html += '<rect x="' + (x + i) + '" y="' + (y + j) + '" width="1" height="1" fill="var(--qr-ink)"/>';
+      }
+    }
+    finder(0, 0); finder(14, 0); finder(0, 14);
+    var seed = 1337;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+      if (inFinder) continue;
+      if (rnd() > 0.52) html += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="var(--qr-ink)"/>';
+    }
+    html += '</svg>';
+    el.innerHTML = html;
+  })();
+</script>
+</body>
+</html>
