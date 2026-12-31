@@ -424,7 +424,9 @@ class AppContainer(
             // Automatic update check (once per UTC day, silent on failure).
             // Unit tests boot this container under Robolectric with a fresh
             // install id per test; keep their traffic out of production stats.
-            if (System.getProperty("retrovid.disableUpdateCheck") != "true") {
+            // Debug builds (including instrumented UI tests on emulators) must
+            // never report to the production update stats either.
+            if (!BuildConfig.DEBUG && System.getProperty("retrovid.disableUpdateCheck") != "true") {
                 scope.launch {
                     try {
                         updateController.maybeAutoCheckOnStart()

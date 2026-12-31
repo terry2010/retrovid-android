@@ -206,7 +206,7 @@
 ## 9. 自更新安装器（sideload）
 
 流程（G-05）：
-- **端点与校验（v1.1.0）**：检查走 Android 专用端点 `https://api-site.zhuikan.com/retrovid/android/v1/check`（响应 `latest/url/notes/notes_i18n/assets`）；`url` 必须是 `https://github.com/terry2010/retrovid-android/releases/tag/<latest>`（桌面仓 URL 直接拒收）；资产下载地址由 `/releases/tag/<tag>` 变换为 `/releases/download/<tag>/<asset>`（GitHub 资产契约）；资产选择排除 `-play-` APK（Play 变体 `SELF_UPDATE=false`），优先 `-android.apk`；检查请求带 `os=android&arch=arm64&iid&d&t`，由服务端验签并计入 Android 独立安装统计。
+- **端点与校验（v1.1.0）**：检查走 Android 专用端点 `https://api-site.zhuikan.com/retrovid/android/v1/check`（响应 `latest/url/notes/notes_i18n/assets`）；`url` 必须是 `https://github.com/terry2010/retrovid-android/releases/tag/<latest>`（桌面仓 URL 直接拒收）；资产下载地址由 `/releases/tag/<tag>` 变换为 `/releases/download/<tag>/<asset>`（GitHub 资产契约）；资产选择排除 `-play-` APK（Play 变体 `SELF_UPDATE=false`），优先 `-android.apk`；检查请求带 `os=android&arch=arm64&iid&d&t`，由服务端验签并计入 Android 独立安装统计。**仅 release 构建启动自动检查**（v1.3.1.1：`BuildConfig.DEBUG` 为真时不自动上报，手动检查仍可用）——避免 instrumentation/调试包把未发布版本号写入生产 `retrovid_android_checks` 安装统计。
 1. `UpdateController` 发现新版且非 skip → 弹窗（公告）；用户点「立即升级」。
 2. 下载 `assets` 表中 Android 资产（文件名如 `RetroVid-<ver>-android.apk`，由用户确认/服务端返回；选择规则：`.apk` + 与 `arch` 匹配且非 play；无匹配→失败回退浏览器）到 `cacheDir/update/<latest>/`；OkHttp 流式写 + 进度通知 + 可取消；断点续传可选（`Range` 若服务器支持，GitHub Release 支持重定向到 CDN；失败重下）。
 3. 下载完成 `sha256(file)` 与更新 API `assets[name]`（64 位小写 hex）比对；不符删除+失败。
